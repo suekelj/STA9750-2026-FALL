@@ -650,6 +650,9 @@ $ person_sex            &lt;chr&gt; "M", "M", "F", "F", NA, "M", "U", "F", "F", 
 </section>
 <section id="clean-ups-and-filters" class="level2">
 <h2 class="anchored" data-anchor-id="clean-ups-and-filters">Clean ups and Filters</h2>
+</section>
+<section id="pre-crash-analysis" class="level1">
+<h1>Pre-crash Analysis</h1>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
@@ -658,81 +661,123 @@ $ person_sex            &lt;chr&gt; "M", "M", "F", "F", NA, "M", "U", "F", "F", 
 <span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(crash_date <span class="sc">&gt;=</span> <span class="st">"2019-01-01"</span>, crash_date <span class="sc">&lt;</span> <span class="st">"2026-01-01"</span>) <span class="sc">|&gt;</span></span>
 <span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">add_count</span>(collision_id, <span class="at">name =</span> <span class="st">"n_veh"</span>) <span class="sc">|&gt;</span></span>
 <span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(n_veh <span class="sc">==</span> <span class="dv">1</span>)</span>
-<span id="cb28-6"><a href="#cb28-6" aria-hidden="true" tabindex="-1"></a>single_veh</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb28-6"><a href="#cb28-6" aria-hidden="true" tabindex="-1"></a><span class="co">#single_veh</span></span>
+<span id="cb28-7"><a href="#cb28-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-8"><a href="#cb28-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-9"><a href="#cb28-9" aria-hidden="true" tabindex="-1"></a>analysis <span class="ot">&lt;-</span> single_veh <span class="sc">|&gt;</span></span>
+<span id="cb28-10"><a href="#cb28-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">inner_join</span>(</span>
+<span id="cb28-11"><a href="#cb28-11" aria-hidden="true" tabindex="-1"></a>    persons <span class="sc">|&gt;</span> <span class="fu">filter</span>(person_type <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"Pedestrian"</span>, <span class="st">"Bicyclist"</span>)),</span>
+<span id="cb28-12"><a href="#cb28-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">by =</span> <span class="st">"collision_id"</span></span>
+<span id="cb28-13"><a href="#cb28-13" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb28-14"><a href="#cb28-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(pre_crash), <span class="sc">!</span>pre_crash <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"Other"</span>, <span class="st">"Unspecified"</span>),</span>
+<span id="cb28-15"><a href="#cb28-15" aria-hidden="true" tabindex="-1"></a>         <span class="sc">!</span><span class="fu">is.na</span>(point_of_impact), point_of_impact <span class="sc">!=</span> <span class="st">"Unspecified"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb28-16"><a href="#cb28-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">killed =</span> person_injury <span class="sc">==</span> <span class="st">"Killed"</span>,</span>
+<span id="cb28-17"><a href="#cb28-17" aria-hidden="true" tabindex="-1"></a>         <span class="at">injured_or_killed =</span> person_injury <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"Injured"</span>, <span class="st">"Killed"</span>))</span>
+<span id="cb28-18"><a href="#cb28-18" aria-hidden="true" tabindex="-1"></a>analysis <span class="ot">&lt;-</span> analysis <span class="sc">|&gt;</span> <span class="fu">filter_out</span>(pre_crash <span class="sc">==</span> <span class="st">"Other*"</span>)</span>
+<span id="cb28-19"><a href="#cb28-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-20"><a href="#cb28-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-21"><a href="#cb28-21" aria-hidden="true" tabindex="-1"></a><span class="co"># severity rate by pre-crash action</span></span>
+<span id="cb28-22"><a href="#cb28-22" aria-hidden="true" tabindex="-1"></a>pre_crash_severity <span class="ot">&lt;-</span> analysis <span class="sc">|&gt;</span></span>
+<span id="cb28-23"><a href="#cb28-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(injured_or_killed) <span class="sc">|&gt;</span></span>
+<span id="cb28-24"><a href="#cb28-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(pre_crash) <span class="sc">|&gt;</span></span>
+<span id="cb28-25"><a href="#cb28-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(<span class="at">num_injured_or_killed =</span> <span class="fu">n</span>(),</span>
+<span id="cb28-26"><a href="#cb28-26" aria-hidden="true" tabindex="-1"></a>            <span class="at">deaths =</span> <span class="fu">sum</span>(killed),</span>
+<span id="cb28-27"><a href="#cb28-27" aria-hidden="true" tabindex="-1"></a>            <span class="at">pct_killed =</span> <span class="fu">mean</span>(killed),      <span class="co"># stays a proportion; gt converts it</span></span>
+<span id="cb28-28"><a href="#cb28-28" aria-hidden="true" tabindex="-1"></a>            <span class="at">.groups =</span> <span class="st">"drop"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb28-29"><a href="#cb28-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(num_injured_or_killed))</span>
+<span id="cb28-30"><a href="#cb28-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-31"><a href="#cb28-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-32"><a href="#cb28-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-33"><a href="#cb28-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-34"><a href="#cb28-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-35"><a href="#cb28-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-36"><a href="#cb28-36" aria-hidden="true" tabindex="-1"></a>killed_analysis <span class="ot">&lt;-</span> analysis <span class="sc">|&gt;</span> </span>
+<span id="cb28-37"><a href="#cb28-37" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(person_injury <span class="sc">==</span> <span class="st">"Killed"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb28-38"><a href="#cb28-38" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(pre_crash) <span class="sc">|&gt;</span> </span>
+<span id="cb28-39"><a href="#cb28-39" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(<span class="at">num_killed=</span><span class="fu">n</span>()) <span class="sc">|&gt;</span></span>
+<span id="cb28-40"><a href="#cb28-40" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter_out</span>(pre_crash <span class="sc">==</span> <span class="st">"Other*"</span>) <span class="sc">|&gt;</span> <span class="fu">arrange</span>(<span class="fu">desc</span>(num_killed))</span>
+<span id="cb28-41"><a href="#cb28-41" aria-hidden="true" tabindex="-1"></a>killed_analysis<span class="sc">|&gt;</span> </span>
+<span id="cb28-42"><a href="#cb28-42" aria-hidden="true" tabindex="-1"></a>  <span class="fu">inner_join</span>(pre_crash_severity , <span class="fu">join_by</span>(pre_crash <span class="sc">==</span> pre_crash))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
-<pre><code># A tibble: 92,196 × 26
-   unique_id              collision_id crash_date          crash_time vehicle_id
-   &lt;chr&gt;                  &lt;chr&gt;        &lt;dttm&gt;              &lt;time&gt;     &lt;chr&gt;     
- 1 f608a419d02959f5b1f52… 8674ce3fcac… 2021-04-03 00:00:00 18:31      dbd872c5-…
- 2 0a755ba37b8069c6523eb… e10614a3028… 2019-07-15 00:00:00 18:56      c2653b61-…
- 3 ba4808157de86c2225caf… 2a85357ce82… 2022-07-21 00:00:00 14:00      0b0ff937-…
- 4 606a119cd67eb27b6cf05… 806b3ebe544… 2020-07-11 00:00:00 20:00      270dea79-…
- 5 5d654e2b8090f9d38d678… e125fd8510b… 2024-01-05 00:00:00 21:18      14fbded4-…
- 6 71446e8bb23b3b789664a… de7b37eb311… 2022-10-15 00:00:00 17:40      581dc131-…
- 7 14b3adf21fdb28d503a11… dc96384c745… 2022-05-20 00:00:00 17:05      2249143c-…
- 8 9a1a707ef8f6e3629fbde… 80f46180953… 2023-09-17 00:00:00 09:40      29319781-…
- 9 e1a86cb144a6b42316333… 2ec2bddff44… 2024-10-11 00:00:00 20:59      1ba51012-…
-10 eb1ce1e1881e54c6576b4… e7ec8d834eb… 2025-11-09 00:00:00 18:18      72ebb4ff-…
-# ℹ 92,186 more rows
-# ℹ 21 more variables: state_registration &lt;chr&gt;, vehicle_type &lt;chr&gt;,
-#   vehicle_make &lt;chr&gt;, vehicle_model &lt;chr&gt;, vehicle_year &lt;dbl&gt;,
-#   travel_direction &lt;chr&gt;, vehicle_occupants &lt;dbl&gt;, driver_sex &lt;chr&gt;,
-#   driver_license_status &lt;chr&gt;, driver_license_jurisdiction &lt;chr&gt;,
-#   pre_crash &lt;chr&gt;, point_of_impact &lt;chr&gt;, vehicle_damage &lt;chr&gt;,
-#   vehicle_damage_1 &lt;chr&gt;, vehicle_damage_2 &lt;chr&gt;, vehicle_damage_3 &lt;chr&gt;, …</code></pre>
+<pre><code># A tibble: 12 × 5
+   pre_crash             num_killed num_injured_or_killed deaths pct_killed
+   &lt;chr&gt;                      &lt;int&gt;                 &lt;int&gt;  &lt;int&gt;      &lt;dbl&gt;
+ 1 Going Straight Ahead         426                 24342    426    0.0175 
+ 2 Making Left Turn             153                 17258    153    0.00887
+ 3 Making Right Turn             46                  6851     46    0.00671
+ 4 Backing                       23                  3257     23    0.00706
+ 5 Starting from Parking          9                   502      9    0.0179 
+ 6 Starting in Traffic            8                   134      8    0.0597 
+ 7 Changing Lanes                 4                    80      4    0.05   
+ 8 Making U Turn                  3                   368      3    0.00815
+ 9 Parked                         3                   633      3    0.00474
+10 Slowing or Stopping            3                   266      3    0.0113 
+11 Merging                        2                    48      2    0.0417 
+12 Passing                        2                   132      2    0.0152 </code></pre>
 </div>
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>analysis <span class="ot">&lt;-</span> single_veh <span class="sc">|&gt;</span></span>
-<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">inner_join</span>(</span>
-<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>    persons <span class="sc">|&gt;</span> <span class="fu">filter</span>(person_type <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"Pedestrian"</span>, <span class="st">"Bicyclist"</span>)),</span>
-<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">by =</span> <span class="st">"collision_id"</span></span>
-<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
-<span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(pre_crash), <span class="sc">!</span>pre_crash <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"Other"</span>, <span class="st">"Unspecified"</span>),</span>
-<span id="cb30-7"><a href="#cb30-7" aria-hidden="true" tabindex="-1"></a>         <span class="sc">!</span><span class="fu">is.na</span>(point_of_impact), point_of_impact <span class="sc">!=</span> <span class="st">"Unspecified"</span>) <span class="sc">|&gt;</span></span>
-<span id="cb30-8"><a href="#cb30-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">killed =</span> person_injury <span class="sc">==</span> <span class="st">"Killed"</span>,</span>
-<span id="cb30-9"><a href="#cb30-9" aria-hidden="true" tabindex="-1"></a>         <span class="at">injured_or_killed =</span> person_injury <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"Injured"</span>, <span class="st">"Killed"</span>))</span>
-<span id="cb30-10"><a href="#cb30-10" aria-hidden="true" tabindex="-1"></a>analysis <span class="ot">&lt;-</span> analysis <span class="sc">|&gt;</span> <span class="fu">filter_out</span>(pre_crash <span class="sc">==</span> <span class="st">"Other*"</span>)</span>
-<span id="cb30-11"><a href="#cb30-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb30-12"><a href="#cb30-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb30-13"><a href="#cb30-13" aria-hidden="true" tabindex="-1"></a><span class="co"># severity rate by pre-crash action</span></span>
-<span id="cb30-14"><a href="#cb30-14" aria-hidden="true" tabindex="-1"></a>pre_crash_severity <span class="ot">&lt;-</span> analysis <span class="sc">|&gt;</span></span>
-<span id="cb30-15"><a href="#cb30-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(injured_or_killed) <span class="sc">|&gt;</span></span>
-<span id="cb30-16"><a href="#cb30-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(pre_crash) <span class="sc">|&gt;</span></span>
-<span id="cb30-17"><a href="#cb30-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(<span class="at">num_injured_or_killed =</span> <span class="fu">n</span>(), <span class="at">pct_killed =</span> <span class="fu">mean</span>(killed), <span class="at">.groups =</span> <span class="st">"drop"</span>) <span class="sc">|&gt;</span></span>
-<span id="cb30-18"><a href="#cb30-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(pct_killed))</span>
-<span id="cb30-19"><a href="#cb30-19" aria-hidden="true" tabindex="-1"></a>analysis_table <span class="ot">&lt;-</span> pre_crash_severity <span class="sc">|&gt;</span></span>
-<span id="cb30-20"><a href="#cb30-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">num_injured_or_killed =</span> <span class="fu">comma</span>(num_injured_or_killed), </span>
-<span id="cb30-21"><a href="#cb30-21" aria-hidden="true" tabindex="-1"></a>         <span class="at">pct_killed =</span> <span class="fu">percent</span>(pct_killed, <span class="at">accuracy=</span>.<span class="dv">01</span>)) <span class="sc">|&gt;</span> </span>
-<span id="cb30-22"><a href="#cb30-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">gt</span>()</span>
-<span id="cb30-23"><a href="#cb30-23" aria-hidden="true" tabindex="-1"></a>analysis_table</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>killed_analysis_joined <span class="ot">&lt;-</span> killed_analysis <span class="sc">|&gt;</span></span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">inner_join</span>(pre_crash_severity, <span class="fu">join_by</span>(pre_crash <span class="sc">==</span> pre_crash)) <span class="sc">|&gt;</span></span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pre_crash, num_injured_or_killed, num_killed, pct_killed) <span class="sc">|&gt;</span></span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(num_killed))</span>
+<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a>killed_analysis_table <span class="ot">&lt;-</span> killed_analysis_joined <span class="sc">|&gt;</span></span>
+<span id="cb30-7"><a href="#cb30-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">gt</span>() <span class="sc">|&gt;</span></span>
+<span id="cb30-8"><a href="#cb30-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tab_header</span>(</span>
+<span id="cb30-9"><a href="#cb30-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Injuries and deaths by vehicle pre-crash action"</span>,</span>
+<span id="cb30-10"><a href="#cb30-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="st">"Pedestrians and cyclists, NYC, Jan 2019 to Jan 2026"</span></span>
+<span id="cb30-11"><a href="#cb30-11" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb30-12"><a href="#cb30-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cols_label</span>(</span>
+<span id="cb30-13"><a href="#cb30-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">pre_crash =</span> <span class="st">"Pre-crash action"</span>,</span>
+<span id="cb30-14"><a href="#cb30-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">num_injured_or_killed =</span> <span class="st">"Injured or killed"</span>,</span>
+<span id="cb30-15"><a href="#cb30-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">num_killed =</span> <span class="st">"Killed"</span>,</span>
+<span id="cb30-16"><a href="#cb30-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">pct_killed =</span> <span class="st">"% of them killed"</span></span>
+<span id="cb30-17"><a href="#cb30-17" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb30-18"><a href="#cb30-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">fmt_number</span>(<span class="at">columns =</span> <span class="fu">c</span>(num_injured_or_killed, num_killed),</span>
+<span id="cb30-19"><a href="#cb30-19" aria-hidden="true" tabindex="-1"></a>             <span class="at">decimals =</span> <span class="dv">0</span>, <span class="at">use_seps =</span> <span class="cn">TRUE</span>) <span class="sc">|&gt;</span></span>
+<span id="cb30-20"><a href="#cb30-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">fmt_percent</span>(<span class="at">columns =</span> pct_killed, <span class="at">decimals =</span> <span class="dv">2</span>) <span class="sc">|&gt;</span></span>
+<span id="cb30-21"><a href="#cb30-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">data_color</span>(<span class="at">columns =</span> pct_killed,</span>
+<span id="cb30-22"><a href="#cb30-22" aria-hidden="true" tabindex="-1"></a>             <span class="at">palette =</span> <span class="fu">c</span>(<span class="st">"white"</span>, <span class="st">"firebrick"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb30-23"><a href="#cb30-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cols_align</span>(<span class="at">align =</span> <span class="st">"left"</span>, <span class="at">columns =</span> pre_crash) <span class="sc">|&gt;</span></span>
+<span id="cb30-24"><a href="#cb30-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cols_align</span>(<span class="at">align =</span> <span class="st">"right"</span>, <span class="at">columns =</span> <span class="sc">-</span>pre_crash) <span class="sc">|&gt;</span></span>
+<span id="cb30-25"><a href="#cb30-25" aria-hidden="true" tabindex="-1"></a>  <span class="co"># grey out rows that rest on very few deaths</span></span>
+<span id="cb30-26"><a href="#cb30-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tab_style</span>(<span class="at">style =</span> <span class="fu">cell_text</span>(<span class="at">color =</span> <span class="st">"grey50"</span>, <span class="at">style =</span> <span class="st">"italic"</span>),</span>
+<span id="cb30-27"><a href="#cb30-27" aria-hidden="true" tabindex="-1"></a>            <span class="at">locations =</span> <span class="fu">cells_body</span>(<span class="at">rows =</span> num_killed <span class="sc">&lt;</span> <span class="dv">20</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb30-28"><a href="#cb30-28" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tab_style</span>(<span class="at">style =</span> <span class="fu">cell_text</span>(<span class="at">weight =</span> <span class="st">"bold"</span>),</span>
+<span id="cb30-29"><a href="#cb30-29" aria-hidden="true" tabindex="-1"></a>            <span class="at">locations =</span> <span class="fu">cells_column_labels</span>()) <span class="sc">|&gt;</span></span>
+<span id="cb30-30"><a href="#cb30-30" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tab_source_note</span>(<span class="st">"% of them killed = killed / (injured + killed). Single-vehicle crashes only."</span>) <span class="sc">|&gt;</span></span>
+<span id="cb30-31"><a href="#cb30-31" aria-hidden="true" tabindex="-1"></a>  <span class="fu">opt_row_striping</span>() <span class="sc">|&gt;</span></span>
+<span id="cb30-32"><a href="#cb30-32" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tab_options</span>(<span class="at">table.font.size =</span> <span class="dv">14</span>, <span class="at">heading.title.font.size =</span> <span class="dv">18</span>)</span>
+<span id="cb30-33"><a href="#cb30-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-34"><a href="#cb30-34" aria-hidden="true" tabindex="-1"></a>killed_analysis_table</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
-<div id="inhylpksoz" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#inhylpksoz table {
+<div id="wqjctzejtc" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#wqjctzejtc table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#inhylpksoz thead, #inhylpksoz tbody, #inhylpksoz tfoot, #inhylpksoz tr, #inhylpksoz td, #inhylpksoz th {
+#wqjctzejtc thead, #wqjctzejtc tbody, #wqjctzejtc tfoot, #wqjctzejtc tr, #wqjctzejtc td, #wqjctzejtc th {
   border-style: none;
 }
 
-#inhylpksoz p {
+#wqjctzejtc p {
   margin: 0;
   padding: 0;
 }
 
-#inhylpksoz .gt_table {
+#wqjctzejtc .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
   margin-left: auto;
   margin-right: auto;
   color: #333333;
-  font-size: 16px;
+  font-size: 14px;
   font-weight: normal;
   font-style: normal;
   background-color: #FFFFFF;
@@ -751,14 +796,14 @@ $ person_sex            &lt;chr&gt; "M", "M", "F", "F", NA, "M", "U", "F", "F", 
   border-left-color: #D3D3D3;
 }
 
-#inhylpksoz .gt_caption {
+#wqjctzejtc .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#inhylpksoz .gt_title {
+#wqjctzejtc .gt_title {
   color: #333333;
-  font-size: 125%;
+  font-size: 18px;
   font-weight: initial;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -768,7 +813,7 @@ $ person_sex            &lt;chr&gt; "M", "M", "F", "F", NA, "M", "U", "F", "F", 
   border-bottom-width: 0;
 }
 
-#inhylpksoz .gt_subtitle {
+#wqjctzejtc .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -780,7 +825,7 @@ $ person_sex            &lt;chr&gt; "M", "M", "F", "F", NA, "M", "U", "F", "F", 
   border-top-width: 0;
 }
 
-#inhylpksoz .gt_heading {
+#wqjctzejtc .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -792,13 +837,13 @@ $ person_sex            &lt;chr&gt; "M", "M", "F", "F", NA, "M", "U", "F", "F", 
   border-right-color: #D3D3D3;
 }
 
-#inhylpksoz .gt_bottom_border {
+#wqjctzejtc .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#inhylpksoz .gt_col_headings {
+#wqjctzejtc .gt_col_headings {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -813,7 +858,7 @@ $ person_sex            &lt;chr&gt; "M", "M", "F", "F", NA, "M", "U", "F", "F", 
   border-right-color: #D3D3D3;
 }
 
-#inhylpksoz .gt_col_heading {
+#wqjctzejtc .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -833,7 +878,7 @@ $ person_sex            &lt;chr&gt; "M", "M", "F", "F", NA, "M", "U", "F", "F", 
   overflow-x: hidden;
 }
 
-#inhylpksoz .gt_column_spanner_outer {
+#wqjctzejtc .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -845,15 +890,15 @@ $ person_sex            &lt;chr&gt; "M", "M", "F", "F", NA, "M", "U", "F", "F", 
   padding-right: 4px;
 }
 
-#inhylpksoz .gt_column_spanner_outer:first-child {
+#wqjctzejtc .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#inhylpksoz .gt_column_spanner_outer:last-child {
+#wqjctzejtc .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#inhylpksoz .gt_column_spanner {
+#wqjctzejtc .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
@@ -865,11 +910,11 @@ $ person_sex            &lt;chr&gt; "M", "M", "F", "F", NA, "M", "U", "F", "F", 
   width: 100%;
 }
 
-#inhylpksoz .gt_spanner_row {
+#wqjctzejtc .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#inhylpksoz .gt_group_heading {
+#wqjctzejtc .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -895,7 +940,7 @@ $ person_sex            &lt;chr&gt; "M", "M", "F", "F", NA, "M", "U", "F", "F", 
   text-align: left;
 }
 
-#inhylpksoz .gt_empty_group_heading {
+#wqjctzejtc .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -910,15 +955,15 @@ $ person_sex            &lt;chr&gt; "M", "M", "F", "F", NA, "M", "U", "F", "F", 
   vertical-align: middle;
 }
 
-#inhylpksoz .gt_from_md > :first-child {
+#wqjctzejtc .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#inhylpksoz .gt_from_md > :last-child {
+#wqjctzejtc .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#inhylpksoz .gt_row {
+#wqjctzejtc .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -937,7 +982,7 @@ $ person_sex            &lt;chr&gt; "M", "M", "F", "F", NA, "M", "U", "F", "F", 
   overflow-x: hidden;
 }
 
-#inhylpksoz .gt_stub {
+#wqjctzejtc .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -950,7 +995,7 @@ $ person_sex            &lt;chr&gt; "M", "M", "F", "F", NA, "M", "U", "F", "F", 
   padding-right: 5px;
 }
 
-#inhylpksoz .gt_stub_row_group {
+#wqjctzejtc .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -964,15 +1009,15 @@ $ person_sex            &lt;chr&gt; "M", "M", "F", "F", NA, "M", "U", "F", "F", 
   vertical-align: top;
 }
 
-#inhylpksoz .gt_row_group_first td {
+#wqjctzejtc .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#inhylpksoz .gt_row_group_first th {
+#wqjctzejtc .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#inhylpksoz .gt_summary_row {
+#wqjctzejtc .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -982,16 +1027,16 @@ $ person_sex            &lt;chr&gt; "M", "M", "F", "F", NA, "M", "U", "F", "F", 
   padding-right: 5px;
 }
 
-#inhylpksoz .gt_first_summary_row {
+#wqjctzejtc .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#inhylpksoz .gt_first_summary_row.thick {
+#wqjctzejtc .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#inhylpksoz .gt_last_summary_row {
+#wqjctzejtc .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1001,7 +1046,7 @@ $ person_sex            &lt;chr&gt; "M", "M", "F", "F", NA, "M", "U", "F", "F", 
   border-bottom-color: #D3D3D3;
 }
 
-#inhylpksoz .gt_grand_summary_row {
+#wqjctzejtc .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1011,7 +1056,7 @@ $ person_sex            &lt;chr&gt; "M", "M", "F", "F", NA, "M", "U", "F", "F", 
   padding-right: 5px;
 }
 
-#inhylpksoz .gt_first_grand_summary_row {
+#wqjctzejtc .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1021,7 +1066,7 @@ $ person_sex            &lt;chr&gt; "M", "M", "F", "F", NA, "M", "U", "F", "F", 
   border-top-color: #D3D3D3;
 }
 
-#inhylpksoz .gt_last_grand_summary_row_top {
+#wqjctzejtc .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1031,11 +1076,11 @@ $ person_sex            &lt;chr&gt; "M", "M", "F", "F", NA, "M", "U", "F", "F", 
   border-bottom-color: #D3D3D3;
 }
 
-#inhylpksoz .gt_striped {
+#wqjctzejtc .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#inhylpksoz .gt_table_body {
+#wqjctzejtc .gt_table_body {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -1044,7 +1089,7 @@ $ person_sex            &lt;chr&gt; "M", "M", "F", "F", NA, "M", "U", "F", "F", 
   border-bottom-color: #D3D3D3;
 }
 
-#inhylpksoz .gt_footnotes {
+#wqjctzejtc .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1058,7 +1103,7 @@ $ person_sex            &lt;chr&gt; "M", "M", "F", "F", NA, "M", "U", "F", "F", 
   border-right-color: #D3D3D3;
 }
 
-#inhylpksoz .gt_footnote {
+#wqjctzejtc .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -1067,7 +1112,7 @@ $ person_sex            &lt;chr&gt; "M", "M", "F", "F", NA, "M", "U", "F", "F", 
   padding-right: 5px;
 }
 
-#inhylpksoz .gt_sourcenotes {
+#wqjctzejtc .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1081,7 +1126,7 @@ $ person_sex            &lt;chr&gt; "M", "M", "F", "F", NA, "M", "U", "F", "F", 
   border-right-color: #D3D3D3;
 }
 
-#inhylpksoz .gt_sourcenote {
+#wqjctzejtc .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -1089,249 +1134,182 @@ $ person_sex            &lt;chr&gt; "M", "M", "F", "F", NA, "M", "U", "F", "F", 
   padding-right: 5px;
 }
 
-#inhylpksoz .gt_left {
+#wqjctzejtc .gt_left {
   text-align: left;
 }
 
-#inhylpksoz .gt_center {
+#wqjctzejtc .gt_center {
   text-align: center;
 }
 
-#inhylpksoz .gt_right {
+#wqjctzejtc .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#inhylpksoz .gt_font_normal {
+#wqjctzejtc .gt_font_normal {
   font-weight: normal;
 }
 
-#inhylpksoz .gt_font_bold {
+#wqjctzejtc .gt_font_bold {
   font-weight: bold;
 }
 
-#inhylpksoz .gt_font_italic {
+#wqjctzejtc .gt_font_italic {
   font-style: italic;
 }
 
-#inhylpksoz .gt_super {
+#wqjctzejtc .gt_super {
   font-size: 65%;
 }
 
-#inhylpksoz .gt_footnote_marks {
+#wqjctzejtc .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#inhylpksoz .gt_asterisk {
+#wqjctzejtc .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#inhylpksoz .gt_indent_1 {
+#wqjctzejtc .gt_indent_1 {
   text-indent: 5px;
 }
 
-#inhylpksoz .gt_indent_2 {
+#wqjctzejtc .gt_indent_2 {
   text-indent: 10px;
 }
 
-#inhylpksoz .gt_indent_3 {
+#wqjctzejtc .gt_indent_3 {
   text-indent: 15px;
 }
 
-#inhylpksoz .gt_indent_4 {
+#wqjctzejtc .gt_indent_4 {
   text-indent: 20px;
 }
 
-#inhylpksoz .gt_indent_5 {
+#wqjctzejtc .gt_indent_5 {
   text-indent: 25px;
 }
 
-#inhylpksoz .katex-display {
+#wqjctzejtc .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#inhylpksoz div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#wqjctzejtc div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 </style>
 
 <table class="gt_table caption-top table table-sm table-striped small" data-quarto-bootstrap="false">
 <thead>
+<tr class="gt_heading header">
+<td colspan="4" class="gt_heading gt_title gt_font_normal">Injuries and deaths by vehicle pre-crash action</td>
+</tr>
+<tr class="gt_heading even">
+<td colspan="4" class="gt_heading gt_subtitle gt_font_normal gt_bottom_border">Pedestrians and cyclists, NYC, Jan 2019 to Jan 2026</td>
+</tr>
 <tr class="gt_col_headings header">
-<th id="pre_crash" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" scope="col">pre_crash</th>
-<th id="num_injured_or_killed" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" scope="col">num_injured_or_killed</th>
-<th id="pct_killed" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" scope="col">pct_killed</th>
+<th id="pre_crash" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" style="font-weight: bold" scope="col">Pre-crash action</th>
+<th id="num_injured_or_killed" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" style="font-weight: bold" scope="col">Injured or killed</th>
+<th id="num_killed" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" style="font-weight: bold" scope="col">Killed</th>
+<th id="pct_killed" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" style="font-weight: bold" scope="col">% of them killed</th>
 </tr>
 </thead>
 <tbody class="gt_table_body">
 <tr class="odd">
-<td class="gt_row gt_left" headers="pre_crash">Starting in Traffic</td>
-<td class="gt_row gt_right" headers="num_injured_or_killed">134</td>
-<td class="gt_row gt_right" headers="pct_killed">5.97%</td>
-</tr>
-<tr class="even">
-<td class="gt_row gt_left" headers="pre_crash">Changing Lanes</td>
-<td class="gt_row gt_right" headers="num_injured_or_killed">80</td>
-<td class="gt_row gt_right" headers="pct_killed">5.00%</td>
-</tr>
-<tr class="odd">
-<td class="gt_row gt_left" headers="pre_crash">Merging</td>
-<td class="gt_row gt_right" headers="num_injured_or_killed">48</td>
-<td class="gt_row gt_right" headers="pct_killed">4.17%</td>
-</tr>
-<tr class="even">
-<td class="gt_row gt_left" headers="pre_crash">Starting from Parking</td>
-<td class="gt_row gt_right" headers="num_injured_or_killed">502</td>
-<td class="gt_row gt_right" headers="pct_killed">1.79%</td>
-</tr>
-<tr class="odd">
 <td class="gt_row gt_left" headers="pre_crash">Going Straight Ahead</td>
 <td class="gt_row gt_right" headers="num_injured_or_killed">24,342</td>
-<td class="gt_row gt_right" headers="pct_killed">1.75%</td>
+<td class="gt_row gt_right" headers="num_killed">426</td>
+<td class="gt_row gt_right" headers="pct_killed" style="background-color: #F6CEC7; color: #000000">1.75%</td>
 </tr>
 <tr class="even">
-<td class="gt_row gt_left" headers="pre_crash">Passing</td>
-<td class="gt_row gt_right" headers="num_injured_or_killed">132</td>
-<td class="gt_row gt_right" headers="pct_killed">1.52%</td>
-</tr>
-<tr class="odd">
-<td class="gt_row gt_left" headers="pre_crash">Slowing or Stopping</td>
-<td class="gt_row gt_right" headers="num_injured_or_killed">266</td>
-<td class="gt_row gt_right" headers="pct_killed">1.13%</td>
-</tr>
-<tr class="even">
-<td class="gt_row gt_left" headers="pre_crash">Making Left Turn</td>
-<td class="gt_row gt_right" headers="num_injured_or_killed">17,258</td>
-<td class="gt_row gt_right" headers="pct_killed">0.89%</td>
-</tr>
-<tr class="odd">
-<td class="gt_row gt_left" headers="pre_crash">Making U Turn</td>
-<td class="gt_row gt_right" headers="num_injured_or_killed">368</td>
-<td class="gt_row gt_right" headers="pct_killed">0.82%</td>
-</tr>
-<tr class="even">
-<td class="gt_row gt_left" headers="pre_crash">Backing</td>
-<td class="gt_row gt_right" headers="num_injured_or_killed">3,257</td>
-<td class="gt_row gt_right" headers="pct_killed">0.71%</td>
+<td class="gt_row gt_left gt_striped" headers="pre_crash">Making Left Turn</td>
+<td class="gt_row gt_right gt_striped" headers="num_injured_or_killed">17,258</td>
+<td class="gt_row gt_right gt_striped" headers="num_killed">153</td>
+<td class="gt_row gt_right gt_striped" headers="pct_killed" style="background-color: #FDEFED; color: #000000">0.89%</td>
 </tr>
 <tr class="odd">
 <td class="gt_row gt_left" headers="pre_crash">Making Right Turn</td>
 <td class="gt_row gt_right" headers="num_injured_or_killed">6,851</td>
-<td class="gt_row gt_right" headers="pct_killed">0.67%</td>
+<td class="gt_row gt_right" headers="num_killed">46</td>
+<td class="gt_row gt_right" headers="pct_killed" style="background-color: #FEF7F6; color: #000000">0.67%</td>
 </tr>
 <tr class="even">
-<td class="gt_row gt_left" headers="pre_crash">Parked</td>
-<td class="gt_row gt_right" headers="num_injured_or_killed">633</td>
-<td class="gt_row gt_right" headers="pct_killed">0.47%</td>
+<td class="gt_row gt_left gt_striped" headers="pre_crash">Backing</td>
+<td class="gt_row gt_right gt_striped" headers="num_injured_or_killed">3,257</td>
+<td class="gt_row gt_right gt_striped" headers="num_killed">23</td>
+<td class="gt_row gt_right gt_striped" headers="pct_killed" style="background-color: #FEF6F5; color: #000000">0.71%</td>
 </tr>
 <tr class="odd">
-<td class="gt_row gt_left" headers="pre_crash">Avoiding Object in Roadway</td>
-<td class="gt_row gt_right" headers="num_injured_or_killed">48</td>
-<td class="gt_row gt_right" headers="pct_killed">0.00%</td>
+<td class="gt_row gt_left" headers="pre_crash" style="color: #7F7F7F; font-style: italic">Starting from Parking</td>
+<td class="gt_row gt_right" headers="num_injured_or_killed" style="color: #7F7F7F; font-style: italic">502</td>
+<td class="gt_row gt_right" headers="num_killed" style="color: #7F7F7F; font-style: italic">9</td>
+<td class="gt_row gt_right" headers="pct_killed" style="background-color: #F5CCC5; color: #7F7F7F; font-style: italic">1.79%</td>
 </tr>
 <tr class="even">
-<td class="gt_row gt_left" headers="pre_crash">Entering Parked Position</td>
-<td class="gt_row gt_right" headers="num_injured_or_killed">495</td>
-<td class="gt_row gt_right" headers="pct_killed">0.00%</td>
+<td class="gt_row gt_left gt_striped" headers="pre_crash" style="color: #7F7F7F; font-style: italic">Starting in Traffic</td>
+<td class="gt_row gt_right gt_striped" headers="num_injured_or_killed" style="color: #7F7F7F; font-style: italic">134</td>
+<td class="gt_row gt_right gt_striped" headers="num_killed" style="color: #7F7F7F; font-style: italic">8</td>
+<td class="gt_row gt_right gt_striped" headers="pct_killed" style="background-color: #B22222; color: #7F7F7F; font-style: italic">5.97%</td>
 </tr>
 <tr class="odd">
-<td class="gt_row gt_left" headers="pre_crash">Making Left Turn on Red</td>
-<td class="gt_row gt_right" headers="num_injured_or_killed">40</td>
-<td class="gt_row gt_right" headers="pct_killed">0.00%</td>
+<td class="gt_row gt_left" headers="pre_crash" style="color: #7F7F7F; font-style: italic">Changing Lanes</td>
+<td class="gt_row gt_right" headers="num_injured_or_killed" style="color: #7F7F7F; font-style: italic">80</td>
+<td class="gt_row gt_right" headers="num_killed" style="color: #7F7F7F; font-style: italic">4</td>
+<td class="gt_row gt_right" headers="pct_killed" style="background-color: #C65145; color: #7F7F7F; font-style: italic">5.00%</td>
 </tr>
 <tr class="even">
-<td class="gt_row gt_left" headers="pre_crash">Making Right Turn on Red</td>
-<td class="gt_row gt_right" headers="num_injured_or_killed">25</td>
-<td class="gt_row gt_right" headers="pct_killed">0.00%</td>
+<td class="gt_row gt_left gt_striped" headers="pre_crash" style="color: #7F7F7F; font-style: italic">Making U Turn</td>
+<td class="gt_row gt_right gt_striped" headers="num_injured_or_killed" style="color: #7F7F7F; font-style: italic">368</td>
+<td class="gt_row gt_right gt_striped" headers="num_killed" style="color: #7F7F7F; font-style: italic">3</td>
+<td class="gt_row gt_right gt_striped" headers="pct_killed" style="background-color: #FDF2F0; color: #7F7F7F; font-style: italic">0.82%</td>
 </tr>
 <tr class="odd">
-<td class="gt_row gt_left" headers="pre_crash">Police Pursuit</td>
-<td class="gt_row gt_right" headers="num_injured_or_killed">28</td>
-<td class="gt_row gt_right" headers="pct_killed">0.00%</td>
+<td class="gt_row gt_left" headers="pre_crash" style="color: #7F7F7F; font-style: italic">Parked</td>
+<td class="gt_row gt_right" headers="num_injured_or_killed" style="color: #7F7F7F; font-style: italic">633</td>
+<td class="gt_row gt_right" headers="num_killed" style="color: #7F7F7F; font-style: italic">3</td>
+<td class="gt_row gt_right" headers="pct_killed" style="background-color: #FFFFFF; color: #7F7F7F; font-style: italic">0.47%</td>
 </tr>
 <tr class="even">
-<td class="gt_row gt_left" headers="pre_crash">Stopped in Traffic</td>
-<td class="gt_row gt_right" headers="num_injured_or_killed">121</td>
-<td class="gt_row gt_right" headers="pct_killed">0.00%</td>
+<td class="gt_row gt_left gt_striped" headers="pre_crash" style="color: #7F7F7F; font-style: italic">Slowing or Stopping</td>
+<td class="gt_row gt_right gt_striped" headers="num_injured_or_killed" style="color: #7F7F7F; font-style: italic">266</td>
+<td class="gt_row gt_right gt_striped" headers="num_killed" style="color: #7F7F7F; font-style: italic">3</td>
+<td class="gt_row gt_right gt_striped" headers="pct_killed" style="background-color: #FBE6E2; color: #7F7F7F; font-style: italic">1.13%</td>
 </tr>
 <tr class="odd">
-<td class="gt_row gt_left" headers="pre_crash">Unknown</td>
-<td class="gt_row gt_right" headers="num_injured_or_killed">1</td>
-<td class="gt_row gt_right" headers="pct_killed">0.00%</td>
+<td class="gt_row gt_left" headers="pre_crash" style="color: #7F7F7F; font-style: italic">Merging</td>
+<td class="gt_row gt_right" headers="num_injured_or_killed" style="color: #7F7F7F; font-style: italic">48</td>
+<td class="gt_row gt_right" headers="num_killed" style="color: #7F7F7F; font-style: italic">2</td>
+<td class="gt_row gt_right" headers="pct_killed" style="background-color: #D57264; color: #7F7F7F; font-style: italic">4.17%</td>
 </tr>
-</tbody>
+<tr class="even">
+<td class="gt_row gt_left gt_striped" headers="pre_crash" style="color: #7F7F7F; font-style: italic">Passing</td>
+<td class="gt_row gt_right gt_striped" headers="num_injured_or_killed" style="color: #7F7F7F; font-style: italic">132</td>
+<td class="gt_row gt_right gt_striped" headers="num_killed" style="color: #7F7F7F; font-style: italic">2</td>
+<td class="gt_row gt_right gt_striped" headers="pct_killed" style="background-color: #F8D7D1; color: #7F7F7F; font-style: italic">1.52%</td>
+</tr>
+</tbody><tfoot>
+<tr class="gt_sourcenotes odd">
+<td colspan="4" class="gt_sourcenote">% of them killed = killed / (injured + killed). Single-vehicle crashes only.</td>
+</tr>
+</tfoot>
+
 </table>
 
 </div>
 </div>
-</div>
-<p>… For further analysis from here onwards, I filter the number of pedestrians and cyclists killed and injured to at least 100. Even though there are interesting pre-crash actions reported, such as <em>police pursuit</em>, these lesser injury-causing actions will not be used in further analysis.</p>
-</section>
-<section id="pre-crash-analysis" class="level1">
-<h1>Pre-crash Analysis</h1>
-<div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>killed_analysis <span class="ot">&lt;-</span> analysis <span class="sc">|&gt;</span> </span>
-<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(person_injury <span class="sc">==</span> <span class="st">"Killed"</span>) <span class="sc">|&gt;</span></span>
-<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(pre_crash) <span class="sc">|&gt;</span> </span>
-<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(<span class="at">num_killed=</span><span class="fu">n</span>()) <span class="sc">|&gt;</span></span>
-<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter_out</span>(pre_crash <span class="sc">==</span> <span class="st">"Other*"</span>) <span class="sc">|&gt;</span> <span class="fu">arrange</span>(<span class="fu">desc</span>(num_killed))</span>
-<span id="cb31-6"><a href="#cb31-6" aria-hidden="true" tabindex="-1"></a>killed_analysis</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>top_pre_crash <span class="ot">&lt;-</span> killed_analysis <span class="sc">|&gt;</span> <span class="fu">slice_max</span>(num_killed) <span class="sc">|&gt;</span> <span class="fu">pull</span>(pre_crash)</span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a><span class="co">#top_pre_crash</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
-<div class="cell-output cell-output-stdout">
-<pre><code># A tibble: 12 × 2
-   pre_crash             num_killed
-   &lt;chr&gt;                      &lt;int&gt;
- 1 Going Straight Ahead         426
- 2 Making Left Turn             153
- 3 Making Right Turn             46
- 4 Backing                       23
- 5 Starting from Parking          9
- 6 Starting in Traffic            8
- 7 Changing Lanes                 4
- 8 Making U Turn                  3
- 9 Parked                         3
-10 Slowing or Stopping            3
-11 Merging                        2
-12 Passing                        2</code></pre>
 </div>
-<details class="code-fold">
-<summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>killed_analysis<span class="sc">|&gt;</span> </span>
-<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">inner_join</span>(pre_crash_severity , <span class="fu">join_by</span>(pre_crash <span class="sc">==</span> pre_crash))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-<div class="cell-output cell-output-stdout">
-<pre><code># A tibble: 12 × 4
-   pre_crash             num_killed num_injured_or_killed pct_killed
-   &lt;chr&gt;                      &lt;int&gt;                 &lt;int&gt;      &lt;dbl&gt;
- 1 Going Straight Ahead         426                 24342    0.0175 
- 2 Making Left Turn             153                 17258    0.00887
- 3 Making Right Turn             46                  6851    0.00671
- 4 Backing                       23                  3257    0.00706
- 5 Starting from Parking          9                   502    0.0179 
- 6 Starting in Traffic            8                   134    0.0597 
- 7 Changing Lanes                 4                    80    0.05   
- 8 Making U Turn                  3                   368    0.00815
- 9 Parked                         3                   633    0.00474
-10 Slowing or Stopping            3                   266    0.0113 
-11 Merging                        2                    48    0.0417 
-12 Passing                        2                   132    0.0152 </code></pre>
-</div>
-<details class="code-fold">
-<summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb35"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a>top_pre_crash <span class="ot">&lt;-</span> killed_analysis <span class="sc">|&gt;</span> <span class="fu">slice_max</span>(num_killed) <span class="sc">|&gt;</span> <span class="fu">pull</span>(pre_crash)</span>
-<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a>top_pre_crash</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-<div class="cell-output cell-output-stdout">
-<pre><code>[1] "Going Straight Ahead"</code></pre>
-</div>
-</div>
-<p>killed_analysis is a table I created out of curiosity that just shows number of pedestrians and cyclists that were killed. I made this table specifically to include the number of pedestrians and cyclists killed because I thought the number of injured/killed were rather low, despite having the highest share of pct_killed. It seems that starting in traffic, changing lanes, merging, and starting from parking were high injury pre-crash actions. <em>However</em> these actions didn’t seem to be associated with that many killed pedestrians and cyclists. <em>Going Straight Ahead</em> is actually the top pre-crash action that is associated with the highest number of pedestrians/cyclists killed. Thinking about this a little more, it makes sense as it is much easier to speed while going straight, as opposed to turning. In fact, the only pre-crash actions that are associated with the highest number pedestrians/cyclists killed (value that is greater than 9), are going straight ahead, making left turn, backing, and making right turn. This finding smashed my original personal hypothesis to pieces: that turning left would be the highest pre-crash action, because in my experience living on both coasts of the US, I often find that drivers seem to never look when they turn, but that is just a personal anecdote.</p>
+<p>For further analysis from here onwards, I filter the number of pedestrians and cyclists killed and injured to at least 100. Even though there are interesting pre-crash actions reported, such as <em>police pursuit</em>, these lesser injury-causing actions will not be used in further analysis.</p>
+<p>killed_analysis_table is a table I created out of curiosity that just shows number of pedestrians and cyclists that were killed. I made this table specifically to include the number of pedestrians and cyclists killed because I thought the number of injured/killed were rather low, despite having the highest share of pct_killed. It seems that starting in traffic, changing lanes, merging, and starting from parking were high injury pre-crash actions. <em>However</em> these actions didn’t seem to be associated with that many killed pedestrians and cyclists. <em>Going Straight Ahead</em> is actually the top pre-crash action that is associated with the highest number of pedestrians/cyclists killed. Thinking about this a little more, it makes sense as it is much easier to speed while going straight, as opposed to turning. In fact, the only pre-crash actions that are associated with the highest number pedestrians/cyclists killed (value that is greater than 9), are going straight ahead, making left turn, backing, and making right turn. This finding smashed my original personal hypothesis to pieces: that turning left would be the highest pre-crash action, because in my experience living on both coasts of the US, I often find that drivers seem to never look when they turn, but that is just a personal anecdote.</p>
 <p>^ 200 words</p>
 </section>
 <section id="pre-crash-plot" class="level1">
@@ -1339,64 +1317,64 @@ $ person_sex            &lt;chr&gt; "M", "M", "F", "F", NA, "M", "U", "F", "F", 
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a>pre_crash_min <span class="ot">&lt;-</span> <span class="dv">600</span></span>
-<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a>impact_point_min <span class="ot">&lt;-</span> <span class="dv">666</span></span>
-<span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb37-4"><a href="#cb37-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb37-5"><a href="#cb37-5" aria-hidden="true" tabindex="-1"></a>pre_crash_summary <span class="ot">&lt;-</span> analysis <span class="sc">|&gt;</span></span>
-<span id="cb37-6"><a href="#cb37-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(injured_or_killed) <span class="sc">|&gt;</span></span>
-<span id="cb37-7"><a href="#cb37-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(pre_crash) <span class="sc">|&gt;</span></span>
-<span id="cb37-8"><a href="#cb37-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(<span class="at">n =</span> <span class="fu">n</span>(),</span>
-<span id="cb37-9"><a href="#cb37-9" aria-hidden="true" tabindex="-1"></a>            <span class="at">deaths =</span> <span class="fu">sum</span>(killed),</span>
-<span id="cb37-10"><a href="#cb37-10" aria-hidden="true" tabindex="-1"></a>            <span class="at">pct_killed =</span> <span class="fu">mean</span>(killed) <span class="sc">*</span> <span class="dv">100</span>,</span>
-<span id="cb37-11"><a href="#cb37-11" aria-hidden="true" tabindex="-1"></a>            <span class="at">.groups =</span> <span class="st">"drop"</span>) <span class="sc">|&gt;</span></span>
-<span id="cb37-12"><a href="#cb37-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter_out</span>(pre_crash <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"Other*"</span>, <span class="st">"Other"</span>, <span class="st">"Unknown"</span>))</span>
-<span id="cb37-13"><a href="#cb37-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb37-14"><a href="#cb37-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb37-15"><a href="#cb37-15" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> pre_crash_summary <span class="sc">|&gt;</span></span>
-<span id="cb37-16"><a href="#cb37-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(n <span class="sc">&gt;=</span> pre_crash_min) <span class="sc">|&gt;</span></span>
-<span id="cb37-17"><a href="#cb37-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">tip =</span> <span class="fu">paste0</span>(<span class="st">"&lt;b&gt;"</span>, pre_crash, <span class="st">"&lt;/b&gt;&lt;br&gt;"</span>,</span>
-<span id="cb37-18"><a href="#cb37-18" aria-hidden="true" tabindex="-1"></a>                      <span class="fu">round</span>(pct_killed, <span class="dv">2</span>), <span class="st">"% killed&lt;br&gt;"</span>,</span>
-<span id="cb37-19"><a href="#cb37-19" aria-hidden="true" tabindex="-1"></a>                      <span class="fu">comma</span>(n), <span class="st">" people, "</span>, deaths, <span class="st">" killed"</span>))</span>
-<span id="cb37-20"><a href="#cb37-20" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb37-21"><a href="#cb37-21" aria-hidden="true" tabindex="-1"></a>p_bar <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(d, <span class="fu">aes</span>(pct_killed, <span class="fu">reorder</span>(pre_crash, pct_killed))) <span class="sc">+</span></span>
-<span id="cb37-22"><a href="#cb37-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_col_interactive</span>(<span class="fu">aes</span>(<span class="at">tooltip =</span> tip, <span class="at">data_id =</span> pre_crash),</span>
-<span id="cb37-23"><a href="#cb37-23" aria-hidden="true" tabindex="-1"></a>                       <span class="at">fill =</span> <span class="st">"forestgreen"</span>) <span class="sc">+</span></span>
-<span id="cb37-24"><a href="#cb37-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Share killed by vehicle pre-crash action"</span>,</span>
-<span id="cb37-25"><a href="#cb37-25" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"% killed (among injured or killed)"</span>, <span class="at">y =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
-<span id="cb37-26"><a href="#cb37-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span>
-<span id="cb37-27"><a href="#cb37-27" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb37-28"><a href="#cb37-28" aria-hidden="true" tabindex="-1"></a><span class="fu">girafe</span>(<span class="at">ggobj =</span> p_bar,</span>
-<span id="cb37-29"><a href="#cb37-29" aria-hidden="true" tabindex="-1"></a>       <span class="at">options =</span> <span class="fu">list</span>(<span class="fu">opts_hover</span>(<span class="at">css =</span> <span class="st">"fill:orange;"</span>),</span>
-<span id="cb37-30"><a href="#cb37-30" aria-hidden="true" tabindex="-1"></a>                      <span class="fu">opts_hover_inv</span>(<span class="at">css =</span> <span class="st">"opacity:0.4;"</span>)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>pre_crash_min <span class="ot">&lt;-</span> <span class="dv">600</span></span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>impact_point_min <span class="ot">&lt;-</span> <span class="dv">666</span></span>
+<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb32-5"><a href="#cb32-5" aria-hidden="true" tabindex="-1"></a>pre_crash_summary <span class="ot">&lt;-</span> analysis <span class="sc">|&gt;</span></span>
+<span id="cb32-6"><a href="#cb32-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(injured_or_killed) <span class="sc">|&gt;</span></span>
+<span id="cb32-7"><a href="#cb32-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(pre_crash) <span class="sc">|&gt;</span></span>
+<span id="cb32-8"><a href="#cb32-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(<span class="at">n =</span> <span class="fu">n</span>(),</span>
+<span id="cb32-9"><a href="#cb32-9" aria-hidden="true" tabindex="-1"></a>            <span class="at">deaths =</span> <span class="fu">sum</span>(killed),</span>
+<span id="cb32-10"><a href="#cb32-10" aria-hidden="true" tabindex="-1"></a>            <span class="at">pct_killed =</span> <span class="fu">mean</span>(killed) <span class="sc">*</span> <span class="dv">100</span>,</span>
+<span id="cb32-11"><a href="#cb32-11" aria-hidden="true" tabindex="-1"></a>            <span class="at">.groups =</span> <span class="st">"drop"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb32-12"><a href="#cb32-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter_out</span>(pre_crash <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"Other*"</span>, <span class="st">"Other"</span>, <span class="st">"Unknown"</span>))</span>
+<span id="cb32-13"><a href="#cb32-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb32-14"><a href="#cb32-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb32-15"><a href="#cb32-15" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> pre_crash_summary <span class="sc">|&gt;</span></span>
+<span id="cb32-16"><a href="#cb32-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(n <span class="sc">&gt;=</span> pre_crash_min) <span class="sc">|&gt;</span></span>
+<span id="cb32-17"><a href="#cb32-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">tip =</span> <span class="fu">paste0</span>(<span class="st">"&lt;b&gt;"</span>, pre_crash, <span class="st">"&lt;/b&gt;&lt;br&gt;"</span>,</span>
+<span id="cb32-18"><a href="#cb32-18" aria-hidden="true" tabindex="-1"></a>                      <span class="fu">round</span>(pct_killed, <span class="dv">2</span>), <span class="st">"% killed&lt;br&gt;"</span>,</span>
+<span id="cb32-19"><a href="#cb32-19" aria-hidden="true" tabindex="-1"></a>                      <span class="fu">comma</span>(n), <span class="st">" people, "</span>, deaths, <span class="st">" killed"</span>))</span>
+<span id="cb32-20"><a href="#cb32-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb32-21"><a href="#cb32-21" aria-hidden="true" tabindex="-1"></a>p_bar <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(d, <span class="fu">aes</span>(pct_killed, <span class="fu">reorder</span>(pre_crash, pct_killed))) <span class="sc">+</span></span>
+<span id="cb32-22"><a href="#cb32-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_col_interactive</span>(<span class="fu">aes</span>(<span class="at">tooltip =</span> tip, <span class="at">data_id =</span> pre_crash),</span>
+<span id="cb32-23"><a href="#cb32-23" aria-hidden="true" tabindex="-1"></a>                       <span class="at">fill =</span> <span class="st">"forestgreen"</span>) <span class="sc">+</span></span>
+<span id="cb32-24"><a href="#cb32-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Share killed by vehicle pre-crash action"</span>,</span>
+<span id="cb32-25"><a href="#cb32-25" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"% killed (among injured or killed)"</span>, <span class="at">y =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
+<span id="cb32-26"><a href="#cb32-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span>
+<span id="cb32-27"><a href="#cb32-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb32-28"><a href="#cb32-28" aria-hidden="true" tabindex="-1"></a><span class="fu">girafe</span>(<span class="at">ggobj =</span> p_bar,</span>
+<span id="cb32-29"><a href="#cb32-29" aria-hidden="true" tabindex="-1"></a>       <span class="at">options =</span> <span class="fu">list</span>(<span class="fu">opts_hover</span>(<span class="at">css =</span> <span class="st">"fill:orange;"</span>),</span>
+<span id="cb32-30"><a href="#cb32-30" aria-hidden="true" tabindex="-1"></a>                      <span class="fu">opts_hover_inv</span>(<span class="at">css =</span> <span class="st">"opacity:0.4;"</span>)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
-<div class="girafe html-widget html-fill-item" id="htmlwidget-8c8916d7747f0b400e86" style="width:100%;height:464px;"></div>
-<script type="application/json" data-for="htmlwidget-8c8916d7747f0b400e86">{"x":{"html":"<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' class='ggiraph-svg' role='graphics-document' id='svg_f8ab015d9bd718e7' viewBox='0 0 504 360'>\n <defs id='svg_f8ab015d9bd718e7_defs'>\n  <clipPath id='svg_f8ab015d9bd718e7_c1'>\n   <rect x='0' y='0' width='504' height='360'/>\n  <\/clipPath>\n  <clipPath id='svg_f8ab015d9bd718e7_c2'>\n   <rect x='94.1' y='22.77' width='404.42' height='306.35'/>\n  <\/clipPath>\n <\/defs>\n <g id='svg_f8ab015d9bd718e7_rootg' class='ggiraph-svg-rootg'>\n  <g clip-path='url(#svg_f8ab015d9bd718e7_c1)'>\n   <rect x='0' y='0' width='504' height='360' fill='#FFFFFF' fill-opacity='1' stroke='#FFFFFF' stroke-opacity='1' stroke-width='0.75' stroke-linejoin='round' stroke-linecap='round' class='ggiraph-svg-bg'/>\n   <rect x='0' y='0' width='504' height='360' fill='#FFFFFF' fill-opacity='1' stroke='none'/>\n  <\/g>\n  <g clip-path='url(#svg_f8ab015d9bd718e7_c2)'>\n   <polyline points='165.00,329.12 165.00,22.77' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='0.53' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='270.04,329.12 270.04,22.77' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='0.53' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='375.08,329.12 375.08,22.77' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='0.53' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='480.12,329.12 480.12,22.77' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='0.53' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='94.10,293.77 498.52,293.77' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='94.10,234.85 498.52,234.85' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='94.10,175.94 498.52,175.94' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='94.10,117.03 498.52,117.03' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='94.10,58.11 498.52,58.11' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='112.48,329.12 112.48,22.77' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='217.52,329.12 217.52,22.77' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='322.56,329.12 322.56,22.77' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='427.60,329.12 427.60,22.77' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <rect id='svg_f8ab015d9bd718e7_e1' x='112.48' y='149.43' width='148.35' height='53.02' fill='#228B22' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Backing&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;0.71% killed&amp;lt;br&amp;gt;3,257 people, 23 killed' data-id='Backing'/>\n   <rect id='svg_f8ab015d9bd718e7_e2' x='112.48' y='31.6' width='367.66' height='53.02' fill='#228B22' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Going Straight Ahead&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;1.75% killed&amp;lt;br&amp;gt;24,342 people, 426 killed' data-id='Going Straight Ahead'/>\n   <rect id='svg_f8ab015d9bd718e7_e3' x='112.48' y='90.52' width='186.25' height='53.02' fill='#228B22' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Making Left Turn&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;0.89% killed&amp;lt;br&amp;gt;17,258 people, 153 killed' data-id='Making Left Turn'/>\n   <rect id='svg_f8ab015d9bd718e7_e4' x='112.48' y='208.34' width='141.06' height='53.02' fill='#228B22' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Making Right Turn&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;0.67% killed&amp;lt;br&amp;gt;6,851 people, 46 killed' data-id='Making Right Turn'/>\n   <rect id='svg_f8ab015d9bd718e7_e5' x='112.48' y='267.26' width='99.57' height='53.02' fill='#228B22' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Parked&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;0.47% killed&amp;lt;br&amp;gt;633 people, 3 killed' data-id='Parked'/>\n  <\/g>\n  <g clip-path='url(#svg_f8ab015d9bd718e7_c1)'>\n   <text x='61.28' y='296.8' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Parked<\/text>\n   <text x='17.75' y='237.88' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Making Right Turn<\/text>\n   <text x='57.86' y='178.97' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Backing<\/text>\n   <text x='23.6' y='120.06' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Making Left Turn<\/text>\n   <text x='5.48' y='61.14' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Going Straight Ahead<\/text>\n   <text x='106.36' y='340.1' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>0.0<\/text>\n   <text x='211.4' y='340.1' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>0.5<\/text>\n   <text x='316.44' y='340.1' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>1.0<\/text>\n   <text x='421.48' y='340.1' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>1.5<\/text>\n   <text x='216.81' y='352.24' font-size='8.25pt' font-family='Liberation Sans'>% killed (among injured or killed)<\/text>\n   <text x='94.1' y='14.55' font-size='9.9pt' font-family='Liberation Sans'>Share killed by vehicle pre-crash action<\/text>\n  <\/g>\n <\/g>\n<\/svg>","js":null,"uid":"svg_f8ab015d9bd718e7","ratio":1.4,"settings":{"tooltip":{"css":".tooltip_SVGID_ { padding:5px;background:black;color:white;border-radius:2px;text-align:left; ; position:absolute;pointer-events:none;z-index:9999;}","placement":"doc","opacity":0.9,"offx":10,"offy":10,"use_cursor_pos":true,"use_fill":false,"use_stroke":false,"delay_over":200,"delay_out":500},"hover":{"css":".hover_data_SVGID_ { fill:orange; }","reactive":true,"nearest_distance":null,"linked":false},"hover_inv":{"css":".hover_inv_SVGID_ { opacity:0.4; }"},"hover_key":{"css":".hover_key_SVGID_ { fill:orange;stroke:black;cursor:pointer; }\ntext.hover_key_SVGID_ { stroke:none;fill:orange; }\ncircle.hover_key_SVGID_ { fill:orange;stroke:black; }\nline.hover_key_SVGID_, polyline.hover_key_SVGID_ { fill:none;stroke:orange; }\nrect.hover_key_SVGID_, polygon.hover_key_SVGID_, path.hover_key_SVGID_ { fill:orange;stroke:none; }\nimage.hover_key_SVGID_ { stroke:orange; }","reactive":true},"hover_theme":{"css":".hover_theme_SVGID_ { fill:orange;stroke:black;cursor:pointer; }\ntext.hover_theme_SVGID_ { stroke:none;fill:orange; }\ncircle.hover_theme_SVGID_ { fill:orange;stroke:black; }\nline.hover_theme_SVGID_, polyline.hover_theme_SVGID_ { fill:none;stroke:orange; }\nrect.hover_theme_SVGID_, polygon.hover_theme_SVGID_, path.hover_theme_SVGID_ { fill:orange;stroke:none; }\nimage.hover_theme_SVGID_ { stroke:orange; }","reactive":true},"select":{"css":".select_data_SVGID_ { fill:red;stroke:black;cursor:pointer; }\ntext.select_data_SVGID_ { stroke:none;fill:red; }\ncircle.select_data_SVGID_ { fill:red;stroke:black; }\nline.select_data_SVGID_, polyline.select_data_SVGID_ { fill:none;stroke:red; }\nrect.select_data_SVGID_, polygon.select_data_SVGID_, path.select_data_SVGID_ { fill:red;stroke:none; }\nimage.select_data_SVGID_ { stroke:red; }","type":"multiple","only_shiny":true,"selected":[],"linked":false},"select_inv":{"css":""},"select_key":{"css":".select_key_SVGID_ { fill:red;stroke:black;cursor:pointer; }\ntext.select_key_SVGID_ { stroke:none;fill:red; }\ncircle.select_key_SVGID_ { fill:red;stroke:black; }\nline.select_key_SVGID_, polyline.select_key_SVGID_ { fill:none;stroke:red; }\nrect.select_key_SVGID_, polygon.select_key_SVGID_, path.select_key_SVGID_ { fill:red;stroke:none; }\nimage.select_key_SVGID_ { stroke:red; }","type":"single","only_shiny":true,"selected":[]},"select_theme":{"css":".select_theme_SVGID_ { fill:red;stroke:black;cursor:pointer; }\ntext.select_theme_SVGID_ { stroke:none;fill:red; }\ncircle.select_theme_SVGID_ { fill:red;stroke:black; }\nline.select_theme_SVGID_, polyline.select_theme_SVGID_ { fill:none;stroke:red; }\nrect.select_theme_SVGID_, polygon.select_theme_SVGID_, path.select_theme_SVGID_ { fill:red;stroke:none; }\nimage.select_theme_SVGID_ { stroke:red; }","type":"single","only_shiny":true,"selected":[]},"zoom":{"min":1,"max":1,"duration":300,"default_on":false},"toolbar":{"position":"topright","pngname":"diagram","tooltips":null,"fixed":false,"hidden":[],"delay_over":200,"delay_out":500},"sizing":{"rescale":true,"width":1}}},"evals":[],"jsHooks":[]}</script>
+<div class="girafe html-widget html-fill-item" id="htmlwidget-aafde0926ebc2b3de9fd" style="width:100%;height:464px;"></div>
+<script type="application/json" data-for="htmlwidget-aafde0926ebc2b3de9fd">{"x":{"html":"<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' class='ggiraph-svg' role='graphics-document' id='svg_e974c4c30a35e079' viewBox='0 0 504 360'>\n <defs id='svg_e974c4c30a35e079_defs'>\n  <clipPath id='svg_e974c4c30a35e079_c1'>\n   <rect x='0' y='0' width='504' height='360'/>\n  <\/clipPath>\n  <clipPath id='svg_e974c4c30a35e079_c2'>\n   <rect x='94.1' y='22.77' width='404.42' height='306.35'/>\n  <\/clipPath>\n <\/defs>\n <g id='svg_e974c4c30a35e079_rootg' class='ggiraph-svg-rootg'>\n  <g clip-path='url(#svg_e974c4c30a35e079_c1)'>\n   <rect x='0' y='0' width='504' height='360' fill='#FFFFFF' fill-opacity='1' stroke='#FFFFFF' stroke-opacity='1' stroke-width='0.75' stroke-linejoin='round' stroke-linecap='round' class='ggiraph-svg-bg'/>\n   <rect x='0' y='0' width='504' height='360' fill='#FFFFFF' fill-opacity='1' stroke='none'/>\n  <\/g>\n  <g clip-path='url(#svg_e974c4c30a35e079_c2)'>\n   <polyline points='165.00,329.12 165.00,22.77' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='0.53' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='270.04,329.12 270.04,22.77' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='0.53' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='375.08,329.12 375.08,22.77' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='0.53' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='480.12,329.12 480.12,22.77' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='0.53' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='94.10,293.77 498.52,293.77' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='94.10,234.85 498.52,234.85' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='94.10,175.94 498.52,175.94' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='94.10,117.03 498.52,117.03' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='94.10,58.11 498.52,58.11' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='112.48,329.12 112.48,22.77' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='217.52,329.12 217.52,22.77' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='322.56,329.12 322.56,22.77' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='427.60,329.12 427.60,22.77' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <rect id='svg_e974c4c30a35e079_e1' x='112.48' y='149.43' width='148.35' height='53.02' fill='#228B22' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Backing&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;0.71% killed&amp;lt;br&amp;gt;3,257 people, 23 killed' data-id='Backing'/>\n   <rect id='svg_e974c4c30a35e079_e2' x='112.48' y='31.6' width='367.66' height='53.02' fill='#228B22' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Going Straight Ahead&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;1.75% killed&amp;lt;br&amp;gt;24,342 people, 426 killed' data-id='Going Straight Ahead'/>\n   <rect id='svg_e974c4c30a35e079_e3' x='112.48' y='90.52' width='186.25' height='53.02' fill='#228B22' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Making Left Turn&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;0.89% killed&amp;lt;br&amp;gt;17,258 people, 153 killed' data-id='Making Left Turn'/>\n   <rect id='svg_e974c4c30a35e079_e4' x='112.48' y='208.34' width='141.06' height='53.02' fill='#228B22' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Making Right Turn&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;0.67% killed&amp;lt;br&amp;gt;6,851 people, 46 killed' data-id='Making Right Turn'/>\n   <rect id='svg_e974c4c30a35e079_e5' x='112.48' y='267.26' width='99.57' height='53.02' fill='#228B22' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Parked&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;0.47% killed&amp;lt;br&amp;gt;633 people, 3 killed' data-id='Parked'/>\n  <\/g>\n  <g clip-path='url(#svg_e974c4c30a35e079_c1)'>\n   <text x='61.28' y='296.8' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Parked<\/text>\n   <text x='17.75' y='237.88' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Making Right Turn<\/text>\n   <text x='57.86' y='178.97' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Backing<\/text>\n   <text x='23.6' y='120.06' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Making Left Turn<\/text>\n   <text x='5.48' y='61.14' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Going Straight Ahead<\/text>\n   <text x='106.36' y='340.1' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>0.0<\/text>\n   <text x='211.4' y='340.1' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>0.5<\/text>\n   <text x='316.44' y='340.1' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>1.0<\/text>\n   <text x='421.48' y='340.1' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>1.5<\/text>\n   <text x='216.81' y='352.24' font-size='8.25pt' font-family='Liberation Sans'>% killed (among injured or killed)<\/text>\n   <text x='94.1' y='14.55' font-size='9.9pt' font-family='Liberation Sans'>Share killed by vehicle pre-crash action<\/text>\n  <\/g>\n <\/g>\n<\/svg>","js":null,"uid":"svg_e974c4c30a35e079","ratio":1.4,"settings":{"tooltip":{"css":".tooltip_SVGID_ { padding:5px;background:black;color:white;border-radius:2px;text-align:left; ; position:absolute;pointer-events:none;z-index:9999;}","placement":"doc","opacity":0.9,"offx":10,"offy":10,"use_cursor_pos":true,"use_fill":false,"use_stroke":false,"delay_over":200,"delay_out":500},"hover":{"css":".hover_data_SVGID_ { fill:orange; }","reactive":true,"nearest_distance":null,"linked":false},"hover_inv":{"css":".hover_inv_SVGID_ { opacity:0.4; }"},"hover_key":{"css":".hover_key_SVGID_ { fill:orange;stroke:black;cursor:pointer; }\ntext.hover_key_SVGID_ { stroke:none;fill:orange; }\ncircle.hover_key_SVGID_ { fill:orange;stroke:black; }\nline.hover_key_SVGID_, polyline.hover_key_SVGID_ { fill:none;stroke:orange; }\nrect.hover_key_SVGID_, polygon.hover_key_SVGID_, path.hover_key_SVGID_ { fill:orange;stroke:none; }\nimage.hover_key_SVGID_ { stroke:orange; }","reactive":true},"hover_theme":{"css":".hover_theme_SVGID_ { fill:orange;stroke:black;cursor:pointer; }\ntext.hover_theme_SVGID_ { stroke:none;fill:orange; }\ncircle.hover_theme_SVGID_ { fill:orange;stroke:black; }\nline.hover_theme_SVGID_, polyline.hover_theme_SVGID_ { fill:none;stroke:orange; }\nrect.hover_theme_SVGID_, polygon.hover_theme_SVGID_, path.hover_theme_SVGID_ { fill:orange;stroke:none; }\nimage.hover_theme_SVGID_ { stroke:orange; }","reactive":true},"select":{"css":".select_data_SVGID_ { fill:red;stroke:black;cursor:pointer; }\ntext.select_data_SVGID_ { stroke:none;fill:red; }\ncircle.select_data_SVGID_ { fill:red;stroke:black; }\nline.select_data_SVGID_, polyline.select_data_SVGID_ { fill:none;stroke:red; }\nrect.select_data_SVGID_, polygon.select_data_SVGID_, path.select_data_SVGID_ { fill:red;stroke:none; }\nimage.select_data_SVGID_ { stroke:red; }","type":"multiple","only_shiny":true,"selected":[],"linked":false},"select_inv":{"css":""},"select_key":{"css":".select_key_SVGID_ { fill:red;stroke:black;cursor:pointer; }\ntext.select_key_SVGID_ { stroke:none;fill:red; }\ncircle.select_key_SVGID_ { fill:red;stroke:black; }\nline.select_key_SVGID_, polyline.select_key_SVGID_ { fill:none;stroke:red; }\nrect.select_key_SVGID_, polygon.select_key_SVGID_, path.select_key_SVGID_ { fill:red;stroke:none; }\nimage.select_key_SVGID_ { stroke:red; }","type":"single","only_shiny":true,"selected":[]},"select_theme":{"css":".select_theme_SVGID_ { fill:red;stroke:black;cursor:pointer; }\ntext.select_theme_SVGID_ { stroke:none;fill:red; }\ncircle.select_theme_SVGID_ { fill:red;stroke:black; }\nline.select_theme_SVGID_, polyline.select_theme_SVGID_ { fill:none;stroke:red; }\nrect.select_theme_SVGID_, polygon.select_theme_SVGID_, path.select_theme_SVGID_ { fill:red;stroke:none; }\nimage.select_theme_SVGID_ { stroke:red; }","type":"single","only_shiny":true,"selected":[]},"zoom":{"min":1,"max":1,"duration":300,"default_on":false},"toolbar":{"position":"topright","pngname":"diagram","tooltips":null,"fixed":false,"hidden":[],"delay_over":200,"delay_out":500},"sizing":{"rescale":true,"width":1}}},"evals":[],"jsHooks":[]}</script>
 </div>
 </div>
-<p>This plot displays the share of pedestrians &amp; cyclists killed, by vehicle pre-crash action in New York City between January 1 2019 to January 1 2026. I originally did not have a filter to drop the pre-crash actions that were too uncommon and had smaller pct_killed values. Without the filter, the plot showed every possible pre-crash action, same as the pre-crash action table mentioned previously in the Preliminary Exploration section. Because some of these actions were too small, I decided to drop them from the plot by setting up a filter that filtered out the pre-crash actions that had an n value (number of injured or killed pedestrians and cyclists) of less than 30. I played around with the filter and settled on n=600 as that left us with the top five pre-crash actions that were associated with the most pedestrians and cyclists injured and killed.</p>
+<p>This plot displays the share of pedestrians &amp; cyclists killed, by vehicle pre-crash action in New York City between January 1 2019 to January 1 2026. I originally did not have a filter to drop the pre-crash actions that were too uncommon and had smaller pct_killed values. Without the filter, the plot showed every possible pre-crash action, same as the pre-crash action table mentioned previously in the Preliminary Exploration section. Because some of these actions were too small, I decided to drop them from the plot by setting up a filter that filtered out the pre-crash actions that had an n value (number of injured or killed pedestrians and cyclists) of less than 30. I played around with the filter and settled on n=600 as that would leave us with the top five pre-crash actions that were associated with the most pedestrians and cyclists injured and killed.</p>
 <p>^ 140 words</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="co"># whiskers; confidence interval of share of pedestrians and cyclists killed by each pre-crash action</span></span>
-<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a>plot_data <span class="ot">&lt;-</span> pre_crash_summary <span class="sc">|&gt;</span></span>
-<span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">p =</span> pct_killed <span class="sc">/</span> <span class="dv">100</span>,</span>
-<span id="cb38-4"><a href="#cb38-4" aria-hidden="true" tabindex="-1"></a>         <span class="at">se =</span> <span class="fu">sqrt</span>(p <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> p) <span class="sc">/</span> n),</span>
-<span id="cb38-5"><a href="#cb38-5" aria-hidden="true" tabindex="-1"></a>         <span class="at">lo =</span> <span class="fu">pmax</span>(<span class="dv">0</span>, p <span class="sc">-</span> <span class="fl">1.96</span> <span class="sc">*</span> se) <span class="sc">*</span> <span class="dv">100</span>,</span>
-<span id="cb38-6"><a href="#cb38-6" aria-hidden="true" tabindex="-1"></a>         <span class="at">hi =</span> (p <span class="sc">+</span> <span class="fl">1.96</span> <span class="sc">*</span> se) <span class="sc">*</span> <span class="dv">100</span>)</span>
-<span id="cb38-7"><a href="#cb38-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb38-8"><a href="#cb38-8" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(plot_data, <span class="fu">aes</span>(<span class="at">x =</span> pct_killed, <span class="at">y =</span> <span class="fu">reorder</span>(pre_crash, pct_killed))) <span class="sc">+</span></span>
-<span id="cb38-9"><a href="#cb38-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_pointrange</span>(<span class="fu">aes</span>(<span class="at">xmin =</span> lo, <span class="at">xmax =</span> hi)) <span class="sc">+</span></span>
-<span id="cb38-10"><a href="#cb38-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Share killed by vehicle pre-crash action (95% CI)"</span>,</span>
-<span id="cb38-11"><a href="#cb38-11" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"% killed (among killed or injured)"</span>, <span class="at">y =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
-<span id="cb38-12"><a href="#cb38-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="co"># whiskers; confidence interval of share of pedestrians and cyclists killed by each pre-crash action</span></span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>plot_data <span class="ot">&lt;-</span> pre_crash_summary <span class="sc">|&gt;</span></span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">p =</span> pct_killed <span class="sc">/</span> <span class="dv">100</span>,</span>
+<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a>         <span class="at">se =</span> <span class="fu">sqrt</span>(p <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> p) <span class="sc">/</span> n),</span>
+<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a>         <span class="at">lo =</span> <span class="fu">pmax</span>(<span class="dv">0</span>, p <span class="sc">-</span> <span class="fl">1.96</span> <span class="sc">*</span> se) <span class="sc">*</span> <span class="dv">100</span>,</span>
+<span id="cb33-6"><a href="#cb33-6" aria-hidden="true" tabindex="-1"></a>         <span class="at">hi =</span> (p <span class="sc">+</span> <span class="fl">1.96</span> <span class="sc">*</span> se) <span class="sc">*</span> <span class="dv">100</span>)</span>
+<span id="cb33-7"><a href="#cb33-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-8"><a href="#cb33-8" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(plot_data, <span class="fu">aes</span>(<span class="at">x =</span> pct_killed, <span class="at">y =</span> <span class="fu">reorder</span>(pre_crash, pct_killed))) <span class="sc">+</span></span>
+<span id="cb33-9"><a href="#cb33-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_pointrange</span>(<span class="fu">aes</span>(<span class="at">xmin =</span> lo, <span class="at">xmax =</span> hi)) <span class="sc">+</span></span>
+<span id="cb33-10"><a href="#cb33-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Share killed by vehicle pre-crash action (95% CI)"</span>,</span>
+<span id="cb33-11"><a href="#cb33-11" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"% killed (among killed or injured)"</span>, <span class="at">y =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
+<span id="cb33-12"><a href="#cb33-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="individual_report_files/figure-html/unnamed-chunk-6-1.png" class="img-fluid figure-img" width="672"></p>
+<p><img src="individual_report_files/figure-html/unnamed-chunk-5-1.png" class="img-fluid figure-img" width="672"></p>
 </figure>
 </div>
 </div>
@@ -1408,30 +1386,30 @@ $ person_sex            &lt;chr&gt; "M", "M", "F", "F", NA, "M", "U", "F", "F", 
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
-<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a>ci_data <span class="ot">&lt;-</span> pre_crash_summary <span class="sc">|&gt;</span></span>
-<span id="cb39-4"><a href="#cb39-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(n <span class="sc">&gt;=</span> pre_crash_min) <span class="sc">|&gt;</span></span>
-<span id="cb39-5"><a href="#cb39-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rowwise</span>() <span class="sc">|&gt;</span></span>
-<span id="cb39-6"><a href="#cb39-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">ci =</span> <span class="fu">list</span>(<span class="fu">prop.test</span>(deaths, n, <span class="at">correct =</span> <span class="cn">FALSE</span>)<span class="sc">$</span>conf.int),</span>
-<span id="cb39-7"><a href="#cb39-7" aria-hidden="true" tabindex="-1"></a>         <span class="at">lower =</span> ci[<span class="dv">1</span>] <span class="sc">*</span> <span class="dv">100</span>,</span>
-<span id="cb39-8"><a href="#cb39-8" aria-hidden="true" tabindex="-1"></a>         <span class="at">upper =</span> ci[<span class="dv">2</span>] <span class="sc">*</span> <span class="dv">100</span>) <span class="sc">|&gt;</span></span>
-<span id="cb39-9"><a href="#cb39-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>() <span class="sc">|&gt;</span></span>
-<span id="cb39-10"><a href="#cb39-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="sc">-</span>ci)</span>
-<span id="cb39-11"><a href="#cb39-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb39-12"><a href="#cb39-12" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(ci_data, <span class="fu">aes</span>(<span class="at">x =</span> pct_killed, <span class="at">y =</span> <span class="fu">reorder</span>(pre_crash, pct_killed))) <span class="sc">+</span></span>
-<span id="cb39-13"><a href="#cb39-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_pointrange</span>(<span class="fu">aes</span>(<span class="at">xmin =</span> lower, <span class="at">xmax =</span> upper), <span class="at">color =</span> <span class="st">"forestgreen"</span>) <span class="sc">+</span></span>
-<span id="cb39-14"><a href="#cb39-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(<span class="fu">aes</span>(<span class="at">label =</span> <span class="fu">paste0</span>(<span class="fu">round</span>(pct_killed, <span class="dv">2</span>), <span class="st">"%"</span>)),</span>
-<span id="cb39-15"><a href="#cb39-15" aria-hidden="true" tabindex="-1"></a>            <span class="at">vjust =</span> <span class="sc">-</span><span class="dv">1</span>, <span class="at">size =</span> <span class="fl">3.5</span>) <span class="sc">+</span></span>
-<span id="cb39-16"><a href="#cb39-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Share of pedestrians &amp; cyclists killed, by pre-crash action"</span>,</span>
-<span id="cb39-17"><a href="#cb39-17" aria-hidden="true" tabindex="-1"></a>       <span class="at">subtitle =</span> <span class="st">"Dots show the estimate; lines show 95% confidence intervals"</span>,</span>
-<span id="cb39-18"><a href="#cb39-18" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"% killed (among injured or killed)"</span>, <span class="at">y =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
-<span id="cb39-19"><a href="#cb39-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a>ci_data <span class="ot">&lt;-</span> pre_crash_summary <span class="sc">|&gt;</span></span>
+<span id="cb34-4"><a href="#cb34-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(n <span class="sc">&gt;=</span> pre_crash_min) <span class="sc">|&gt;</span></span>
+<span id="cb34-5"><a href="#cb34-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rowwise</span>() <span class="sc">|&gt;</span></span>
+<span id="cb34-6"><a href="#cb34-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">ci =</span> <span class="fu">list</span>(<span class="fu">prop.test</span>(deaths, n, <span class="at">correct =</span> <span class="cn">FALSE</span>)<span class="sc">$</span>conf.int),</span>
+<span id="cb34-7"><a href="#cb34-7" aria-hidden="true" tabindex="-1"></a>         <span class="at">lower =</span> ci[<span class="dv">1</span>] <span class="sc">*</span> <span class="dv">100</span>,</span>
+<span id="cb34-8"><a href="#cb34-8" aria-hidden="true" tabindex="-1"></a>         <span class="at">upper =</span> ci[<span class="dv">2</span>] <span class="sc">*</span> <span class="dv">100</span>) <span class="sc">|&gt;</span></span>
+<span id="cb34-9"><a href="#cb34-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>() <span class="sc">|&gt;</span></span>
+<span id="cb34-10"><a href="#cb34-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="sc">-</span>ci)</span>
+<span id="cb34-11"><a href="#cb34-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb34-12"><a href="#cb34-12" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(ci_data, <span class="fu">aes</span>(<span class="at">x =</span> pct_killed, <span class="at">y =</span> <span class="fu">reorder</span>(pre_crash, pct_killed))) <span class="sc">+</span></span>
+<span id="cb34-13"><a href="#cb34-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_pointrange</span>(<span class="fu">aes</span>(<span class="at">xmin =</span> lower, <span class="at">xmax =</span> upper), <span class="at">color =</span> <span class="st">"forestgreen"</span>) <span class="sc">+</span></span>
+<span id="cb34-14"><a href="#cb34-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(<span class="fu">aes</span>(<span class="at">label =</span> <span class="fu">paste0</span>(<span class="fu">round</span>(pct_killed, <span class="dv">2</span>), <span class="st">"%"</span>)),</span>
+<span id="cb34-15"><a href="#cb34-15" aria-hidden="true" tabindex="-1"></a>            <span class="at">vjust =</span> <span class="sc">-</span><span class="dv">1</span>, <span class="at">size =</span> <span class="fl">3.5</span>) <span class="sc">+</span></span>
+<span id="cb34-16"><a href="#cb34-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Share of pedestrians &amp; cyclists killed, by pre-crash action"</span>,</span>
+<span id="cb34-17"><a href="#cb34-17" aria-hidden="true" tabindex="-1"></a>       <span class="at">subtitle =</span> <span class="st">"Dots show the estimate; lines show 95% confidence intervals"</span>,</span>
+<span id="cb34-18"><a href="#cb34-18" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"% killed (among injured or killed)"</span>, <span class="at">y =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
+<span id="cb34-19"><a href="#cb34-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="individual_report_files/figure-html/unnamed-chunk-7-1.png" class="img-fluid figure-img" width="672"></p>
+<p><img src="individual_report_files/figure-html/unnamed-chunk-6-1.png" class="img-fluid figure-img" width="672"></p>
 </figure>
 </div>
 </div>
@@ -1447,41 +1425,41 @@ $ person_sex            &lt;chr&gt; "M", "M", "F", "F", NA, "M", "U", "F", "F", 
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="co"># table</span></span>
-<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a>impact_summary <span class="ot">&lt;-</span> analysis <span class="sc">|&gt;</span></span>
-<span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(injured_or_killed) <span class="sc">|&gt;</span></span>
-<span id="cb40-4"><a href="#cb40-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter_out</span>(point_of_impact <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"No Damage"</span>, <span class="st">"Other"</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb40-5"><a href="#cb40-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(point_of_impact) <span class="sc">|&gt;</span></span>
-<span id="cb40-6"><a href="#cb40-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(<span class="at">injured_or_killed =</span> <span class="fu">n</span>(),</span>
-<span id="cb40-7"><a href="#cb40-7" aria-hidden="true" tabindex="-1"></a>            <span class="at">deaths =</span> <span class="fu">sum</span>(killed),</span>
-<span id="cb40-8"><a href="#cb40-8" aria-hidden="true" tabindex="-1"></a>            <span class="at">pct_killed =</span> <span class="fu">mean</span>(killed) <span class="sc">*</span> <span class="dv">100</span>,</span>
-<span id="cb40-9"><a href="#cb40-9" aria-hidden="true" tabindex="-1"></a>            <span class="at">.groups =</span> <span class="st">"drop"</span>)</span>
-<span id="cb40-10"><a href="#cb40-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb40-11"><a href="#cb40-11" aria-hidden="true" tabindex="-1"></a><span class="fu">write_csv</span>(impact_summary, <span class="st">"impact_summary.csv"</span>) <span class="co"># write into csv for interactive plot use</span></span>
-<span id="cb40-12"><a href="#cb40-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb40-13"><a href="#cb40-13" aria-hidden="true" tabindex="-1"></a>impact_summary <span class="sc">|&gt;</span> </span>
-<span id="cb40-14"><a href="#cb40-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">injured_or_killed =</span> <span class="fu">comma</span>(injured_or_killed), </span>
-<span id="cb40-15"><a href="#cb40-15" aria-hidden="true" tabindex="-1"></a>         <span class="at">pct_killed=</span><span class="fu">comma</span>(pct_killed, <span class="at">accuracy=</span>.<span class="dv">001</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb40-16"><a href="#cb40-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">gt</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb35"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="co"># table</span></span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a>impact_summary <span class="ot">&lt;-</span> analysis <span class="sc">|&gt;</span></span>
+<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(injured_or_killed) <span class="sc">|&gt;</span></span>
+<span id="cb35-4"><a href="#cb35-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter_out</span>(point_of_impact <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"No Damage"</span>, <span class="st">"Other"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb35-5"><a href="#cb35-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(point_of_impact) <span class="sc">|&gt;</span></span>
+<span id="cb35-6"><a href="#cb35-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(<span class="at">injured_or_killed =</span> <span class="fu">n</span>(),</span>
+<span id="cb35-7"><a href="#cb35-7" aria-hidden="true" tabindex="-1"></a>            <span class="at">deaths =</span> <span class="fu">sum</span>(killed),</span>
+<span id="cb35-8"><a href="#cb35-8" aria-hidden="true" tabindex="-1"></a>            <span class="at">pct_killed =</span> <span class="fu">mean</span>(killed) <span class="sc">*</span> <span class="dv">100</span>,</span>
+<span id="cb35-9"><a href="#cb35-9" aria-hidden="true" tabindex="-1"></a>            <span class="at">.groups =</span> <span class="st">"drop"</span>)</span>
+<span id="cb35-10"><a href="#cb35-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb35-11"><a href="#cb35-11" aria-hidden="true" tabindex="-1"></a><span class="fu">write_csv</span>(impact_summary, <span class="st">"impact_summary.csv"</span>) <span class="co"># write into csv for interactive plot use</span></span>
+<span id="cb35-12"><a href="#cb35-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb35-13"><a href="#cb35-13" aria-hidden="true" tabindex="-1"></a>impact_summary <span class="sc">|&gt;</span> </span>
+<span id="cb35-14"><a href="#cb35-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">injured_or_killed =</span> <span class="fu">comma</span>(injured_or_killed), </span>
+<span id="cb35-15"><a href="#cb35-15" aria-hidden="true" tabindex="-1"></a>         <span class="at">pct_killed=</span><span class="fu">comma</span>(pct_killed, <span class="at">accuracy=</span>.<span class="dv">001</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb35-16"><a href="#cb35-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">gt</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
-<div id="mjwxulaogh" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#mjwxulaogh table {
+<div id="kasoljjcly" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#kasoljjcly table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#mjwxulaogh thead, #mjwxulaogh tbody, #mjwxulaogh tfoot, #mjwxulaogh tr, #mjwxulaogh td, #mjwxulaogh th {
+#kasoljjcly thead, #kasoljjcly tbody, #kasoljjcly tfoot, #kasoljjcly tr, #kasoljjcly td, #kasoljjcly th {
   border-style: none;
 }
 
-#mjwxulaogh p {
+#kasoljjcly p {
   margin: 0;
   padding: 0;
 }
 
-#mjwxulaogh .gt_table {
+#kasoljjcly .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -1507,12 +1485,12 @@ $ person_sex            &lt;chr&gt; "M", "M", "F", "F", NA, "M", "U", "F", "F", 
   border-left-color: #D3D3D3;
 }
 
-#mjwxulaogh .gt_caption {
+#kasoljjcly .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#mjwxulaogh .gt_title {
+#kasoljjcly .gt_title {
   color: #333333;
   font-size: 125%;
   font-weight: initial;
@@ -1524,7 +1502,7 @@ $ person_sex            &lt;chr&gt; "M", "M", "F", "F", NA, "M", "U", "F", "F", 
   border-bottom-width: 0;
 }
 
-#mjwxulaogh .gt_subtitle {
+#kasoljjcly .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -1536,7 +1514,7 @@ $ person_sex            &lt;chr&gt; "M", "M", "F", "F", NA, "M", "U", "F", "F", 
   border-top-width: 0;
 }
 
-#mjwxulaogh .gt_heading {
+#kasoljjcly .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -1548,13 +1526,13 @@ $ person_sex            &lt;chr&gt; "M", "M", "F", "F", NA, "M", "U", "F", "F", 
   border-right-color: #D3D3D3;
 }
 
-#mjwxulaogh .gt_bottom_border {
+#kasoljjcly .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#mjwxulaogh .gt_col_headings {
+#kasoljjcly .gt_col_headings {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -1569,7 +1547,7 @@ $ person_sex            &lt;chr&gt; "M", "M", "F", "F", NA, "M", "U", "F", "F", 
   border-right-color: #D3D3D3;
 }
 
-#mjwxulaogh .gt_col_heading {
+#kasoljjcly .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1589,7 +1567,7 @@ $ person_sex            &lt;chr&gt; "M", "M", "F", "F", NA, "M", "U", "F", "F", 
   overflow-x: hidden;
 }
 
-#mjwxulaogh .gt_column_spanner_outer {
+#kasoljjcly .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1601,15 +1579,15 @@ $ person_sex            &lt;chr&gt; "M", "M", "F", "F", NA, "M", "U", "F", "F", 
   padding-right: 4px;
 }
 
-#mjwxulaogh .gt_column_spanner_outer:first-child {
+#kasoljjcly .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#mjwxulaogh .gt_column_spanner_outer:last-child {
+#kasoljjcly .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#mjwxulaogh .gt_column_spanner {
+#kasoljjcly .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
@@ -1621,11 +1599,11 @@ $ person_sex            &lt;chr&gt; "M", "M", "F", "F", NA, "M", "U", "F", "F", 
   width: 100%;
 }
 
-#mjwxulaogh .gt_spanner_row {
+#kasoljjcly .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#mjwxulaogh .gt_group_heading {
+#kasoljjcly .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1651,7 +1629,7 @@ $ person_sex            &lt;chr&gt; "M", "M", "F", "F", NA, "M", "U", "F", "F", 
   text-align: left;
 }
 
-#mjwxulaogh .gt_empty_group_heading {
+#kasoljjcly .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -1666,15 +1644,15 @@ $ person_sex            &lt;chr&gt; "M", "M", "F", "F", NA, "M", "U", "F", "F", 
   vertical-align: middle;
 }
 
-#mjwxulaogh .gt_from_md > :first-child {
+#kasoljjcly .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#mjwxulaogh .gt_from_md > :last-child {
+#kasoljjcly .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#mjwxulaogh .gt_row {
+#kasoljjcly .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1693,7 +1671,7 @@ $ person_sex            &lt;chr&gt; "M", "M", "F", "F", NA, "M", "U", "F", "F", 
   overflow-x: hidden;
 }
 
-#mjwxulaogh .gt_stub {
+#kasoljjcly .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1706,7 +1684,7 @@ $ person_sex            &lt;chr&gt; "M", "M", "F", "F", NA, "M", "U", "F", "F", 
   padding-right: 5px;
 }
 
-#mjwxulaogh .gt_stub_row_group {
+#kasoljjcly .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1720,15 +1698,15 @@ $ person_sex            &lt;chr&gt; "M", "M", "F", "F", NA, "M", "U", "F", "F", 
   vertical-align: top;
 }
 
-#mjwxulaogh .gt_row_group_first td {
+#kasoljjcly .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#mjwxulaogh .gt_row_group_first th {
+#kasoljjcly .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#mjwxulaogh .gt_summary_row {
+#kasoljjcly .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1738,16 +1716,16 @@ $ person_sex            &lt;chr&gt; "M", "M", "F", "F", NA, "M", "U", "F", "F", 
   padding-right: 5px;
 }
 
-#mjwxulaogh .gt_first_summary_row {
+#kasoljjcly .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#mjwxulaogh .gt_first_summary_row.thick {
+#kasoljjcly .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#mjwxulaogh .gt_last_summary_row {
+#kasoljjcly .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1757,7 +1735,7 @@ $ person_sex            &lt;chr&gt; "M", "M", "F", "F", NA, "M", "U", "F", "F", 
   border-bottom-color: #D3D3D3;
 }
 
-#mjwxulaogh .gt_grand_summary_row {
+#kasoljjcly .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1767,7 +1745,7 @@ $ person_sex            &lt;chr&gt; "M", "M", "F", "F", NA, "M", "U", "F", "F", 
   padding-right: 5px;
 }
 
-#mjwxulaogh .gt_first_grand_summary_row {
+#kasoljjcly .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1777,7 +1755,7 @@ $ person_sex            &lt;chr&gt; "M", "M", "F", "F", NA, "M", "U", "F", "F", 
   border-top-color: #D3D3D3;
 }
 
-#mjwxulaogh .gt_last_grand_summary_row_top {
+#kasoljjcly .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1787,11 +1765,11 @@ $ person_sex            &lt;chr&gt; "M", "M", "F", "F", NA, "M", "U", "F", "F", 
   border-bottom-color: #D3D3D3;
 }
 
-#mjwxulaogh .gt_striped {
+#kasoljjcly .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#mjwxulaogh .gt_table_body {
+#kasoljjcly .gt_table_body {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -1800,7 +1778,7 @@ $ person_sex            &lt;chr&gt; "M", "M", "F", "F", NA, "M", "U", "F", "F", 
   border-bottom-color: #D3D3D3;
 }
 
-#mjwxulaogh .gt_footnotes {
+#kasoljjcly .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1814,7 +1792,7 @@ $ person_sex            &lt;chr&gt; "M", "M", "F", "F", NA, "M", "U", "F", "F", 
   border-right-color: #D3D3D3;
 }
 
-#mjwxulaogh .gt_footnote {
+#kasoljjcly .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -1823,7 +1801,7 @@ $ person_sex            &lt;chr&gt; "M", "M", "F", "F", NA, "M", "U", "F", "F", 
   padding-right: 5px;
 }
 
-#mjwxulaogh .gt_sourcenotes {
+#kasoljjcly .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1837,7 +1815,7 @@ $ person_sex            &lt;chr&gt; "M", "M", "F", "F", NA, "M", "U", "F", "F", 
   border-right-color: #D3D3D3;
 }
 
-#mjwxulaogh .gt_sourcenote {
+#kasoljjcly .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -1845,72 +1823,72 @@ $ person_sex            &lt;chr&gt; "M", "M", "F", "F", NA, "M", "U", "F", "F", 
   padding-right: 5px;
 }
 
-#mjwxulaogh .gt_left {
+#kasoljjcly .gt_left {
   text-align: left;
 }
 
-#mjwxulaogh .gt_center {
+#kasoljjcly .gt_center {
   text-align: center;
 }
 
-#mjwxulaogh .gt_right {
+#kasoljjcly .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#mjwxulaogh .gt_font_normal {
+#kasoljjcly .gt_font_normal {
   font-weight: normal;
 }
 
-#mjwxulaogh .gt_font_bold {
+#kasoljjcly .gt_font_bold {
   font-weight: bold;
 }
 
-#mjwxulaogh .gt_font_italic {
+#kasoljjcly .gt_font_italic {
   font-style: italic;
 }
 
-#mjwxulaogh .gt_super {
+#kasoljjcly .gt_super {
   font-size: 65%;
 }
 
-#mjwxulaogh .gt_footnote_marks {
+#kasoljjcly .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#mjwxulaogh .gt_asterisk {
+#kasoljjcly .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#mjwxulaogh .gt_indent_1 {
+#kasoljjcly .gt_indent_1 {
   text-indent: 5px;
 }
 
-#mjwxulaogh .gt_indent_2 {
+#kasoljjcly .gt_indent_2 {
   text-indent: 10px;
 }
 
-#mjwxulaogh .gt_indent_3 {
+#kasoljjcly .gt_indent_3 {
   text-indent: 15px;
 }
 
-#mjwxulaogh .gt_indent_4 {
+#kasoljjcly .gt_indent_4 {
   text-indent: 20px;
 }
 
-#mjwxulaogh .gt_indent_5 {
+#kasoljjcly .gt_indent_5 {
   text-indent: 25px;
 }
 
-#mjwxulaogh .katex-display {
+#kasoljjcly .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#mjwxulaogh div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#kasoljjcly div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 </style>
@@ -2034,36 +2012,36 @@ $ person_sex            &lt;chr&gt; "M", "M", "F", "F", NA, "M", "U", "F", "F", 
 </div>
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb41"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="co"># plot</span></span>
-<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a>d_impact <span class="ot">&lt;-</span> impact_summary <span class="sc">|&gt;</span></span>
-<span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(injured_or_killed <span class="sc">&gt;=</span> impact_point_min) <span class="sc">|&gt;</span></span>
-<span id="cb41-4"><a href="#cb41-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">tip =</span> <span class="fu">paste0</span>(<span class="st">"&lt;b&gt;"</span>, point_of_impact, <span class="st">"&lt;/b&gt;&lt;br&gt;"</span>,</span>
-<span id="cb41-5"><a href="#cb41-5" aria-hidden="true" tabindex="-1"></a>                      <span class="fu">round</span>(pct_killed, <span class="dv">2</span>), <span class="st">"% killed&lt;br&gt;"</span>,</span>
-<span id="cb41-6"><a href="#cb41-6" aria-hidden="true" tabindex="-1"></a>                      <span class="fu">comma</span>(injured_or_killed), <span class="st">" people, "</span>, deaths, <span class="st">" killed"</span>))</span>
-<span id="cb41-7"><a href="#cb41-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb41-8"><a href="#cb41-8" aria-hidden="true" tabindex="-1"></a>p_impact <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(d_impact, <span class="fu">aes</span>(pct_killed, <span class="fu">reorder</span>(point_of_impact, pct_killed))) <span class="sc">+</span></span>
-<span id="cb41-9"><a href="#cb41-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_bar_interactive</span>(<span class="fu">aes</span>(<span class="at">tooltip =</span> tip, <span class="at">data_id =</span> point_of_impact),</span>
-<span id="cb41-10"><a href="#cb41-10" aria-hidden="true" tabindex="-1"></a>                       <span class="at">stat =</span> <span class="st">"identity"</span>, <span class="at">fill =</span> <span class="st">"darkorange"</span>) <span class="sc">+</span></span>
-<span id="cb41-11"><a href="#cb41-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Share killed by point of impact"</span>,</span>
-<span id="cb41-12"><a href="#cb41-12" aria-hidden="true" tabindex="-1"></a>       <span class="at">subtitle =</span> <span class="st">"Hover over a bar for details"</span>,</span>
-<span id="cb41-13"><a href="#cb41-13" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"% killed (among injured or killed)"</span>, <span class="at">y =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
-<span id="cb41-14"><a href="#cb41-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span>
-<span id="cb41-15"><a href="#cb41-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb41-16"><a href="#cb41-16" aria-hidden="true" tabindex="-1"></a><span class="fu">girafe</span>(<span class="at">ggobj =</span> p_impact,</span>
-<span id="cb41-17"><a href="#cb41-17" aria-hidden="true" tabindex="-1"></a>       <span class="at">options =</span> <span class="fu">list</span>(<span class="fu">opts_hover</span>(<span class="at">css =</span> <span class="st">"fill:steelblue;"</span>),</span>
-<span id="cb41-18"><a href="#cb41-18" aria-hidden="true" tabindex="-1"></a>                      <span class="fu">opts_hover_inv</span>(<span class="at">css =</span> <span class="st">"opacity:0.4;"</span>)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="co"># plot</span></span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a>d_impact <span class="ot">&lt;-</span> impact_summary <span class="sc">|&gt;</span></span>
+<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(injured_or_killed <span class="sc">&gt;=</span> impact_point_min) <span class="sc">|&gt;</span></span>
+<span id="cb36-4"><a href="#cb36-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">tip =</span> <span class="fu">paste0</span>(<span class="st">"&lt;b&gt;"</span>, point_of_impact, <span class="st">"&lt;/b&gt;&lt;br&gt;"</span>,</span>
+<span id="cb36-5"><a href="#cb36-5" aria-hidden="true" tabindex="-1"></a>                      <span class="fu">round</span>(pct_killed, <span class="dv">2</span>), <span class="st">"% killed&lt;br&gt;"</span>,</span>
+<span id="cb36-6"><a href="#cb36-6" aria-hidden="true" tabindex="-1"></a>                      <span class="fu">comma</span>(injured_or_killed), <span class="st">" people, "</span>, deaths, <span class="st">" killed"</span>))</span>
+<span id="cb36-7"><a href="#cb36-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-8"><a href="#cb36-8" aria-hidden="true" tabindex="-1"></a>p_impact <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(d_impact, <span class="fu">aes</span>(pct_killed, <span class="fu">reorder</span>(point_of_impact, pct_killed))) <span class="sc">+</span></span>
+<span id="cb36-9"><a href="#cb36-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_bar_interactive</span>(<span class="fu">aes</span>(<span class="at">tooltip =</span> tip, <span class="at">data_id =</span> point_of_impact),</span>
+<span id="cb36-10"><a href="#cb36-10" aria-hidden="true" tabindex="-1"></a>                       <span class="at">stat =</span> <span class="st">"identity"</span>, <span class="at">fill =</span> <span class="st">"darkorange"</span>) <span class="sc">+</span></span>
+<span id="cb36-11"><a href="#cb36-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Share killed by point of impact"</span>,</span>
+<span id="cb36-12"><a href="#cb36-12" aria-hidden="true" tabindex="-1"></a>       <span class="at">subtitle =</span> <span class="st">"Hover over a bar for details"</span>,</span>
+<span id="cb36-13"><a href="#cb36-13" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"% killed (among injured or killed)"</span>, <span class="at">y =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
+<span id="cb36-14"><a href="#cb36-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span>
+<span id="cb36-15"><a href="#cb36-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-16"><a href="#cb36-16" aria-hidden="true" tabindex="-1"></a><span class="fu">girafe</span>(<span class="at">ggobj =</span> p_impact,</span>
+<span id="cb36-17"><a href="#cb36-17" aria-hidden="true" tabindex="-1"></a>       <span class="at">options =</span> <span class="fu">list</span>(<span class="fu">opts_hover</span>(<span class="at">css =</span> <span class="st">"fill:steelblue;"</span>),</span>
+<span id="cb36-18"><a href="#cb36-18" aria-hidden="true" tabindex="-1"></a>                      <span class="fu">opts_hover_inv</span>(<span class="at">css =</span> <span class="st">"opacity:0.4;"</span>)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
-<div class="girafe html-widget html-fill-item" id="htmlwidget-e7933a56698800e432b2" style="width:100%;height:464px;"></div>
-<script type="application/json" data-for="htmlwidget-e7933a56698800e432b2">{"x":{"html":"<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' class='ggiraph-svg' role='graphics-document' id='svg_933a56698800e432' viewBox='0 0 504 360'>\n <defs id='svg_933a56698800e432_defs'>\n  <clipPath id='svg_933a56698800e432_c1'>\n   <rect x='0' y='0' width='504' height='360'/>\n  <\/clipPath>\n  <clipPath id='svg_933a56698800e432_c2'>\n   <rect x='111.19' y='38.1' width='387.33' height='291.02'/>\n  <\/clipPath>\n <\/defs>\n <g id='svg_933a56698800e432_rootg' class='ggiraph-svg-rootg'>\n  <g clip-path='url(#svg_933a56698800e432_c1)'>\n   <rect x='0' y='0' width='504' height='360' fill='#FFFFFF' fill-opacity='1' stroke='#FFFFFF' stroke-opacity='1' stroke-width='0.75' stroke-linejoin='round' stroke-linecap='round' class='ggiraph-svg-bg'/>\n   <rect x='0' y='0' width='504' height='360' fill='#FFFFFF' fill-opacity='1' stroke='none'/>\n  <\/g>\n  <g clip-path='url(#svg_933a56698800e432_c2)'>\n   <polyline points='184.25,329.12 184.25,38.10' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='0.53' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='295.17,329.12 295.17,38.10' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='0.53' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='406.09,329.12 406.09,38.10' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='0.53' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='111.19,307.82 498.52,307.82' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='111.19,272.33 498.52,272.33' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='111.19,236.84 498.52,236.84' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='111.19,201.35 498.52,201.35' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='111.19,165.86 498.52,165.86' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='111.19,130.37 498.52,130.37' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='111.19,94.88 498.52,94.88' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='111.19,59.39 498.52,59.39' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='128.80,329.12 128.80,38.10' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='239.71,329.12 239.71,38.10' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='350.63,329.12 350.63,38.10' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='461.55,329.12 461.55,38.10' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <rect id='svg_933a56698800e432_e1' x='128.8' y='256.36' width='121.7' height='31.94' fill='#FF8C00' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Center Back End&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;0.55% killed&amp;lt;br&amp;gt;2,552 people, 14 killed' data-id='Center Back End'/>\n   <rect id='svg_933a56698800e432_e2' x='128.8' y='43.42' width='352.12' height='31.94' fill='#FF8C00' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Center Front End&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;1.59% killed&amp;lt;br&amp;gt;20,790 people, 330 killed' data-id='Center Front End'/>\n   <rect id='svg_933a56698800e432_e3' x='128.8' y='114.4' width='274.45' height='31.94' fill='#FF8C00' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Left Front Bumper&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;1.24% killed&amp;lt;br&amp;gt;9,942 people, 123 killed' data-id='Left Front Bumper'/>\n   <rect id='svg_933a56698800e432_e4' x='128.8' y='185.38' width='132.57' height='31.94' fill='#FF8C00' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Left Front Quarter Panel&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;0.6% killed&amp;lt;br&amp;gt;2,008 people, 12 killed' data-id='Left Front Quarter Panel'/>\n   <rect id='svg_933a56698800e432_e5' x='128.8' y='220.87' width='129.73' height='31.94' fill='#FF8C00' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Left Side Doors&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;0.58% killed&amp;lt;br&amp;gt;684 people, 4 killed' data-id='Left Side Doors'/>\n   <rect id='svg_933a56698800e432_e6' x='128.8' y='78.91' width='343.36' height='31.94' fill='#FF8C00' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Right Front Bumper&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;1.55% killed&amp;lt;br&amp;gt;7,882 people, 122 killed' data-id='Right Front Bumper'/>\n   <rect id='svg_933a56698800e432_e7' x='128.8' y='291.85' width='110.66' height='31.94' fill='#FF8C00' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Right Front Quarter Panel&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;0.5% killed&amp;lt;br&amp;gt;2,606 people, 13 killed' data-id='Right Front Quarter Panel'/>\n   <rect id='svg_933a56698800e432_e8' x='128.8' y='149.89' width='178.69' height='31.94' fill='#FF8C00' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Right Side Doors&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;0.81% killed&amp;lt;br&amp;gt;869 people, 7 killed' data-id='Right Side Doors'/>\n  <\/g>\n  <g clip-path='url(#svg_933a56698800e432_c1)'>\n   <text x='5.48' y='310.85' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Right Front Quarter Panel<\/text>\n   <text x='39.72' y='275.36' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Center Back End<\/text>\n   <text x='45.59' y='239.87' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Left Side Doors<\/text>\n   <text x='11.33' y='204.38' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Left Front Quarter Panel<\/text>\n   <text x='39.74' y='168.89' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Right Side Doors<\/text>\n   <text x='35.32' y='133.4' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Left Front Bumper<\/text>\n   <text x='29.46' y='97.91' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Right Front Bumper<\/text>\n   <text x='38.74' y='62.42' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Center Front End<\/text>\n   <text x='122.68' y='340.1' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>0.0<\/text>\n   <text x='233.59' y='340.1' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>0.5<\/text>\n   <text x='344.51' y='340.1' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>1.0<\/text>\n   <text x='455.43' y='340.1' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>1.5<\/text>\n   <text x='225.36' y='352.24' font-size='8.25pt' font-family='Liberation Sans'>% killed (among injured or killed)<\/text>\n   <text x='111.19' y='30.33' font-size='8.25pt' font-family='Liberation Sans'>Hover over a bar for details<\/text>\n   <text x='111.19' y='14.55' font-size='9.9pt' font-family='Liberation Sans'>Share killed by point of impact<\/text>\n  <\/g>\n <\/g>\n<\/svg>","js":null,"uid":"svg_933a56698800e432","ratio":1.4,"settings":{"tooltip":{"css":".tooltip_SVGID_ { padding:5px;background:black;color:white;border-radius:2px;text-align:left; ; position:absolute;pointer-events:none;z-index:9999;}","placement":"doc","opacity":0.9,"offx":10,"offy":10,"use_cursor_pos":true,"use_fill":false,"use_stroke":false,"delay_over":200,"delay_out":500},"hover":{"css":".hover_data_SVGID_ { fill:steelblue; }","reactive":true,"nearest_distance":null,"linked":false},"hover_inv":{"css":".hover_inv_SVGID_ { opacity:0.4; }"},"hover_key":{"css":".hover_key_SVGID_ { fill:orange;stroke:black;cursor:pointer; }\ntext.hover_key_SVGID_ { stroke:none;fill:orange; }\ncircle.hover_key_SVGID_ { fill:orange;stroke:black; }\nline.hover_key_SVGID_, polyline.hover_key_SVGID_ { fill:none;stroke:orange; }\nrect.hover_key_SVGID_, polygon.hover_key_SVGID_, path.hover_key_SVGID_ { fill:orange;stroke:none; }\nimage.hover_key_SVGID_ { stroke:orange; }","reactive":true},"hover_theme":{"css":".hover_theme_SVGID_ { fill:orange;stroke:black;cursor:pointer; }\ntext.hover_theme_SVGID_ { stroke:none;fill:orange; }\ncircle.hover_theme_SVGID_ { fill:orange;stroke:black; }\nline.hover_theme_SVGID_, polyline.hover_theme_SVGID_ { fill:none;stroke:orange; }\nrect.hover_theme_SVGID_, polygon.hover_theme_SVGID_, path.hover_theme_SVGID_ { fill:orange;stroke:none; }\nimage.hover_theme_SVGID_ { stroke:orange; }","reactive":true},"select":{"css":".select_data_SVGID_ { fill:red;stroke:black;cursor:pointer; }\ntext.select_data_SVGID_ { stroke:none;fill:red; }\ncircle.select_data_SVGID_ { fill:red;stroke:black; }\nline.select_data_SVGID_, polyline.select_data_SVGID_ { fill:none;stroke:red; }\nrect.select_data_SVGID_, polygon.select_data_SVGID_, path.select_data_SVGID_ { fill:red;stroke:none; }\nimage.select_data_SVGID_ { stroke:red; }","type":"multiple","only_shiny":true,"selected":[],"linked":false},"select_inv":{"css":""},"select_key":{"css":".select_key_SVGID_ { fill:red;stroke:black;cursor:pointer; }\ntext.select_key_SVGID_ { stroke:none;fill:red; }\ncircle.select_key_SVGID_ { fill:red;stroke:black; }\nline.select_key_SVGID_, polyline.select_key_SVGID_ { fill:none;stroke:red; }\nrect.select_key_SVGID_, polygon.select_key_SVGID_, path.select_key_SVGID_ { fill:red;stroke:none; }\nimage.select_key_SVGID_ { stroke:red; }","type":"single","only_shiny":true,"selected":[]},"select_theme":{"css":".select_theme_SVGID_ { fill:red;stroke:black;cursor:pointer; }\ntext.select_theme_SVGID_ { stroke:none;fill:red; }\ncircle.select_theme_SVGID_ { fill:red;stroke:black; }\nline.select_theme_SVGID_, polyline.select_theme_SVGID_ { fill:none;stroke:red; }\nrect.select_theme_SVGID_, polygon.select_theme_SVGID_, path.select_theme_SVGID_ { fill:red;stroke:none; }\nimage.select_theme_SVGID_ { stroke:red; }","type":"single","only_shiny":true,"selected":[]},"zoom":{"min":1,"max":1,"duration":300,"default_on":false},"toolbar":{"position":"topright","pngname":"diagram","tooltips":null,"fixed":false,"hidden":[],"delay_over":200,"delay_out":500},"sizing":{"rescale":true,"width":1}}},"evals":[],"jsHooks":[]}</script>
+<div class="girafe html-widget html-fill-item" id="htmlwidget-1e69228bbd1864917299" style="width:100%;height:464px;"></div>
+<script type="application/json" data-for="htmlwidget-1e69228bbd1864917299">{"x":{"html":"<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' class='ggiraph-svg' role='graphics-document' id='svg_64917299c867e940' viewBox='0 0 504 360'>\n <defs id='svg_64917299c867e940_defs'>\n  <clipPath id='svg_64917299c867e940_c1'>\n   <rect x='0' y='0' width='504' height='360'/>\n  <\/clipPath>\n  <clipPath id='svg_64917299c867e940_c2'>\n   <rect x='111.19' y='38.1' width='387.33' height='291.02'/>\n  <\/clipPath>\n <\/defs>\n <g id='svg_64917299c867e940_rootg' class='ggiraph-svg-rootg'>\n  <g clip-path='url(#svg_64917299c867e940_c1)'>\n   <rect x='0' y='0' width='504' height='360' fill='#FFFFFF' fill-opacity='1' stroke='#FFFFFF' stroke-opacity='1' stroke-width='0.75' stroke-linejoin='round' stroke-linecap='round' class='ggiraph-svg-bg'/>\n   <rect x='0' y='0' width='504' height='360' fill='#FFFFFF' fill-opacity='1' stroke='none'/>\n  <\/g>\n  <g clip-path='url(#svg_64917299c867e940_c2)'>\n   <polyline points='184.25,329.12 184.25,38.10' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='0.53' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='295.17,329.12 295.17,38.10' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='0.53' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='406.09,329.12 406.09,38.10' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='0.53' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='111.19,307.82 498.52,307.82' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='111.19,272.33 498.52,272.33' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='111.19,236.84 498.52,236.84' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='111.19,201.35 498.52,201.35' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='111.19,165.86 498.52,165.86' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='111.19,130.37 498.52,130.37' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='111.19,94.88 498.52,94.88' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='111.19,59.39 498.52,59.39' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='128.80,329.12 128.80,38.10' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='239.71,329.12 239.71,38.10' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='350.63,329.12 350.63,38.10' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='461.55,329.12 461.55,38.10' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <rect id='svg_64917299c867e940_e1' x='128.8' y='256.36' width='121.7' height='31.94' fill='#FF8C00' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Center Back End&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;0.55% killed&amp;lt;br&amp;gt;2,552 people, 14 killed' data-id='Center Back End'/>\n   <rect id='svg_64917299c867e940_e2' x='128.8' y='43.42' width='352.12' height='31.94' fill='#FF8C00' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Center Front End&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;1.59% killed&amp;lt;br&amp;gt;20,790 people, 330 killed' data-id='Center Front End'/>\n   <rect id='svg_64917299c867e940_e3' x='128.8' y='114.4' width='274.45' height='31.94' fill='#FF8C00' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Left Front Bumper&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;1.24% killed&amp;lt;br&amp;gt;9,942 people, 123 killed' data-id='Left Front Bumper'/>\n   <rect id='svg_64917299c867e940_e4' x='128.8' y='185.38' width='132.57' height='31.94' fill='#FF8C00' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Left Front Quarter Panel&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;0.6% killed&amp;lt;br&amp;gt;2,008 people, 12 killed' data-id='Left Front Quarter Panel'/>\n   <rect id='svg_64917299c867e940_e5' x='128.8' y='220.87' width='129.73' height='31.94' fill='#FF8C00' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Left Side Doors&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;0.58% killed&amp;lt;br&amp;gt;684 people, 4 killed' data-id='Left Side Doors'/>\n   <rect id='svg_64917299c867e940_e6' x='128.8' y='78.91' width='343.36' height='31.94' fill='#FF8C00' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Right Front Bumper&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;1.55% killed&amp;lt;br&amp;gt;7,882 people, 122 killed' data-id='Right Front Bumper'/>\n   <rect id='svg_64917299c867e940_e7' x='128.8' y='291.85' width='110.66' height='31.94' fill='#FF8C00' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Right Front Quarter Panel&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;0.5% killed&amp;lt;br&amp;gt;2,606 people, 13 killed' data-id='Right Front Quarter Panel'/>\n   <rect id='svg_64917299c867e940_e8' x='128.8' y='149.89' width='178.69' height='31.94' fill='#FF8C00' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Right Side Doors&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;0.81% killed&amp;lt;br&amp;gt;869 people, 7 killed' data-id='Right Side Doors'/>\n  <\/g>\n  <g clip-path='url(#svg_64917299c867e940_c1)'>\n   <text x='5.48' y='310.85' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Right Front Quarter Panel<\/text>\n   <text x='39.72' y='275.36' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Center Back End<\/text>\n   <text x='45.59' y='239.87' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Left Side Doors<\/text>\n   <text x='11.33' y='204.38' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Left Front Quarter Panel<\/text>\n   <text x='39.74' y='168.89' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Right Side Doors<\/text>\n   <text x='35.32' y='133.4' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Left Front Bumper<\/text>\n   <text x='29.46' y='97.91' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Right Front Bumper<\/text>\n   <text x='38.74' y='62.42' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Center Front End<\/text>\n   <text x='122.68' y='340.1' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>0.0<\/text>\n   <text x='233.59' y='340.1' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>0.5<\/text>\n   <text x='344.51' y='340.1' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>1.0<\/text>\n   <text x='455.43' y='340.1' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>1.5<\/text>\n   <text x='225.36' y='352.24' font-size='8.25pt' font-family='Liberation Sans'>% killed (among injured or killed)<\/text>\n   <text x='111.19' y='30.33' font-size='8.25pt' font-family='Liberation Sans'>Hover over a bar for details<\/text>\n   <text x='111.19' y='14.55' font-size='9.9pt' font-family='Liberation Sans'>Share killed by point of impact<\/text>\n  <\/g>\n <\/g>\n<\/svg>","js":null,"uid":"svg_64917299c867e940","ratio":1.4,"settings":{"tooltip":{"css":".tooltip_SVGID_ { padding:5px;background:black;color:white;border-radius:2px;text-align:left; ; position:absolute;pointer-events:none;z-index:9999;}","placement":"doc","opacity":0.9,"offx":10,"offy":10,"use_cursor_pos":true,"use_fill":false,"use_stroke":false,"delay_over":200,"delay_out":500},"hover":{"css":".hover_data_SVGID_ { fill:steelblue; }","reactive":true,"nearest_distance":null,"linked":false},"hover_inv":{"css":".hover_inv_SVGID_ { opacity:0.4; }"},"hover_key":{"css":".hover_key_SVGID_ { fill:orange;stroke:black;cursor:pointer; }\ntext.hover_key_SVGID_ { stroke:none;fill:orange; }\ncircle.hover_key_SVGID_ { fill:orange;stroke:black; }\nline.hover_key_SVGID_, polyline.hover_key_SVGID_ { fill:none;stroke:orange; }\nrect.hover_key_SVGID_, polygon.hover_key_SVGID_, path.hover_key_SVGID_ { fill:orange;stroke:none; }\nimage.hover_key_SVGID_ { stroke:orange; }","reactive":true},"hover_theme":{"css":".hover_theme_SVGID_ { fill:orange;stroke:black;cursor:pointer; }\ntext.hover_theme_SVGID_ { stroke:none;fill:orange; }\ncircle.hover_theme_SVGID_ { fill:orange;stroke:black; }\nline.hover_theme_SVGID_, polyline.hover_theme_SVGID_ { fill:none;stroke:orange; }\nrect.hover_theme_SVGID_, polygon.hover_theme_SVGID_, path.hover_theme_SVGID_ { fill:orange;stroke:none; }\nimage.hover_theme_SVGID_ { stroke:orange; }","reactive":true},"select":{"css":".select_data_SVGID_ { fill:red;stroke:black;cursor:pointer; }\ntext.select_data_SVGID_ { stroke:none;fill:red; }\ncircle.select_data_SVGID_ { fill:red;stroke:black; }\nline.select_data_SVGID_, polyline.select_data_SVGID_ { fill:none;stroke:red; }\nrect.select_data_SVGID_, polygon.select_data_SVGID_, path.select_data_SVGID_ { fill:red;stroke:none; }\nimage.select_data_SVGID_ { stroke:red; }","type":"multiple","only_shiny":true,"selected":[],"linked":false},"select_inv":{"css":""},"select_key":{"css":".select_key_SVGID_ { fill:red;stroke:black;cursor:pointer; }\ntext.select_key_SVGID_ { stroke:none;fill:red; }\ncircle.select_key_SVGID_ { fill:red;stroke:black; }\nline.select_key_SVGID_, polyline.select_key_SVGID_ { fill:none;stroke:red; }\nrect.select_key_SVGID_, polygon.select_key_SVGID_, path.select_key_SVGID_ { fill:red;stroke:none; }\nimage.select_key_SVGID_ { stroke:red; }","type":"single","only_shiny":true,"selected":[]},"select_theme":{"css":".select_theme_SVGID_ { fill:red;stroke:black;cursor:pointer; }\ntext.select_theme_SVGID_ { stroke:none;fill:red; }\ncircle.select_theme_SVGID_ { fill:red;stroke:black; }\nline.select_theme_SVGID_, polyline.select_theme_SVGID_ { fill:none;stroke:red; }\nrect.select_theme_SVGID_, polygon.select_theme_SVGID_, path.select_theme_SVGID_ { fill:red;stroke:none; }\nimage.select_theme_SVGID_ { stroke:red; }","type":"single","only_shiny":true,"selected":[]},"zoom":{"min":1,"max":1,"duration":300,"default_on":false},"toolbar":{"position":"topright","pngname":"diagram","tooltips":null,"fixed":false,"hidden":[],"delay_over":200,"delay_out":500},"sizing":{"rescale":true,"width":1}}},"evals":[],"jsHooks":[]}</script>
 </div>
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb42"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a>top_impact <span class="ot">&lt;-</span> impact_summary <span class="sc">|&gt;</span> <span class="fu">slice_max</span>(injured_or_killed) <span class="sc">|&gt;</span> <span class="fu">pull</span>(point_of_impact)</span>
-<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a><span class="co"># top_impact</span></span>
-<span id="cb42-3"><a href="#cb42-3" aria-hidden="true" tabindex="-1"></a>top_impact_injured_killed <span class="ot">&lt;-</span> impact_summary <span class="sc">|&gt;</span> <span class="fu">slice_max</span>(injured_or_killed) <span class="sc">|&gt;</span> <span class="fu">pull</span>(injured_or_killed) <span class="sc">|&gt;</span> <span class="fu">comma</span>()</span>
-<span id="cb42-4"><a href="#cb42-4" aria-hidden="true" tabindex="-1"></a>top_impact_deaths <span class="ot">&lt;-</span> impact_summary <span class="sc">|&gt;</span> <span class="fu">slice_max</span>(injured_or_killed) <span class="sc">|&gt;</span> <span class="fu">pull</span>(deaths)</span>
-<span id="cb42-5"><a href="#cb42-5" aria-hidden="true" tabindex="-1"></a>top_impact_pct_killed <span class="ot">&lt;-</span> impact_summary <span class="sc">|&gt;</span> <span class="fu">slice_max</span>(injured_or_killed) <span class="sc">|&gt;</span> <span class="fu">pull</span>(pct_killed)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a>top_impact <span class="ot">&lt;-</span> impact_summary <span class="sc">|&gt;</span> <span class="fu">slice_max</span>(injured_or_killed) <span class="sc">|&gt;</span> <span class="fu">pull</span>(point_of_impact)</span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a><span class="co"># top_impact</span></span>
+<span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a>top_impact_injured_killed <span class="ot">&lt;-</span> impact_summary <span class="sc">|&gt;</span> <span class="fu">slice_max</span>(injured_or_killed) <span class="sc">|&gt;</span> <span class="fu">pull</span>(injured_or_killed) <span class="sc">|&gt;</span> <span class="fu">comma</span>()</span>
+<span id="cb37-4"><a href="#cb37-4" aria-hidden="true" tabindex="-1"></a>top_impact_deaths <span class="ot">&lt;-</span> impact_summary <span class="sc">|&gt;</span> <span class="fu">slice_max</span>(injured_or_killed) <span class="sc">|&gt;</span> <span class="fu">pull</span>(deaths)</span>
+<span id="cb37-5"><a href="#cb37-5" aria-hidden="true" tabindex="-1"></a>top_impact_pct_killed <span class="ot">&lt;-</span> impact_summary <span class="sc">|&gt;</span> <span class="fu">slice_max</span>(injured_or_killed) <span class="sc">|&gt;</span> <span class="fu">pull</span>(pct_killed)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 <p>For this table, I wanted to analyze which impact points were associated with higher severity (e.g., front vs.&nbsp;side vs.&nbsp;rear of a vehicle). I made sure to filter out vehicles that had no damage reported and the ones whose point of impact is reported as “other”. The point of impact associated with the most pedestrian and cyclist injury or death is Center Front End, with 20,790 pedestrians and cyclist injured or killed and a share of 1.5873016. 330 people of the 20,790 injured or killed were killed. Front impact points were associated with higher severity. In fact, all impact points that were associated with the highest number of injured or killed pedestrians and cyclists (over 1000) were all the fronts, and one back. This makes sense because as previously mentioned, the pre-crash actions that’s associated with the most pedestrian and cyclist injury or death was from going straight.</p>
@@ -2072,29 +2050,29 @@ $ person_sex            &lt;chr&gt; "M", "M", "F", "F", NA, "M", "U", "F", "F", 
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb43"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a>ci_impact <span class="ot">&lt;-</span> impact_summary <span class="sc">|&gt;</span></span>
-<span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(injured_or_killed <span class="sc">&gt;=</span> impact_point_min) <span class="sc">|&gt;</span></span>
-<span id="cb43-3"><a href="#cb43-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rowwise</span>() <span class="sc">|&gt;</span></span>
-<span id="cb43-4"><a href="#cb43-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">ci =</span> <span class="fu">list</span>(<span class="fu">suppressWarnings</span>(</span>
-<span id="cb43-5"><a href="#cb43-5" aria-hidden="true" tabindex="-1"></a>                     <span class="fu">prop.test</span>(deaths, injured_or_killed, <span class="at">correct =</span> <span class="cn">FALSE</span>)<span class="sc">$</span>conf.int)),</span>
-<span id="cb43-6"><a href="#cb43-6" aria-hidden="true" tabindex="-1"></a>         <span class="at">lo =</span> ci[<span class="dv">1</span>] <span class="sc">*</span> <span class="dv">100</span>,</span>
-<span id="cb43-7"><a href="#cb43-7" aria-hidden="true" tabindex="-1"></a>         <span class="at">hi =</span> ci[<span class="dv">2</span>] <span class="sc">*</span> <span class="dv">100</span>) <span class="sc">|&gt;</span></span>
-<span id="cb43-8"><a href="#cb43-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>() <span class="sc">|&gt;</span></span>
-<span id="cb43-9"><a href="#cb43-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="sc">-</span>ci)</span>
-<span id="cb43-10"><a href="#cb43-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb43-11"><a href="#cb43-11" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(ci_impact, <span class="fu">aes</span>(<span class="at">x =</span> pct_killed, <span class="at">y =</span> <span class="fu">reorder</span>(point_of_impact, pct_killed))) <span class="sc">+</span></span>
-<span id="cb43-12"><a href="#cb43-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_pointrange</span>(<span class="fu">aes</span>(<span class="at">xmin =</span> lo, <span class="at">xmax =</span> hi), <span class="at">color =</span> <span class="st">"darkorange"</span>) <span class="sc">+</span></span>
-<span id="cb43-13"><a href="#cb43-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(<span class="fu">aes</span>(<span class="at">label =</span> <span class="fu">paste0</span>(<span class="fu">round</span>(pct_killed, <span class="dv">2</span>), <span class="st">"%"</span>)),</span>
-<span id="cb43-14"><a href="#cb43-14" aria-hidden="true" tabindex="-1"></a>            <span class="at">vjust =</span> <span class="sc">-</span><span class="dv">1</span>, <span class="at">size =</span> <span class="fl">3.5</span>) <span class="sc">+</span></span>
-<span id="cb43-15"><a href="#cb43-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Share killed by point of impact (95% CI)"</span>,</span>
-<span id="cb43-16"><a href="#cb43-16" aria-hidden="true" tabindex="-1"></a>       <span class="at">subtitle =</span> <span class="st">"NYC, Jan 2019 to Jan 2026; single-vehicle crashes only"</span>,</span>
-<span id="cb43-17"><a href="#cb43-17" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"% killed (among injured or killed)"</span>, <span class="at">y =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
-<span id="cb43-18"><a href="#cb43-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a>ci_impact <span class="ot">&lt;-</span> impact_summary <span class="sc">|&gt;</span></span>
+<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(injured_or_killed <span class="sc">&gt;=</span> impact_point_min) <span class="sc">|&gt;</span></span>
+<span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rowwise</span>() <span class="sc">|&gt;</span></span>
+<span id="cb38-4"><a href="#cb38-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">ci =</span> <span class="fu">list</span>(<span class="fu">suppressWarnings</span>(</span>
+<span id="cb38-5"><a href="#cb38-5" aria-hidden="true" tabindex="-1"></a>                     <span class="fu">prop.test</span>(deaths, injured_or_killed, <span class="at">correct =</span> <span class="cn">FALSE</span>)<span class="sc">$</span>conf.int)),</span>
+<span id="cb38-6"><a href="#cb38-6" aria-hidden="true" tabindex="-1"></a>         <span class="at">lo =</span> ci[<span class="dv">1</span>] <span class="sc">*</span> <span class="dv">100</span>,</span>
+<span id="cb38-7"><a href="#cb38-7" aria-hidden="true" tabindex="-1"></a>         <span class="at">hi =</span> ci[<span class="dv">2</span>] <span class="sc">*</span> <span class="dv">100</span>) <span class="sc">|&gt;</span></span>
+<span id="cb38-8"><a href="#cb38-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>() <span class="sc">|&gt;</span></span>
+<span id="cb38-9"><a href="#cb38-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="sc">-</span>ci)</span>
+<span id="cb38-10"><a href="#cb38-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb38-11"><a href="#cb38-11" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(ci_impact, <span class="fu">aes</span>(<span class="at">x =</span> pct_killed, <span class="at">y =</span> <span class="fu">reorder</span>(point_of_impact, pct_killed))) <span class="sc">+</span></span>
+<span id="cb38-12"><a href="#cb38-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_pointrange</span>(<span class="fu">aes</span>(<span class="at">xmin =</span> lo, <span class="at">xmax =</span> hi), <span class="at">color =</span> <span class="st">"darkorange"</span>) <span class="sc">+</span></span>
+<span id="cb38-13"><a href="#cb38-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(<span class="fu">aes</span>(<span class="at">label =</span> <span class="fu">paste0</span>(<span class="fu">round</span>(pct_killed, <span class="dv">2</span>), <span class="st">"%"</span>)),</span>
+<span id="cb38-14"><a href="#cb38-14" aria-hidden="true" tabindex="-1"></a>            <span class="at">vjust =</span> <span class="sc">-</span><span class="dv">1</span>, <span class="at">size =</span> <span class="fl">3.5</span>) <span class="sc">+</span></span>
+<span id="cb38-15"><a href="#cb38-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Share killed by point of impact (95% CI)"</span>,</span>
+<span id="cb38-16"><a href="#cb38-16" aria-hidden="true" tabindex="-1"></a>       <span class="at">subtitle =</span> <span class="st">"NYC, Jan 2019 to Jan 2026; single-vehicle crashes only"</span>,</span>
+<span id="cb38-17"><a href="#cb38-17" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"% killed (among injured or killed)"</span>, <span class="at">y =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
+<span id="cb38-18"><a href="#cb38-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="individual_report_files/figure-html/unnamed-chunk-9-1.png" class="img-fluid figure-img" width="672"></p>
+<p><img src="individual_report_files/figure-html/unnamed-chunk-8-1.png" class="img-fluid figure-img" width="672"></p>
 </figure>
 </div>
 </div>
@@ -2106,38 +2084,38 @@ $ person_sex            &lt;chr&gt; "M", "M", "F", "F", NA, "M", "U", "F", "F", 
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb44"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a><span class="co"># heatmap</span></span>
-<span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a>heat <span class="ot">&lt;-</span> analysis <span class="sc">|&gt;</span></span>
-<span id="cb44-3"><a href="#cb44-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(injured_or_killed) <span class="sc">|&gt;</span></span>
-<span id="cb44-4"><a href="#cb44-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter_out</span>(point_of_impact <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"No Damage"</span>, <span class="st">"Other"</span>, <span class="st">"Unknown"</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb44-5"><a href="#cb44-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(pre_crash, point_of_impact) <span class="sc">|&gt;</span></span>
-<span id="cb44-6"><a href="#cb44-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(<span class="at">n =</span> <span class="fu">n</span>(),</span>
-<span id="cb44-7"><a href="#cb44-7" aria-hidden="true" tabindex="-1"></a>            <span class="at">deaths =</span> <span class="fu">sum</span>(killed),</span>
-<span id="cb44-8"><a href="#cb44-8" aria-hidden="true" tabindex="-1"></a>            <span class="at">pct_killed =</span> <span class="fu">mean</span>(killed) <span class="sc">*</span> <span class="dv">100</span>,</span>
-<span id="cb44-9"><a href="#cb44-9" aria-hidden="true" tabindex="-1"></a>            <span class="at">.groups =</span> <span class="st">"drop"</span>) <span class="sc">|&gt;</span></span>
-<span id="cb44-10"><a href="#cb44-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(n <span class="sc">&gt;=</span> <span class="dv">100</span>) <span class="sc">|&gt;</span>                                     <span class="co"># state this cutoff on the slide</span></span>
-<span id="cb44-11"><a href="#cb44-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">pre_crash =</span> <span class="fu">fct_reorder</span>(pre_crash, n, sum),      <span class="co"># biggest action at the top</span></span>
-<span id="cb44-12"><a href="#cb44-12" aria-hidden="true" tabindex="-1"></a>         <span class="at">point_of_impact =</span> <span class="fu">fct_reorder</span>(point_of_impact, n, sum, <span class="at">.desc =</span> <span class="cn">TRUE</span>),</span>
-<span id="cb44-13"><a href="#cb44-13" aria-hidden="true" tabindex="-1"></a>         <span class="at">dark_tile =</span> pct_killed <span class="sc">&lt;</span> <span class="fu">max</span>(pct_killed) <span class="sc">/</span> <span class="dv">2</span>)    <span class="co"># for text color</span></span>
-<span id="cb44-14"><a href="#cb44-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb44-15"><a href="#cb44-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb44-16"><a href="#cb44-16" aria-hidden="true" tabindex="-1"></a>heat <span class="sc">|&gt;</span> <span class="fu">ggplot</span>(<span class="fu">aes</span>(point_of_impact, pre_crash, <span class="at">fill =</span> pct_killed)) <span class="sc">+</span></span>
-<span id="cb44-17"><a href="#cb44-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_tile</span>(<span class="at">color =</span> <span class="st">"white"</span>) <span class="sc">+</span></span>
-<span id="cb44-18"><a href="#cb44-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(<span class="fu">aes</span>(<span class="at">label =</span> <span class="fu">paste0</span>(<span class="fu">comma</span>(n), <span class="st">"</span><span class="sc">\n</span><span class="st">("</span>, deaths, <span class="st">")"</span>),</span>
-<span id="cb44-19"><a href="#cb44-19" aria-hidden="true" tabindex="-1"></a>                <span class="at">color =</span> dark_tile),</span>
-<span id="cb44-20"><a href="#cb44-20" aria-hidden="true" tabindex="-1"></a>            <span class="at">size =</span> <span class="dv">3</span>, <span class="at">lineheight =</span> <span class="fl">0.9</span>) <span class="sc">+</span></span>
-<span id="cb44-21"><a href="#cb44-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_viridis_c</span>() <span class="sc">+</span></span>
-<span id="cb44-22"><a href="#cb44-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"black"</span>, <span class="st">"white"</span>), <span class="at">guide =</span> <span class="st">"none"</span>) <span class="sc">+</span></span>
-<span id="cb44-23"><a href="#cb44-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Share killed by pre-crash action and point of impact"</span>,</span>
-<span id="cb44-24"><a href="#cb44-24" aria-hidden="true" tabindex="-1"></a>       <span class="at">subtitle =</span> <span class="st">"Blank tiles have fewer than 100 injured or killed people"</span>,</span>
-<span id="cb44-25"><a href="#cb44-25" aria-hidden="true" tabindex="-1"></a>       <span class="at">fill =</span> <span class="st">"% killed"</span>, <span class="at">x =</span> <span class="st">"Point of impact"</span>, <span class="at">y =</span> <span class="st">"Pre-crash action"</span>) <span class="sc">+</span></span>
-<span id="cb44-26"><a href="#cb44-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()<span class="sc">+</span></span>
-<span id="cb44-27"><a href="#cb44-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_discrete</span>(<span class="at">guide =</span> <span class="fu">guide_axis</span>(<span class="at">angle =</span> <span class="dv">45</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a><span class="co"># heatmap</span></span>
+<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a>heat <span class="ot">&lt;-</span> analysis <span class="sc">|&gt;</span></span>
+<span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(injured_or_killed) <span class="sc">|&gt;</span></span>
+<span id="cb39-4"><a href="#cb39-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter_out</span>(point_of_impact <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"No Damage"</span>, <span class="st">"Other"</span>, <span class="st">"Unknown"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb39-5"><a href="#cb39-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(pre_crash, point_of_impact) <span class="sc">|&gt;</span></span>
+<span id="cb39-6"><a href="#cb39-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(<span class="at">n =</span> <span class="fu">n</span>(),</span>
+<span id="cb39-7"><a href="#cb39-7" aria-hidden="true" tabindex="-1"></a>            <span class="at">deaths =</span> <span class="fu">sum</span>(killed),</span>
+<span id="cb39-8"><a href="#cb39-8" aria-hidden="true" tabindex="-1"></a>            <span class="at">pct_killed =</span> <span class="fu">mean</span>(killed) <span class="sc">*</span> <span class="dv">100</span>,</span>
+<span id="cb39-9"><a href="#cb39-9" aria-hidden="true" tabindex="-1"></a>            <span class="at">.groups =</span> <span class="st">"drop"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb39-10"><a href="#cb39-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(n <span class="sc">&gt;=</span> <span class="dv">100</span>) <span class="sc">|&gt;</span>                                     <span class="co"># state this cutoff on the slide</span></span>
+<span id="cb39-11"><a href="#cb39-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">pre_crash =</span> <span class="fu">fct_reorder</span>(pre_crash, n, sum),      <span class="co"># biggest action at the top</span></span>
+<span id="cb39-12"><a href="#cb39-12" aria-hidden="true" tabindex="-1"></a>         <span class="at">point_of_impact =</span> <span class="fu">fct_reorder</span>(point_of_impact, n, sum, <span class="at">.desc =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb39-13"><a href="#cb39-13" aria-hidden="true" tabindex="-1"></a>         <span class="at">dark_tile =</span> pct_killed <span class="sc">&lt;</span> <span class="fu">max</span>(pct_killed) <span class="sc">/</span> <span class="dv">2</span>)    <span class="co"># for text color</span></span>
+<span id="cb39-14"><a href="#cb39-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb39-15"><a href="#cb39-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb39-16"><a href="#cb39-16" aria-hidden="true" tabindex="-1"></a>heat <span class="sc">|&gt;</span> <span class="fu">ggplot</span>(<span class="fu">aes</span>(point_of_impact, pre_crash, <span class="at">fill =</span> pct_killed)) <span class="sc">+</span></span>
+<span id="cb39-17"><a href="#cb39-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_tile</span>(<span class="at">color =</span> <span class="st">"white"</span>) <span class="sc">+</span></span>
+<span id="cb39-18"><a href="#cb39-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(<span class="fu">aes</span>(<span class="at">label =</span> <span class="fu">paste0</span>(<span class="fu">comma</span>(n), <span class="st">"</span><span class="sc">\n</span><span class="st">("</span>, deaths, <span class="st">")"</span>),</span>
+<span id="cb39-19"><a href="#cb39-19" aria-hidden="true" tabindex="-1"></a>                <span class="at">color =</span> dark_tile),</span>
+<span id="cb39-20"><a href="#cb39-20" aria-hidden="true" tabindex="-1"></a>            <span class="at">size =</span> <span class="dv">3</span>, <span class="at">lineheight =</span> <span class="fl">0.9</span>) <span class="sc">+</span></span>
+<span id="cb39-21"><a href="#cb39-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_viridis_c</span>() <span class="sc">+</span></span>
+<span id="cb39-22"><a href="#cb39-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"black"</span>, <span class="st">"white"</span>), <span class="at">guide =</span> <span class="st">"none"</span>) <span class="sc">+</span></span>
+<span id="cb39-23"><a href="#cb39-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Share killed by pre-crash action and point of impact"</span>,</span>
+<span id="cb39-24"><a href="#cb39-24" aria-hidden="true" tabindex="-1"></a>       <span class="at">subtitle =</span> <span class="st">"Blank tiles have fewer than 100 injured or killed people"</span>,</span>
+<span id="cb39-25"><a href="#cb39-25" aria-hidden="true" tabindex="-1"></a>       <span class="at">fill =</span> <span class="st">"% killed"</span>, <span class="at">x =</span> <span class="st">"Point of impact"</span>, <span class="at">y =</span> <span class="st">"Pre-crash action"</span>) <span class="sc">+</span></span>
+<span id="cb39-26"><a href="#cb39-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()<span class="sc">+</span></span>
+<span id="cb39-27"><a href="#cb39-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_discrete</span>(<span class="at">guide =</span> <span class="fu">guide_axis</span>(<span class="at">angle =</span> <span class="dv">45</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="individual_report_files/figure-html/unnamed-chunk-10-1.png" class="img-fluid figure-img" width="672"></p>
+<p><img src="individual_report_files/figure-html/unnamed-chunk-9-1.png" class="img-fluid figure-img" width="672"></p>
 </figure>
 </div>
 </div>
@@ -2152,44 +2130,44 @@ $ person_sex            &lt;chr&gt; "M", "M", "F", "F", NA, "M", "U", "F", "F", 
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb45"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
-<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(broom)</span>
-<span id="cb45-3"><a href="#cb45-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb45-4"><a href="#cb45-4" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> analysis <span class="sc">|&gt;</span></span>
-<span id="cb45-5"><a href="#cb45-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(injured_or_killed) <span class="sc">|&gt;</span></span>
-<span id="cb45-6"><a href="#cb45-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(pre_crash) <span class="sc">|&gt;</span> </span>
-<span id="cb45-7"><a href="#cb45-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">n</span>() <span class="sc">&gt;=</span> pre_crash_min) <span class="sc">|&gt;</span> </span>
-<span id="cb45-8"><a href="#cb45-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>() <span class="sc">|&gt;</span>   </span>
-<span id="cb45-9"><a href="#cb45-9" aria-hidden="true" tabindex="-1"></a>  </span>
-<span id="cb45-10"><a href="#cb45-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(point_of_impact) <span class="sc">|&gt;</span> </span>
-<span id="cb45-11"><a href="#cb45-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">n</span>() <span class="sc">&gt;=</span> impact_point_min, <span class="sc">!</span>point_of_impact <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"Other"</span>, <span class="st">"No Damage"</span>)) <span class="sc">|&gt;</span> </span>
-<span id="cb45-12"><a href="#cb45-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>() <span class="sc">|&gt;</span></span>
-<span id="cb45-13"><a href="#cb45-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">pre_crash =</span> <span class="fu">fct_relevel</span>(pre_crash, <span class="st">"Going Straight Ahead"</span>),</span>
-<span id="cb45-14"><a href="#cb45-14" aria-hidden="true" tabindex="-1"></a>         <span class="at">point_of_impact =</span> <span class="fu">fct_relevel</span>(point_of_impact, <span class="st">"Center Front End"</span>))</span>
-<span id="cb45-15"><a href="#cb45-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb45-16"><a href="#cb45-16" aria-hidden="true" tabindex="-1"></a>m <span class="ot">&lt;-</span> <span class="fu">glm</span>(killed <span class="sc">~</span> person_type <span class="sc">+</span> pre_crash <span class="sc">+</span> point_of_impact,</span>
-<span id="cb45-17"><a href="#cb45-17" aria-hidden="true" tabindex="-1"></a>         <span class="at">data =</span> d, <span class="at">family =</span> binomial)</span>
-<span id="cb45-18"><a href="#cb45-18" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb45-19"><a href="#cb45-19" aria-hidden="true" tabindex="-1"></a>or_data <span class="ot">&lt;-</span> <span class="fu">tidy</span>(m, <span class="at">conf.int =</span> <span class="cn">TRUE</span>, <span class="at">exponentiate =</span> <span class="cn">TRUE</span>) <span class="sc">|&gt;</span></span>
-<span id="cb45-20"><a href="#cb45-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">str_detect</span>(term, <span class="st">"^pre_crash|^point_of_impact"</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb45-21"><a href="#cb45-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">variable =</span> <span class="fu">if_else</span>(<span class="fu">str_detect</span>(term, <span class="st">"^pre_crash"</span>),</span>
-<span id="cb45-22"><a href="#cb45-22" aria-hidden="true" tabindex="-1"></a>                            <span class="st">"Pre-crash action"</span>, <span class="st">"Point of impact"</span>),</span>
-<span id="cb45-23"><a href="#cb45-23" aria-hidden="true" tabindex="-1"></a>         <span class="at">term =</span> <span class="fu">str_remove</span>(term, <span class="st">"^pre_crash|^point_of_impact"</span>))</span>
-<span id="cb45-24"><a href="#cb45-24" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb45-25"><a href="#cb45-25" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(or_data, <span class="fu">aes</span>(estimate, <span class="fu">reorder</span>(term, estimate))) <span class="sc">+</span></span>
-<span id="cb45-26"><a href="#cb45-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="dv">1</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>) <span class="sc">+</span></span>
-<span id="cb45-27"><a href="#cb45-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_pointrange</span>(<span class="fu">aes</span>(<span class="at">xmin =</span> conf.low, <span class="at">xmax =</span> conf.high)) <span class="sc">+</span></span>
-<span id="cb45-28"><a href="#cb45-28" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span> variable, <span class="at">scales =</span> <span class="st">"free_y"</span>, <span class="at">ncol =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
-<span id="cb45-29"><a href="#cb45-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_log10</span>() <span class="sc">+</span></span>
-<span id="cb45-30"><a href="#cb45-30" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Odds of being killed, relative to Going Straight / Center Front End"</span>,</span>
-<span id="cb45-31"><a href="#cb45-31" aria-hidden="true" tabindex="-1"></a>       <span class="at">subtitle =</span> <span class="st">"Adjusted for person type and each other; 95% CIs"</span>,</span>
-<span id="cb45-32"><a href="#cb45-32" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"Odds ratio (log scale)"</span>, <span class="at">y =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
-<span id="cb45-33"><a href="#cb45-33" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(broom)</span>
+<span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-4"><a href="#cb40-4" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> analysis <span class="sc">|&gt;</span></span>
+<span id="cb40-5"><a href="#cb40-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(injured_or_killed) <span class="sc">|&gt;</span></span>
+<span id="cb40-6"><a href="#cb40-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(pre_crash) <span class="sc">|&gt;</span> </span>
+<span id="cb40-7"><a href="#cb40-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">n</span>() <span class="sc">&gt;=</span> pre_crash_min) <span class="sc">|&gt;</span> </span>
+<span id="cb40-8"><a href="#cb40-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>() <span class="sc">|&gt;</span>   </span>
+<span id="cb40-9"><a href="#cb40-9" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb40-10"><a href="#cb40-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(point_of_impact) <span class="sc">|&gt;</span> </span>
+<span id="cb40-11"><a href="#cb40-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">n</span>() <span class="sc">&gt;=</span> impact_point_min, <span class="sc">!</span>point_of_impact <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"Other"</span>, <span class="st">"No Damage"</span>)) <span class="sc">|&gt;</span> </span>
+<span id="cb40-12"><a href="#cb40-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>() <span class="sc">|&gt;</span></span>
+<span id="cb40-13"><a href="#cb40-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">pre_crash =</span> <span class="fu">fct_relevel</span>(pre_crash, <span class="st">"Going Straight Ahead"</span>),</span>
+<span id="cb40-14"><a href="#cb40-14" aria-hidden="true" tabindex="-1"></a>         <span class="at">point_of_impact =</span> <span class="fu">fct_relevel</span>(point_of_impact, <span class="st">"Center Front End"</span>))</span>
+<span id="cb40-15"><a href="#cb40-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-16"><a href="#cb40-16" aria-hidden="true" tabindex="-1"></a>m <span class="ot">&lt;-</span> <span class="fu">glm</span>(killed <span class="sc">~</span> person_type <span class="sc">+</span> pre_crash <span class="sc">+</span> point_of_impact,</span>
+<span id="cb40-17"><a href="#cb40-17" aria-hidden="true" tabindex="-1"></a>         <span class="at">data =</span> d, <span class="at">family =</span> binomial)</span>
+<span id="cb40-18"><a href="#cb40-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-19"><a href="#cb40-19" aria-hidden="true" tabindex="-1"></a>or_data <span class="ot">&lt;-</span> <span class="fu">tidy</span>(m, <span class="at">conf.int =</span> <span class="cn">TRUE</span>, <span class="at">exponentiate =</span> <span class="cn">TRUE</span>) <span class="sc">|&gt;</span></span>
+<span id="cb40-20"><a href="#cb40-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">str_detect</span>(term, <span class="st">"^pre_crash|^point_of_impact"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb40-21"><a href="#cb40-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">variable =</span> <span class="fu">if_else</span>(<span class="fu">str_detect</span>(term, <span class="st">"^pre_crash"</span>),</span>
+<span id="cb40-22"><a href="#cb40-22" aria-hidden="true" tabindex="-1"></a>                            <span class="st">"Pre-crash action"</span>, <span class="st">"Point of impact"</span>),</span>
+<span id="cb40-23"><a href="#cb40-23" aria-hidden="true" tabindex="-1"></a>         <span class="at">term =</span> <span class="fu">str_remove</span>(term, <span class="st">"^pre_crash|^point_of_impact"</span>))</span>
+<span id="cb40-24"><a href="#cb40-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-25"><a href="#cb40-25" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(or_data, <span class="fu">aes</span>(estimate, <span class="fu">reorder</span>(term, estimate))) <span class="sc">+</span></span>
+<span id="cb40-26"><a href="#cb40-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="dv">1</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>) <span class="sc">+</span></span>
+<span id="cb40-27"><a href="#cb40-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_pointrange</span>(<span class="fu">aes</span>(<span class="at">xmin =</span> conf.low, <span class="at">xmax =</span> conf.high)) <span class="sc">+</span></span>
+<span id="cb40-28"><a href="#cb40-28" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span> variable, <span class="at">scales =</span> <span class="st">"free_y"</span>, <span class="at">ncol =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb40-29"><a href="#cb40-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_log10</span>() <span class="sc">+</span></span>
+<span id="cb40-30"><a href="#cb40-30" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Odds of being killed, relative to Going Straight / Center Front End"</span>,</span>
+<span id="cb40-31"><a href="#cb40-31" aria-hidden="true" tabindex="-1"></a>       <span class="at">subtitle =</span> <span class="st">"Adjusted for person type and each other; 95% CIs"</span>,</span>
+<span id="cb40-32"><a href="#cb40-32" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"Odds ratio (log scale)"</span>, <span class="at">y =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
+<span id="cb40-33"><a href="#cb40-33" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="individual_report_files/figure-html/unnamed-chunk-11-1.png" class="img-fluid figure-img" width="672"></p>
+<p><img src="individual_report_files/figure-html/unnamed-chunk-10-1.png" class="img-fluid figure-img" width="672"></p>
 </figure>
 </div>
 </div>
@@ -2214,7 +2192,7 @@ $ person_sex            &lt;chr&gt; "M", "M", "F", "F", NA, "M", "U", "F", "F", 
 </div>
 <div id="callout-1" class="callout-1-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p>Claude was used to download and import data from NYC OpenData, build the interactive plots, generate the heatmap, the faceted plot, the action vs impact point vs person plot, odds ratio plot, and confidence interval plot.</p>
+<p>Claude was used to download and import data from NYC OpenData, clean the tables, converted the bar graphs into interactive plots, generate the heatmap, odds ratio plot, and confidence interval plots.</p>
 </div>
 </div>
 </div>

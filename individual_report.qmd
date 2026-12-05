@@ -232,13 +232,15 @@ The persons data set where the person_type column can be found has data on all t
 
 ## Clean ups and Filters
 
-``` {r}
+# Pre-crash Analysis
+
+```{r}
 # single-vehicle crashes only, so the striking vehicle is unambiguous
 single_veh <- vehicles |>
   filter(crash_date >= "2019-01-01", crash_date < "2026-01-01") |>
   add_count(collision_id, name = "n_veh") |>
   filter(n_veh == 1)
-single_veh
+#single_veh
 
 
 analysis <- single_veh |>
@@ -257,38 +259,70 @@ analysis <- analysis |> filter_out(pre_crash == "Other*")
 pre_crash_severity <- analysis |>
   filter(injured_or_killed) |>
   group_by(pre_crash) |>
-  summarize(num_injured_or_killed = n(), pct_killed = mean(killed), .groups = "drop") |>
-  arrange(desc(pct_killed))
-analysis_table <- pre_crash_severity |>
-  mutate(num_injured_or_killed = comma(num_injured_or_killed), 
-         pct_killed = percent(pct_killed, accuracy=.01)) |> 
-  gt()
-analysis_table
-```
-... 
-For further analysis from here onwards, I filter the number of pedestrians and cyclists killed and injured to at least 100. Even though there are interesting pre-crash actions reported, such as *police pursuit*, these lesser injury-causing actions will not be used in further analysis. 
+  summarize(num_injured_or_killed = n(),
+            deaths = sum(killed),
+            pct_killed = mean(killed),      # stays a proportion; gt converts it
+            .groups = "drop") |>
+  arrange(desc(num_injured_or_killed))
 
 
 
 
-# Pre-crash Analysis
 
-```{r}
+
 killed_analysis <- analysis |> 
   filter(person_injury == "Killed") |>
   group_by(pre_crash) |> 
   summarize(num_killed=n()) |>
   filter_out(pre_crash == "Other*") |> arrange(desc(num_killed))
-killed_analysis
 killed_analysis|> 
   inner_join(pre_crash_severity , join_by(pre_crash == pre_crash))
 
+killed_analysis_joined <- killed_analysis |>
+  inner_join(pre_crash_severity, join_by(pre_crash == pre_crash)) |>
+  select(pre_crash, num_injured_or_killed, num_killed, pct_killed) |>
+  arrange(desc(num_killed))
+
+killed_analysis_table <- killed_analysis_joined |>
+  gt() |>
+  tab_header(
+    title = "Injuries and deaths by vehicle pre-crash action",
+    subtitle = "Pedestrians and cyclists, NYC, Jan 2019 to Jan 2026"
+  ) |>
+  cols_label(
+    pre_crash = "Pre-crash action",
+    num_injured_or_killed = "Injured or killed",
+    num_killed = "Killed",
+    pct_killed = "% of them killed"
+  ) |>
+  fmt_number(columns = c(num_injured_or_killed, num_killed),
+             decimals = 0, use_seps = TRUE) |>
+  fmt_percent(columns = pct_killed, decimals = 2) |>
+  data_color(columns = pct_killed,
+             palette = c("white", "firebrick")) |>
+  cols_align(align = "left", columns = pre_crash) |>
+  cols_align(align = "right", columns = -pre_crash) |>
+  # grey out rows that rest on very few deaths
+  tab_style(style = cell_text(color = "grey50", style = "italic"),
+            locations = cells_body(rows = num_killed < 20)) |>
+  tab_style(style = cell_text(weight = "bold"),
+            locations = cells_column_labels()) |>
+  tab_source_note("% of them killed = killed / (injured + killed). Single-vehicle crashes only.") |>
+  opt_row_striping() |>
+  tab_options(table.font.size = 14, heading.title.font.size = 18)
+
+killed_analysis_table
+
 top_pre_crash <- killed_analysis |> slice_max(num_killed) |> pull(pre_crash)
-top_pre_crash
+#top_pre_crash
 
 
 ```
-killed_analysis is a table I created out of curiosity that just shows number of pedestrians and cyclists that were killed. I made this table specifically to include the number of pedestrians and cyclists killed because I thought the number of injured/killed were rather low, despite having the highest share of pct_killed. 
+
+For further analysis from here onwards, I filter the number of pedestrians and cyclists killed and injured to at least 100. Even though there are interesting pre-crash actions reported, such as *police pursuit*, these lesser injury-causing actions will not be used in further analysis. 
+
+
+killed_analysis_table is a table I created out of curiosity that just shows number of pedestrians and cyclists that were killed. I made this table specifically to include the number of pedestrians and cyclists killed because I thought the number of injured/killed were rather low, despite having the highest share of pct_killed. 
 It seems that starting in traffic, changing lanes,  merging, and starting from parking were high injury pre-crash actions. _However_ these actions didn't seem to be associated with that many killed pedestrians and cyclists. *`{r} top_pre_crash`* is actually the top pre-crash action that is associated with the highest number of pedestrians/cyclists killed. Thinking about this a little more, it makes sense as it is much easier to speed while going straight, as opposed to turning. In fact, the only pre-crash actions that are associated with the highest number pedestrians/cyclists killed (value that is greater than 9), are going straight ahead, making left turn, backing, and making right turn.
 This finding smashed my original personal hypothesis to pieces: that turning left would be the highest pre-crash action, because in my experience living on both coasts of the US, I often find that drivers seem to never look when they turn, but that is just a personal anecdote.
 
@@ -332,7 +366,7 @@ girafe(ggobj = p_bar,
 ```
 
 This plot displays the share of pedestrians & cyclists killed, by vehicle pre-crash action in New York City between January 1 2019 to January 1 2026. 
-I originally did not have a filter to drop the pre-crash actions that were too uncommon and had smaller pct_killed values. Without the filter, the plot showed every possible pre-crash action, same as the pre-crash action table mentioned previously in the Preliminary Exploration section. Because some of these actions were too small, I decided to drop them from the plot by setting up a filter that filtered out the pre-crash actions that had an n value (number of injured or killed pedestrians and cyclists) of less than 30. I played around with the filter and settled on n=`{r} pre_crash_min` as that left us with the top five pre-crash actions that were associated with the most pedestrians and cyclists injured and killed. 
+I originally did not have a filter to drop the pre-crash actions that were too uncommon and had smaller pct_killed values. Without the filter, the plot showed every possible pre-crash action, same as the pre-crash action table mentioned previously in the Preliminary Exploration section. Because some of these actions were too small, I decided to drop them from the plot by setting up a filter that filtered out the pre-crash actions that had an n value (number of injured or killed pedestrians and cyclists) of less than 30. I played around with the filter and settled on n=`{r} pre_crash_min` as that would leave us with the top five pre-crash actions that were associated with the most pedestrians and cyclists injured and killed. 
 
 ^ 140 words
 
@@ -585,7 +619,7 @@ Overall, pre-crash action predicts severity better than point of impact. After a
 ## AI Usage Statement
 ::: {.callout-note title="AI Usage Statement" collapse="true"}
 
-Claude was used to download and import data from NYC OpenData, build the interactive plots, generate the heatmap, the faceted plot, the action vs impact point vs person plot, odds ratio plot, and confidence interval plot.
+Claude was used to download and import data from NYC OpenData, clean the tables, converted the bar graphs into interactive plots, generate the heatmap, odds ratio plot, and confidence interval plots.
 
 :::
 
