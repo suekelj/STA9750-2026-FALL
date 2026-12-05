@@ -5,7 +5,10 @@ editor:
     mode: source
 format:
     html:
+        toc: true
         code-fold: true
+execute: 
+    warning: false
 ---
 
 ## 2000 to 2500 words 
@@ -171,9 +174,9 @@ persons <- load_nyc_collisions_chunked("f55k-p6yu", "persons")
 
 
 
-glimpse(vehicles)
-glimpse(crashes)
-glimpse(persons)
+#glimpse(vehicles)
+#glimpse(crashes)
+#glimpse(persons)
 
 veh_rows <- nrow(vehicles)
 crashes_rows <- nrow(crashes)
@@ -321,9 +324,9 @@ top_pre_crash <- killed_analysis |> slice_max(num_killed) |> pull(pre_crash)
 
 For further analysis from here onwards, I filter the number of pedestrians and cyclists killed and injured to at least 100. Even though there are interesting pre-crash actions reported, such as *police pursuit*, these lesser injury-causing actions will not be used in further analysis. 
 
-
 killed_analysis_table is a table I created out of curiosity that just shows number of pedestrians and cyclists that were killed. I made this table specifically to include the number of pedestrians and cyclists killed because I thought the number of injured/killed were rather low, despite having the highest share of pct_killed. 
 It seems that starting in traffic, changing lanes,  merging, and starting from parking were high injury pre-crash actions. _However_ these actions didn't seem to be associated with that many killed pedestrians and cyclists. *`{r} top_pre_crash`* is actually the top pre-crash action that is associated with the highest number of pedestrians/cyclists killed. Thinking about this a little more, it makes sense as it is much easier to speed while going straight, as opposed to turning. In fact, the only pre-crash actions that are associated with the highest number pedestrians/cyclists killed (value that is greater than 9), are going straight ahead, making left turn, backing, and making right turn.
+
 This finding smashed my original personal hypothesis to pieces: that turning left would be the highest pre-crash action, because in my experience living on both coasts of the US, I often find that drivers seem to never look when they turn, but that is just a personal anecdote.
 
 ^ 200 words
@@ -445,10 +448,46 @@ impact_summary <- analysis |>
 
 write_csv(impact_summary, "impact_summary.csv") # write into csv for interactive plot use
 
-impact_summary |> 
+
+#impact_summary |> 
+#  mutate(injured_or_killed = comma(injured_or_killed), 
+#         pct_killed=comma(pct_killed, accuracy=.001))
+
+impact_table <- impact_summary |> 
   mutate(injured_or_killed = comma(injured_or_killed), 
          pct_killed=comma(pct_killed, accuracy=.001)) |>
-  gt()
+  gt() |>
+  tab_header(
+    title = "Fatality share by point of impact",
+    subtitle = "Injured or killed pedestrians and cyclists, NYC, Jan 2019 to Jan 2026"
+  ) |>
+  cols_label(
+    point_of_impact = "Point of impact",
+    injured_or_killed = "Injured or killed",
+    deaths = "Killed",
+    pct_killed = "% killed"
+  ) |>
+  fmt_number(columns = c(injured_or_killed, deaths),
+             decimals = 0, use_seps = TRUE) |>
+  fmt_number(columns = pct_killed, decimals = 2, pattern = "{x}%") |>
+  data_color(columns = pct_killed,
+             palette = c("white", "firebrick")) |>
+  cols_align(align = "left", columns = point_of_impact) |>
+  cols_align(align = "right", columns = -point_of_impact) |>
+  # grey out rows that rest on very few deaths
+  tab_style(style = cell_text(color = "grey50", style = "italic"),
+            locations = cells_body(rows = deaths < 20)) |>
+  tab_style(style = cell_text(weight = "bold"),
+            locations = cells_column_labels()) |>
+  tab_source_note("Greyed rows have fewer than 20 deaths, so their percentages are unreliable.") |>
+  tab_source_note("% killed = killed / (injured + killed). Single-vehicle crashes only. 'No Damage' and 'Other' excluded.") |>
+  opt_row_striping() |>
+  tab_options(table.font.size = 14, heading.title.font.size = 18)
+
+impact_table
+
+
+
 
 
 # plot
