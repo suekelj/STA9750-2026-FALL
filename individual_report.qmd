@@ -18,7 +18,8 @@ library(tidyverse)
 library(fs)
 library(gt)
 library(scales)
-library(shiny)
+library(ggiraph)
+library(ggplot2)
 
 DATA_DIR <- fs::path("data", "collisions")
 fs::dir_create(DATA_DIR, recurse = TRUE)
@@ -284,6 +285,8 @@ killed_analysis|>
 
 top_pre_crash <- killed_analysis |> slice_max(num_killed) |> pull(pre_crash)
 top_pre_crash
+
+
 ```
 killed_analysis is a table I created out of curiosity that just shows number of pedestrians and cyclists that were killed. I made this table specifically to include the number of pedestrians and cyclists killed because I thought the number of injured/killed were rather low, despite having the highest share of pct_killed. 
 It seems that starting in traffic, changing lanes,  merging, and starting from parking were high injury pre-crash actions. _However_ these actions didn't seem to be associated with that many killed pedestrians and cyclists. *`{r} top_pre_crash`* is actually the top pre-crash action that is associated with the highest number of pedestrians/cyclists killed. Thinking about this a little more, it makes sense as it is much easier to speed while going straight, as opposed to turning. In fact, the only pre-crash actions that are associated with the highest number pedestrians/cyclists killed (value that is greater than 9), are going straight ahead, making left turn, backing, and making right turn.
@@ -293,8 +296,12 @@ This finding smashed my original personal hypothesis to pieces: that turning lef
 
 
 
-# test - interactive
-``` {r}
+# pre-crash plot
+```{r}
+pre_crash_min <- 600
+impact_point_min <- 666
+
+
 pre_crash_summary <- analysis |>
   filter(injured_or_killed) |>
   group_by(pre_crash) |>
@@ -304,75 +311,30 @@ pre_crash_summary <- analysis |>
             .groups = "drop") |>
   filter_out(pre_crash %in% c("Other*", "Other", "Unknown"))
 
-write_csv(pre_crash_summary, "pre_crash_summary.csv")
-#pre_crash_summary 
 
+d <- pre_crash_summary |>
+  filter(n >= pre_crash_min) |>
+  mutate(tip = paste0("<b>", pre_crash, "</b><br>",
+                      round(pct_killed, 2), "% killed<br>",
+                      comma(n), " people, ", deaths, " killed"))
 
-#
+p_bar <- ggplot(d, aes(pct_killed, reorder(pre_crash, pct_killed))) +
+  geom_col_interactive(aes(tooltip = tip, data_id = pre_crash),
+                       fill = "forestgreen") +
+  labs(title = "Share killed by vehicle pre-crash action",
+       x = "% killed (among injured or killed)", y = NULL) +
+  theme_minimal()
 
-
-dat <- read_csv("pre_crash_summary.csv")
-max_n <- 25000   # Going Straight Ahead has about 24,342 people
-
-ui <- fluidPage(
-  titlePanel("Share of pedestrians & cyclists killed, by vehicle pre-crash action"),
-  sidebarLayout(
-    sidebarPanel(
-      width = 3,
-      sliderInput("min_n_slider",
-                  "Minimum injured or killed people per action:",
-                  min = 0, max = max_n, value = 600, step = 50),
-      numericInput("min_n_box", "Or type a cutoff:",
-                   value = 600, min = 0, max = max_n, step = 1),
-      helpText("Raise the cutoff to keep only common actions. Lower it to see rare actions, whose rates rest on very few deaths.")
-    ),
-    mainPanel(width = 9, plotOutput("rate_plot", height = "80vh"))
-  )
-)
-
-server <- function(input, output, session) {
-
-  # keep the slider and the text box in sync
-  observeEvent(input$min_n_slider, {
-    updateNumericInput(session, "min_n_box", value = input$min_n_slider)
-  })
-  observeEvent(input$min_n_box, {
-    req(!is.na(input$min_n_box))
-    val <- min(max(input$min_n_box, 0), max_n)   # keep within slider range
-    updateSliderInput(session, "min_n_slider", value = val)
-  })
-
-  # the cutoff the plot uses (the text box, so typed values work)
-  cutoff <- reactive({
-    req(!is.na(input$min_n_box))
-    max(input$min_n_box, 0)
-  })
-
-  output$rate_plot <- renderPlot({
-    d <- dat |> filter(n >= cutoff())
-    validate(need(nrow(d) > 0, "No actions meet this cutoff. Lower the minimum."))
-
-    ggplot(d, aes(x = pct_killed, y = reorder(pre_crash, pct_killed))) +
-      geom_col(fill = "forestgreen") +
-      geom_text(aes(label = paste0("n = ", comma(n), " (", deaths, " killed)")),
-                hjust = -0.1, size = 3.5) +
-      scale_x_continuous(expand = expansion(mult = c(0, 0.3))) +
-      labs(title = "Share of pedestrians & cyclists killed,\nby vehicle pre-crash action",
-           subtitle = paste0("NYC, Jan 2019 to Jan 2026; single-vehicle crashes only; ",
-                             "actions with at least ", comma(cutoff()), " people shown"),
-           x = "% killed (among injured or killed)", y = NULL) +
-      theme_minimal(base_size = 14)
-  })
-}
-
-shinyApp(ui, server)
+girafe(ggobj = p_bar,
+       options = list(opts_hover(css = "fill:orange;"),
+                      opts_hover_inv(css = "opacity:0.4;")))
 
 ```
-This interactive plot displays the share of pedestrians & cyclists killed, by vehicle pre-crash action in New York City between January 1 2019 to January 1 2026. 
-I originally did not have a filter to drop the pre-crash actions that were too uncommon and had smaller pct_killed values. Without the filter, the plot showed all possible pre-crash action, same as the pre-crash action table mentioned previously, in the Preliminary Exploration section. Because some of these actions were too small, I decided to drop them from the plot by setting up a filter that filtered out the pre-crash actions that had an n value (number of injured or killed pedestrians and cyclists) of less than 30. I played around with the filter and settled on n=600 as that left us with the top five pre-crash actions that were associated with the most pedestrians and cyclists injured and killed. 
-Even though filtering out the small values made for a nicer easier to read plot, I wanted to also be flexible with which pre-crash actions to display, so I decided that the interactive plot would provide a little more context and perspective. 
 
-^ 187 words
+This plot displays the share of pedestrians & cyclists killed, by vehicle pre-crash action in New York City between January 1 2019 to January 1 2026. 
+I originally did not have a filter to drop the pre-crash actions that were too uncommon and had smaller pct_killed values. Without the filter, the plot showed every possible pre-crash action, same as the pre-crash action table mentioned previously in the Preliminary Exploration section. Because some of these actions were too small, I decided to drop them from the plot by setting up a filter that filtered out the pre-crash actions that had an n value (number of injured or killed pedestrians and cyclists) of less than 30. I played around with the filter and settled on n=`{r} pre_crash_min` as that left us with the top five pre-crash actions that were associated with the most pedestrians and cyclists injured and killed. 
+
+^ 140 words
 
 
 ```{r}
@@ -390,19 +352,54 @@ ggplot(plot_data, aes(x = pct_killed, y = reorder(pre_crash, pct_killed))) +
        x = "% killed (among killed or injured)", y = NULL) +
   theme_minimal()
 ```
-This chart also shows, for each pre-crash action, the percent of killed or injured pedestrians and cyclists who died. Each percent is an estimate depicted by a plot point. The lines that extend from the points are the confidence intervals. A plot point with a shorter line means that there is a lot of data for that pre-crash action, so the estimate for that action is more precise. A longer line means there's less certainty and possibly less data points.
-For this plot, the normal approximation was used [estimate +- (1.96 * standard error)]. Because the normal approximation was used to calculate the confidence intervals, this is more reliable and more precise for pre-crash actions that have more data (such as Going Straight, Right Turn, Left Turn, and backing), but it gets less reliable and less precise for smaller actions, as seen with the last few pre-crash actions at the bottom of the plot.
+Kind of similar to the plot above, lines are as important as the dots. The dots represent the percent of injured and killed pedestrians and cyclists who died, and the lines are the range of shares of fatalities. The lines that extend from the points are the 95% confidence intervals. A plot point with a shorter line means that there is a lot of data for that pre-crash action, so the estimate for that action is more precise. A longer line means there's less certainty and possibly less data points. In other words, a shorter line is a more precise estimate, while a longer line is a confidence interval that is less precise.
+
+For this plot, the normal approximation was used [estimate +- (1.96 * standard error)]. Many of the pre-crash actions have a rather small number of injury and deaths and/or low rates of death, and since using a normal approximation is rather unreliable for small samples, I wanted to run this again with a filter to filter out the pre-crash actions with less than 30 deaths. 
+
+Because the normal approximation was used to calculate the confidence intervals, this is more reliable and more precise for pre-crash actions that have more data (such as Going Straight, Right Turn, Left Turn, and backing), but it gets less reliable and less precise for smaller actions, as seen with the last few pre-crash actions at the bottom of the plot. I did not filter out the lesser injury-causing pre-crash actions in this plot to highlight just how big the differences are between the high injury/high death causing pre-crash actions and the lower pre-crash actions.
+
+
+^ 260 words
+
+
+
+```{r}
+
+library(tidyverse)
+
+ci_data <- pre_crash_summary |>
+  filter(n >= pre_crash_min) |>
+  rowwise() |>
+  mutate(ci = list(prop.test(deaths, n, correct = FALSE)$conf.int),
+         lower = ci[1] * 100,
+         upper = ci[2] * 100) |>
+  ungroup() |>
+  select(-ci)
+
+ggplot(ci_data, aes(x = pct_killed, y = reorder(pre_crash, pct_killed))) +
+  geom_pointrange(aes(xmin = lower, xmax = upper), color = "forestgreen") +
+  geom_text(aes(label = paste0(round(pct_killed, 2), "%")),
+            vjust = -1, size = 3.5) +
+  labs(title = "Share of pedestrians & cyclists killed, by pre-crash action",
+       subtitle = "Dots show the estimate; lines show 95% confidence intervals",
+       x = "% killed (among injured or killed)", y = NULL) +
+  theme_minimal()
+
+```
+Similar to the other dot and whisker plot, this chart also shows, for each pre-crash action, the percent of killed or injured pedestrians and cyclists who died. The line represents the 95% confidence interval, Like the other whisker plots, judging the line is as important as the dot, and a longer line means that that pre-crash action has less data. The far ends of the left and right of a line are the lowest and highest point, respectively, that fit in the data. 
+
 
 ^ 150 words
 
 
 
 
-
+##########################################################################################
 
 # Point of Impact Analyses
 
 ``` {r}
+# table
 impact_summary <- analysis |>
   filter(injured_or_killed) |>
   filter_out(point_of_impact %in% c("No Damage", "Other")) |>
@@ -419,6 +416,30 @@ impact_summary |>
          pct_killed=comma(pct_killed, accuracy=.001)) |>
   gt()
 
+
+# plot
+d_impact <- impact_summary |>
+  filter(injured_or_killed >= impact_point_min) |>
+  mutate(tip = paste0("<b>", point_of_impact, "</b><br>",
+                      round(pct_killed, 2), "% killed<br>",
+                      comma(injured_or_killed), " people, ", deaths, " killed"))
+
+p_impact <- ggplot(d_impact, aes(pct_killed, reorder(point_of_impact, pct_killed))) +
+  geom_bar_interactive(aes(tooltip = tip, data_id = point_of_impact),
+                       stat = "identity", fill = "darkorange") +
+  labs(title = "Share killed by point of impact",
+       subtitle = "Hover over a bar for details",
+       x = "% killed (among injured or killed)", y = NULL) +
+  theme_minimal()
+
+girafe(ggobj = p_impact,
+       options = list(opts_hover(css = "fill:steelblue;"),
+                      opts_hover_inv(css = "opacity:0.4;")))
+
+
+
+
+
 top_impact <- impact_summary |> slice_max(injured_or_killed) |> pull(point_of_impact)
 # top_impact
 top_impact_injured_killed <- impact_summary |> slice_max(injured_or_killed) |> pull(injured_or_killed) |> comma()
@@ -429,70 +450,40 @@ For this table, I wanted to analyze which impact points were associated with hig
 The point of impact associated with the most pedestrian and cyclist injury or death is `{r} top_impact`, with `{r} top_impact_injured_killed` pedestrians and cyclist injured or killed and a share of `{r} top_impact_pct_killed`. `{r} top_impact_deaths` people of the `{r} top_impact_injured_killed` injured or killed were killed. 
 Front impact points were associated with higher severity. In fact, all impact points that were associated with the highest number of injured or killed pedestrians and cyclists (over 1000) were all the fronts, and one back. This makes sense because as previously mentioned, the pre-crash actions that's associated with the most pedestrian and cyclist injury or death was from going straight.
 
+I have also made another interactive plot similar to the one above, but made for point of impact. 
 
  ^ 160 words
 
 
+
 ```{r}
+ci_impact <- impact_summary |>
+  filter(injured_or_killed >= impact_point_min) |>
+  rowwise() |>
+  mutate(ci = list(suppressWarnings(
+                     prop.test(deaths, injured_or_killed, correct = FALSE)$conf.int)),
+         lo = ci[1] * 100,
+         hi = ci[2] * 100) |>
+  ungroup() |>
+  select(-ci)
 
-dat <- read_csv("impact_summary.csv")
-max_n <- 20000
+ggplot(ci_impact, aes(x = pct_killed, y = reorder(point_of_impact, pct_killed))) +
+  geom_pointrange(aes(xmin = lo, xmax = hi), color = "darkorange") +
+  geom_text(aes(label = paste0(round(pct_killed, 2), "%")),
+            vjust = -1, size = 3.5) +
+  labs(title = "Share killed by point of impact (95% CI)",
+       subtitle = "NYC, Jan 2019 to Jan 2026; single-vehicle crashes only",
+       x = "% killed (among injured or killed)", y = NULL) +
+  theme_minimal()
 
-ui <- fluidPage(
-  titlePanel("Share of pedestrians & cyclists killed, by point of impact"),
-  sidebarLayout(
-    sidebarPanel(
-      width = 3,
-      sliderInput("min_n_slider",
-                  "Minimum injured or killed people per impact point:",
-                  min = 0, max = max_n, value = 666, step = 50),
-      numericInput("min_n_box", "Or type a cutoff:",
-                   value = 666, min = 0, max = max_n, step = 1),
-      helpText("Raise the cutoff to keep only common impact points. Lower it to see rare ones, whose rates rest on very few deaths.")
-    ),
-    mainPanel(width = 9, plotOutput("rate_plot", height = "80vh"))
-  )
-)
-
-server <- function(input, output, session) {
-
-  # keep the slider and the text box in sync
-  observeEvent(input$min_n_slider, {
-    updateNumericInput(session, "min_n_box", value = input$min_n_slider)
-  })
-  observeEvent(input$min_n_box, {
-    req(!is.na(input$min_n_box))
-    val <- min(max(input$min_n_box, 0), max_n)   # keep within slider range
-    updateSliderInput(session, "min_n_slider", value = val)
-  })
-
-  # the cutoff the plot uses (the text box, so typed values work)
-  cutoff <- reactive({
-    req(!is.na(input$min_n_box))
-    max(input$min_n_box, 0)
-  })
-
-  output$rate_plot <- renderPlot({
-    d <- dat |> filter(n >= cutoff())
-    validate(need(nrow(d) > 0, "No impact points meet this cutoff. Lower the minimum."))
-
-    ggplot(d, aes(x = pct_killed, y = reorder(point_of_impact, pct_killed))) +
-      geom_col(fill = "darkorange") +
-      geom_text(aes(label = paste0("n = ", comma(n), " (", deaths, " killed)")),
-                hjust = -0.1, size = 3.5) +
-      scale_x_continuous(expand = expansion(mult = c(0, 0.3))) +
-      labs(title = "Share killed by point of impact",
-           subtitle = paste0("NYC, Jan 2019 to Jan 2026; single-vehicle crashes only; ",
-                             "impact points with at least ", comma(cutoff()), " people shown"),
-           x = "% killed (among injured or killed)", y = NULL) +
-      theme_minimal(base_size = 14)
-  })
-}
-
-shinyApp(ui, server)
 
 ```
-Here I have another interactive plot similar to the one above, but made for point of impact. 
+This is another dot and whisker plot for measuring the confidence intervals of the points of impact. For this plot, comparing the lines is as important as comparing the dots. The dots represent the percent of pedestrians or cyclists killed for each point of impact. The lines represent a 95% confidence interval. The longer the line, the fewer deaths that point of impact was associated with, and lines that overlap have no difference in deaths. 
+
+The front points of impact are among the highest, meaning that front impacts have a higher share of fatalities than impacts from other sides.
+One interesting thing that stood out to me was that Right Front Quarter Panel was the lowest of all front impact points, even lower than center back end. It took me a while to think of a plausible reason for the right front panel to be so low, then I guessed that maybe it is because turning right at a red light is illegal in New York City. I had to do a quick search to confirm that hypothesis and I was correct: "You are not allowed to turn on a red light in New York City unless a sign that permits it is posted (dmv.ny.gov)". I'm from San Francisco, so right turns at a red light feels natural to me and I have also never driven in outside of California before, so this was a new discovery for me.
+
+^ 220 words
 
 
 
@@ -535,72 +526,27 @@ Each square is a pre-crash action and a point of impact. The colors represent th
 
 Same as the previous plots, I filtered the value of n (number of injured and killed pedestrians and cyclists) to 100 as any number lower than that would make smaller pre-crash action-point of impact combinations appear as if it has a higher share in fatality, even if doesn't. Because of the filter, there are several more squares that are not plotted on this heatmap. The intersections on the heatmap that do not have a square are the combinations that either have less than 100 people (these have already been filtered out), or have no people at all (ex. If going straight ahead, the point of impact would _probably_ not be the left rear bumper. See the uppermost right corner of the heatmap.) 
 
-Looking at the heatmap, it is no surprise that the brightest boxes are ones with the pre-crash action Going Straight Ahead, with front end or front bumper as points of impacts. 
+Looking at the heatmap, it is no surprise that the brightest boxes are the ones with the pre-crash action Going Straight Ahead, with front end or front bumper as points of impacts. 
 
 ^ 250 words
 
 
-Who is hurt in the pre-crash actions with the most deaths?
-``` {r}
-top_pre_crash <- analysis |>
-  filter(injured_or_killed) |>
-  group_by(pre_crash) |>
-  summarize(n = n(), deaths = sum(killed), pct_killed = mean(killed) * 100) |>
-  arrange(desc(deaths)) |>
-  slice_head(n = 3) |>
-  pull(pre_crash)
-#top_pre_crash
-who <- analysis |>
-  filter(injured_or_killed,
-         pre_crash %in% top_pre_crash)
-who |>
-  count(pre_crash, person_type) |>
-  mutate(pre_crash = factor(pre_crash, levels = top_pre_crash)) |>
-  ggplot(aes(person_type, n, fill = person_type)) +
-  geom_col(show.legend = FALSE) +
-  geom_text(aes(label = scales::comma(n)), vjust = -0.3, size = 3.5) +
-  facet_wrap(~ pre_crash) +
-  scale_y_continuous(expand = expansion(mult = c(0, 0.1))) +
-  labs(title = "Who is hurt in the pre-crash actions with the most deaths",
-       subtitle = "Count of injured or killed pedestrians and cyclists",
-       x = NULL, y = "People injured or killed") +
-  theme_minimal()
 
-
-```
-This is another plot I was interested in making, that would compare pre-crash actions and deaths. Same as previous plots, the data has been filtered to only show the top three pre-crash actions, and filtered to show only pedestrians and bicyclists. This is again rather surprising to me because I thought there would be more cyclist deaths, but the number of pedestrian deaths was not shocking. 
-
-
-
-
-
-```{r}
-facted_plot <- analysis |>
-  filter(injured_or_killed,
-         !pre_crash %in% c("Other", "Unknown"),
-         !point_of_impact %in% c("Other", "No Damage"))
-facted_plot |>
-  filter(pre_crash %in% top_pre_crash) |>
-  group_by(pre_crash, point_of_impact) |>
-  summarize(n = n(), pct_killed = mean(killed) * 100, .groups = "drop") |>
-  filter(n >= 30) |>
-  ggplot(aes(pct_killed, reorder(point_of_impact, pct_killed))) +
-  geom_col(fill = "pink", width=.5) +
-  facet_wrap(~ pre_crash, scales = "free_y") +
-  labs(x = "% killed", y = NULL) +
-  theme_minimal()+
-  theme(panel.spacing = unit(0.2, "lines"))
-```
-
+## odds ratios
 
 ```{r}
 library(tidyverse)
 library(broom)
 
 d <- analysis |>
-  filter(injured_or_killed) |> #filter_out(pre_crash %in% "No Damage","Other") |>
-  group_by(pre_crash) |> filter(n() >= 600) |> ungroup() |>     
-  group_by(point_of_impact) |> filter(n() >= 666) |> ungroup() |>
+  filter(injured_or_killed) |>
+  group_by(pre_crash) |> 
+  filter(n() >= pre_crash_min) |> 
+  ungroup() |>   
+  
+  group_by(point_of_impact) |> 
+  filter(n() >= impact_point_min, !point_of_impact %in% c("Other", "No Damage")) |> 
+  ungroup() |>
   mutate(pre_crash = fct_relevel(pre_crash, "Going Straight Ahead"),
          point_of_impact = fct_relevel(point_of_impact, "Center Front End"))
 
@@ -624,7 +570,15 @@ ggplot(or_data, aes(estimate, reorder(term, estimate))) +
   theme_minimal()
 
 ```
+Finally, here is an odds ratio plot for both pre-crash action and point of impact. This is the odds of being killed, relative to going straight / center front end. The dashed line at 1.0 means that there is no difference from the reference. The reference being going straight, and a point of impact at the center front end. If an interval (solid horizontal line left of a point) is entirely to the left of 1.0, it means that the odds of death are lower than the reference. Similarly, if an interval is entirely to the right of the 1.0, the odds of death are higher. Intervals at 1.0 have no difference. 
 
+In addition to the position of the confidence intervals, the length of them are important too, as the length indicates certainty. A longer line has fewer deaths associated with the that action or impact point, thus a longer line shows an uncertain estimate. 
+
+After filtering for the top pre-crash actions (only actions that had deaths over `{r} pre_crash_min`), the odds ratio plot filtered down to four actions. Looking at this odds ratio plot for pre-crash action, all of the top actions besides backing have their dots AND confidence intervals completely to the left of the reference (going straight). This means that the odds of death for these specific pre-crash actions were lower than the reference and that the difference between each of these actions and the reference are large enough that it's unlikely that the difference to due to chance. Meanwhile, backing has long intervals that cross 1.0 both to the left and right. The exceptionally long intervals mean that the estimate is uncertain, since there are fewer deaths associated with backing. 
+
+After filtering out points of impacts with less than `{r} impact_point_min` deaths and taking out "Other" and "No Damage" from the impact points, The odds ratio plot for point of impact shows different results. right front bumper stands out the most, as it almost completely cross 1.0, with only a small bit of the left confidence interval remaining to the left of 1.0.
+
+Overall, pre-crash action predicts severity better than point of impact. After adjusting point of impact, left and right turns have less odds of dying as both of these actions are too far left from 1. On the other hand, the confidence intervals of both right and left front bumper impacts cross 1.0 but both lines are quite short, and they overlap each other so it seems that they are indistinguishable from each other. The rest of the points of impact are associated with not enough deaths so it would be hard to conclude anything from those.
 
 
 

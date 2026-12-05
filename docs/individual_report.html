@@ -109,6 +109,22 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     "search-label": "Search"
   }
 }</script>
+<link href="site_libs/htmltools-fill-0.5.9/fill.css" rel="stylesheet">
+
+<script src="site_libs/htmlwidgets-1.6.4/htmlwidgets.js"></script>
+
+<link href="site_libs/ggiraphjs-0.9.4/girafe.css" rel="stylesheet">
+
+<script src="site_libs/ggiraphjs-0.9.4/girafe.js"></script>
+
+<script src="site_libs/girafe-binding-0.9.6/girafe.js"></script>
+
+<link href="site_libs/liberation-sans-0.5.2/css/liberation-sans.css" rel="stylesheet">
+
+<link href="site_libs/liberation-serif-0.5.2/css/liberation-serif.css" rel="stylesheet">
+
+<link href="site_libs/liberation-mono-0.5.2/css/liberation-mono.css" rel="stylesheet">
+
 
 
 </head>
@@ -208,159 +224,160 @@ The following object is masked from 'package:readr':
 </div>
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(shiny)</span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>DATA_DIR <span class="ot">&lt;-</span> fs<span class="sc">::</span><span class="fu">path</span>(<span class="st">"data"</span>, <span class="st">"collisions"</span>)</span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>fs<span class="sc">::</span><span class="fu">dir_create</span>(DATA_DIR, <span class="at">recurse =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>load_nyc_collisions <span class="ot">&lt;-</span> <span class="cf">function</span>(dataset_id, name,</span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>                                <span class="at">start =</span> <span class="st">"2019-01-01"</span>, <span class="at">end =</span> <span class="st">"2026-01-01"</span>,</span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>                                <span class="at">select_cols =</span> <span class="cn">NULL</span>, <span class="at">page_size =</span> <span class="dv">50000</span>) {</span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>  </span>
-<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>  csv_file <span class="ot">&lt;-</span> fs<span class="sc">::</span><span class="fu">path</span>(DATA_DIR, <span class="fu">paste0</span>(name, <span class="st">".csv"</span>))</span>
-<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>  </span>
-<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>  <span class="co"># 1. Use the cached copy if it exists</span></span>
-<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="sc">!</span>fs<span class="sc">::</span><span class="fu">file_exists</span>(csv_file)) {</span>
-<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>    </span>
-<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>    base_url <span class="ot">&lt;-</span> <span class="fu">paste0</span>(<span class="st">"https://data.cityofnewyork.us/resource/"</span>, dataset_id, <span class="st">".csv"</span>)</span>
-<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>    </span>
-<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Server-side date filter: start &lt;= crash_date &lt; end</span></span>
-<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>    where_clause <span class="ot">&lt;-</span> <span class="fu">sprintf</span>(</span>
-<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>      <span class="st">"crash_date &gt;= '%sT00:00:00' AND crash_date &lt; '%sT00:00:00'"</span>, start, end</span>
-<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>    </span>
-<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>    pages  <span class="ot">&lt;-</span> <span class="fu">list</span>()</span>
-<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>    offset <span class="ot">&lt;-</span> <span class="dv">0</span></span>
-<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>    </span>
-<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>    <span class="co"># 2. Page through the API</span></span>
-<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a>    <span class="cf">repeat</span> {</span>
-<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>      req <span class="ot">&lt;-</span> <span class="fu">request</span>(base_url) <span class="sc">|&gt;</span></span>
-<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a>        <span class="fu">req_url_query</span>(</span>
-<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a>          <span class="st">`</span><span class="at">$where</span><span class="st">`</span>  <span class="ot">=</span> where_clause,</span>
-<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a>          <span class="st">`</span><span class="at">$order</span><span class="st">`</span>  <span class="ot">=</span> <span class="st">":id"</span>,        <span class="co"># stable ordering so pages don't overlap or skip rows</span></span>
-<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a>          <span class="st">`</span><span class="at">$limit</span><span class="st">`</span>  <span class="ot">=</span> page_size,</span>
-<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a>          <span class="st">`</span><span class="at">$offset</span><span class="st">`</span> <span class="ot">=</span> offset</span>
-<span id="cb5-33"><a href="#cb5-33" aria-hidden="true" tabindex="-1"></a>        )</span>
-<span id="cb5-34"><a href="#cb5-34" aria-hidden="true" tabindex="-1"></a>      </span>
-<span id="cb5-35"><a href="#cb5-35" aria-hidden="true" tabindex="-1"></a>      <span class="co"># Optionally download only some columns</span></span>
-<span id="cb5-36"><a href="#cb5-36" aria-hidden="true" tabindex="-1"></a>      <span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.null</span>(select_cols)) {</span>
-<span id="cb5-37"><a href="#cb5-37" aria-hidden="true" tabindex="-1"></a>        req <span class="ot">&lt;-</span> req <span class="sc">|&gt;</span> <span class="fu">req_url_query</span>(<span class="st">`</span><span class="at">$select</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">paste</span>(select_cols, <span class="at">collapse =</span> <span class="st">","</span>))</span>
-<span id="cb5-38"><a href="#cb5-38" aria-hidden="true" tabindex="-1"></a>      }</span>
-<span id="cb5-39"><a href="#cb5-39" aria-hidden="true" tabindex="-1"></a>      </span>
-<span id="cb5-40"><a href="#cb5-40" aria-hidden="true" tabindex="-1"></a>      page <span class="ot">&lt;-</span> req <span class="sc">|&gt;</span></span>
-<span id="cb5-41"><a href="#cb5-41" aria-hidden="true" tabindex="-1"></a>        <span class="fu">req_timeout</span>(<span class="dv">180</span>) <span class="sc">|&gt;</span></span>
-<span id="cb5-42"><a href="#cb5-42" aria-hidden="true" tabindex="-1"></a>        <span class="fu">req_retry</span>(<span class="at">max_tries =</span> <span class="dv">3</span>) <span class="sc">|&gt;</span></span>
-<span id="cb5-43"><a href="#cb5-43" aria-hidden="true" tabindex="-1"></a>        <span class="fu">req_perform</span>() <span class="sc">|&gt;</span></span>
-<span id="cb5-44"><a href="#cb5-44" aria-hidden="true" tabindex="-1"></a>        <span class="fu">resp_body_string</span>() <span class="sc">|&gt;</span></span>
-<span id="cb5-45"><a href="#cb5-45" aria-hidden="true" tabindex="-1"></a>        <span class="fu">read_csv</span>(<span class="at">col_types =</span> <span class="fu">cols</span>(<span class="at">.default =</span> <span class="fu">col_character</span>()))</span>
-<span id="cb5-46"><a href="#cb5-46" aria-hidden="true" tabindex="-1"></a>      </span>
-<span id="cb5-47"><a href="#cb5-47" aria-hidden="true" tabindex="-1"></a>      pages[[<span class="fu">length</span>(pages) <span class="sc">+</span> <span class="dv">1</span>]] <span class="ot">&lt;-</span> page</span>
-<span id="cb5-48"><a href="#cb5-48" aria-hidden="true" tabindex="-1"></a>      <span class="fu">message</span>(<span class="fu">sprintf</span>(<span class="st">"%s: downloaded %s rows"</span>, name,</span>
-<span id="cb5-49"><a href="#cb5-49" aria-hidden="true" tabindex="-1"></a>                      <span class="fu">format</span>(offset <span class="sc">+</span> <span class="fu">nrow</span>(page), <span class="at">big.mark =</span> <span class="st">","</span>)))</span>
-<span id="cb5-50"><a href="#cb5-50" aria-hidden="true" tabindex="-1"></a>      </span>
-<span id="cb5-51"><a href="#cb5-51" aria-hidden="true" tabindex="-1"></a>      <span class="cf">if</span> (<span class="fu">nrow</span>(page) <span class="sc">&lt;</span> page_size) <span class="cf">break</span>     <span class="co"># short page = end of data</span></span>
-<span id="cb5-52"><a href="#cb5-52" aria-hidden="true" tabindex="-1"></a>      offset <span class="ot">&lt;-</span> offset <span class="sc">+</span> page_size</span>
-<span id="cb5-53"><a href="#cb5-53" aria-hidden="true" tabindex="-1"></a>      <span class="fu">Sys.sleep</span>(<span class="fl">0.5</span>)                        <span class="co"># be polite to the server</span></span>
-<span id="cb5-54"><a href="#cb5-54" aria-hidden="true" tabindex="-1"></a>    }</span>
-<span id="cb5-55"><a href="#cb5-55" aria-hidden="true" tabindex="-1"></a>    </span>
-<span id="cb5-56"><a href="#cb5-56" aria-hidden="true" tabindex="-1"></a>    <span class="co"># 3. Combine and save</span></span>
-<span id="cb5-57"><a href="#cb5-57" aria-hidden="true" tabindex="-1"></a>    <span class="fu">bind_rows</span>(pages) <span class="sc">|&gt;</span> <span class="fu">write_csv</span>(csv_file)</span>
-<span id="cb5-58"><a href="#cb5-58" aria-hidden="true" tabindex="-1"></a>  }</span>
-<span id="cb5-59"><a href="#cb5-59" aria-hidden="true" tabindex="-1"></a>  </span>
-<span id="cb5-60"><a href="#cb5-60" aria-hidden="true" tabindex="-1"></a>  <span class="fu">read_csv</span>(csv_file, <span class="at">show_col_types =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb5-61"><a href="#cb5-61" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb5-62"><a href="#cb5-62" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-63"><a href="#cb5-63" aria-hidden="true" tabindex="-1"></a>crashes  <span class="ot">&lt;-</span> <span class="fu">load_nyc_collisions</span>(<span class="st">"h9gi-nx95"</span>, <span class="st">"crashes"</span>)</span>
-<span id="cb5-64"><a href="#cb5-64" aria-hidden="true" tabindex="-1"></a>vehicles <span class="ot">&lt;-</span> <span class="fu">load_nyc_collisions</span>(<span class="st">"bm4k-52h4"</span>, <span class="st">"vehicles"</span>)</span>
-<span id="cb5-65"><a href="#cb5-65" aria-hidden="true" tabindex="-1"></a>persons  <span class="ot">&lt;-</span> <span class="fu">load_nyc_collisions</span>(<span class="st">"f55k-p6yu"</span>, <span class="st">"persons"</span>)</span>
-<span id="cb5-66"><a href="#cb5-66" aria-hidden="true" tabindex="-1"></a></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggiraph)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>DATA_DIR <span class="ot">&lt;-</span> fs<span class="sc">::</span><span class="fu">path</span>(<span class="st">"data"</span>, <span class="st">"collisions"</span>)</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>fs<span class="sc">::</span><span class="fu">dir_create</span>(DATA_DIR, <span class="at">recurse =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>load_nyc_collisions <span class="ot">&lt;-</span> <span class="cf">function</span>(dataset_id, name,</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>                                <span class="at">start =</span> <span class="st">"2019-01-01"</span>, <span class="at">end =</span> <span class="st">"2026-01-01"</span>,</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>                                <span class="at">select_cols =</span> <span class="cn">NULL</span>, <span class="at">page_size =</span> <span class="dv">50000</span>) {</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>  csv_file <span class="ot">&lt;-</span> fs<span class="sc">::</span><span class="fu">path</span>(DATA_DIR, <span class="fu">paste0</span>(name, <span class="st">".csv"</span>))</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>  <span class="co"># 1. Use the cached copy if it exists</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="sc">!</span>fs<span class="sc">::</span><span class="fu">file_exists</span>(csv_file)) {</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>    base_url <span class="ot">&lt;-</span> <span class="fu">paste0</span>(<span class="st">"https://data.cityofnewyork.us/resource/"</span>, dataset_id, <span class="st">".csv"</span>)</span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Server-side date filter: start &lt;= crash_date &lt; end</span></span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>    where_clause <span class="ot">&lt;-</span> <span class="fu">sprintf</span>(</span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>      <span class="st">"crash_date &gt;= '%sT00:00:00' AND crash_date &lt; '%sT00:00:00'"</span>, start, end</span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>    pages  <span class="ot">&lt;-</span> <span class="fu">list</span>()</span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>    offset <span class="ot">&lt;-</span> <span class="dv">0</span></span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a>    <span class="co"># 2. Page through the API</span></span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>    <span class="cf">repeat</span> {</span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a>      req <span class="ot">&lt;-</span> <span class="fu">request</span>(base_url) <span class="sc">|&gt;</span></span>
+<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a>        <span class="fu">req_url_query</span>(</span>
+<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a>          <span class="st">`</span><span class="at">$where</span><span class="st">`</span>  <span class="ot">=</span> where_clause,</span>
+<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a>          <span class="st">`</span><span class="at">$order</span><span class="st">`</span>  <span class="ot">=</span> <span class="st">":id"</span>,        <span class="co"># stable ordering so pages don't overlap or skip rows</span></span>
+<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a>          <span class="st">`</span><span class="at">$limit</span><span class="st">`</span>  <span class="ot">=</span> page_size,</span>
+<span id="cb5-33"><a href="#cb5-33" aria-hidden="true" tabindex="-1"></a>          <span class="st">`</span><span class="at">$offset</span><span class="st">`</span> <span class="ot">=</span> offset</span>
+<span id="cb5-34"><a href="#cb5-34" aria-hidden="true" tabindex="-1"></a>        )</span>
+<span id="cb5-35"><a href="#cb5-35" aria-hidden="true" tabindex="-1"></a>      </span>
+<span id="cb5-36"><a href="#cb5-36" aria-hidden="true" tabindex="-1"></a>      <span class="co"># Optionally download only some columns</span></span>
+<span id="cb5-37"><a href="#cb5-37" aria-hidden="true" tabindex="-1"></a>      <span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.null</span>(select_cols)) {</span>
+<span id="cb5-38"><a href="#cb5-38" aria-hidden="true" tabindex="-1"></a>        req <span class="ot">&lt;-</span> req <span class="sc">|&gt;</span> <span class="fu">req_url_query</span>(<span class="st">`</span><span class="at">$select</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">paste</span>(select_cols, <span class="at">collapse =</span> <span class="st">","</span>))</span>
+<span id="cb5-39"><a href="#cb5-39" aria-hidden="true" tabindex="-1"></a>      }</span>
+<span id="cb5-40"><a href="#cb5-40" aria-hidden="true" tabindex="-1"></a>      </span>
+<span id="cb5-41"><a href="#cb5-41" aria-hidden="true" tabindex="-1"></a>      page <span class="ot">&lt;-</span> req <span class="sc">|&gt;</span></span>
+<span id="cb5-42"><a href="#cb5-42" aria-hidden="true" tabindex="-1"></a>        <span class="fu">req_timeout</span>(<span class="dv">180</span>) <span class="sc">|&gt;</span></span>
+<span id="cb5-43"><a href="#cb5-43" aria-hidden="true" tabindex="-1"></a>        <span class="fu">req_retry</span>(<span class="at">max_tries =</span> <span class="dv">3</span>) <span class="sc">|&gt;</span></span>
+<span id="cb5-44"><a href="#cb5-44" aria-hidden="true" tabindex="-1"></a>        <span class="fu">req_perform</span>() <span class="sc">|&gt;</span></span>
+<span id="cb5-45"><a href="#cb5-45" aria-hidden="true" tabindex="-1"></a>        <span class="fu">resp_body_string</span>() <span class="sc">|&gt;</span></span>
+<span id="cb5-46"><a href="#cb5-46" aria-hidden="true" tabindex="-1"></a>        <span class="fu">read_csv</span>(<span class="at">col_types =</span> <span class="fu">cols</span>(<span class="at">.default =</span> <span class="fu">col_character</span>()))</span>
+<span id="cb5-47"><a href="#cb5-47" aria-hidden="true" tabindex="-1"></a>      </span>
+<span id="cb5-48"><a href="#cb5-48" aria-hidden="true" tabindex="-1"></a>      pages[[<span class="fu">length</span>(pages) <span class="sc">+</span> <span class="dv">1</span>]] <span class="ot">&lt;-</span> page</span>
+<span id="cb5-49"><a href="#cb5-49" aria-hidden="true" tabindex="-1"></a>      <span class="fu">message</span>(<span class="fu">sprintf</span>(<span class="st">"%s: downloaded %s rows"</span>, name,</span>
+<span id="cb5-50"><a href="#cb5-50" aria-hidden="true" tabindex="-1"></a>                      <span class="fu">format</span>(offset <span class="sc">+</span> <span class="fu">nrow</span>(page), <span class="at">big.mark =</span> <span class="st">","</span>)))</span>
+<span id="cb5-51"><a href="#cb5-51" aria-hidden="true" tabindex="-1"></a>      </span>
+<span id="cb5-52"><a href="#cb5-52" aria-hidden="true" tabindex="-1"></a>      <span class="cf">if</span> (<span class="fu">nrow</span>(page) <span class="sc">&lt;</span> page_size) <span class="cf">break</span>     <span class="co"># short page = end of data</span></span>
+<span id="cb5-53"><a href="#cb5-53" aria-hidden="true" tabindex="-1"></a>      offset <span class="ot">&lt;-</span> offset <span class="sc">+</span> page_size</span>
+<span id="cb5-54"><a href="#cb5-54" aria-hidden="true" tabindex="-1"></a>      <span class="fu">Sys.sleep</span>(<span class="fl">0.5</span>)                        <span class="co"># be polite to the server</span></span>
+<span id="cb5-55"><a href="#cb5-55" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb5-56"><a href="#cb5-56" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb5-57"><a href="#cb5-57" aria-hidden="true" tabindex="-1"></a>    <span class="co"># 3. Combine and save</span></span>
+<span id="cb5-58"><a href="#cb5-58" aria-hidden="true" tabindex="-1"></a>    <span class="fu">bind_rows</span>(pages) <span class="sc">|&gt;</span> <span class="fu">write_csv</span>(csv_file)</span>
+<span id="cb5-59"><a href="#cb5-59" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb5-60"><a href="#cb5-60" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb5-61"><a href="#cb5-61" aria-hidden="true" tabindex="-1"></a>  <span class="fu">read_csv</span>(csv_file, <span class="at">show_col_types =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb5-62"><a href="#cb5-62" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb5-63"><a href="#cb5-63" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-64"><a href="#cb5-64" aria-hidden="true" tabindex="-1"></a>crashes  <span class="ot">&lt;-</span> <span class="fu">load_nyc_collisions</span>(<span class="st">"h9gi-nx95"</span>, <span class="st">"crashes"</span>)</span>
+<span id="cb5-65"><a href="#cb5-65" aria-hidden="true" tabindex="-1"></a>vehicles <span class="ot">&lt;-</span> <span class="fu">load_nyc_collisions</span>(<span class="st">"bm4k-52h4"</span>, <span class="st">"vehicles"</span>)</span>
+<span id="cb5-66"><a href="#cb5-66" aria-hidden="true" tabindex="-1"></a>persons  <span class="ot">&lt;-</span> <span class="fu">load_nyc_collisions</span>(<span class="st">"f55k-p6yu"</span>, <span class="st">"persons"</span>)</span>
 <span id="cb5-67"><a href="#cb5-67" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb5-68"><a href="#cb5-68" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb5-69"><a href="#cb5-69" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb5-70"><a href="#cb5-70" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb5-71"><a href="#cb5-71" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-72"><a href="#cb5-72" aria-hidden="true" tabindex="-1"></a><span class="co"># download persons dataset</span></span>
-<span id="cb5-73"><a href="#cb5-73" aria-hidden="true" tabindex="-1"></a>DATA_DIR <span class="ot">&lt;-</span> fs<span class="sc">::</span><span class="fu">path</span>(<span class="st">"data"</span>, <span class="st">"collisions"</span>)</span>
-<span id="cb5-74"><a href="#cb5-74" aria-hidden="true" tabindex="-1"></a>fs<span class="sc">::</span><span class="fu">dir_create</span>(DATA_DIR, <span class="at">recurse =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb5-75"><a href="#cb5-75" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-76"><a href="#cb5-76" aria-hidden="true" tabindex="-1"></a>load_nyc_collisions_chunked <span class="ot">&lt;-</span> <span class="cf">function</span>(dataset_id, name,</span>
-<span id="cb5-77"><a href="#cb5-77" aria-hidden="true" tabindex="-1"></a>                                        <span class="at">start =</span> <span class="st">"2019-01-01"</span>, <span class="at">end =</span> <span class="st">"2026-01-01"</span>,</span>
-<span id="cb5-78"><a href="#cb5-78" aria-hidden="true" tabindex="-1"></a>                                        <span class="at">select_cols =</span> <span class="cn">NULL</span>, <span class="at">page_size =</span> <span class="dv">50000</span>) {</span>
-<span id="cb5-79"><a href="#cb5-79" aria-hidden="true" tabindex="-1"></a>  </span>
-<span id="cb5-80"><a href="#cb5-80" aria-hidden="true" tabindex="-1"></a>  final_file <span class="ot">&lt;-</span> fs<span class="sc">::</span><span class="fu">path</span>(DATA_DIR, <span class="fu">paste0</span>(name, <span class="st">".csv"</span>))</span>
-<span id="cb5-81"><a href="#cb5-81" aria-hidden="true" tabindex="-1"></a>  </span>
-<span id="cb5-82"><a href="#cb5-82" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="sc">!</span>fs<span class="sc">::</span><span class="fu">file_exists</span>(final_file)) {</span>
-<span id="cb5-83"><a href="#cb5-83" aria-hidden="true" tabindex="-1"></a>    </span>
-<span id="cb5-84"><a href="#cb5-84" aria-hidden="true" tabindex="-1"></a>    chunk_dir <span class="ot">&lt;-</span> fs<span class="sc">::</span><span class="fu">path</span>(DATA_DIR, <span class="fu">paste0</span>(name, <span class="st">"_chunks"</span>))</span>
-<span id="cb5-85"><a href="#cb5-85" aria-hidden="true" tabindex="-1"></a>    fs<span class="sc">::</span><span class="fu">dir_create</span>(chunk_dir)</span>
-<span id="cb5-86"><a href="#cb5-86" aria-hidden="true" tabindex="-1"></a>    </span>
-<span id="cb5-87"><a href="#cb5-87" aria-hidden="true" tabindex="-1"></a>    base_url <span class="ot">&lt;-</span> <span class="fu">paste0</span>(<span class="st">"https://data.cityofnewyork.us/resource/"</span>, dataset_id, <span class="st">".csv"</span>)</span>
-<span id="cb5-88"><a href="#cb5-88" aria-hidden="true" tabindex="-1"></a>    </span>
-<span id="cb5-89"><a href="#cb5-89" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Month boundaries: each chunk is [month_start, next_month_start)</span></span>
-<span id="cb5-90"><a href="#cb5-90" aria-hidden="true" tabindex="-1"></a>    bounds <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="fu">as.Date</span>(start), <span class="fu">as.Date</span>(end), <span class="at">by =</span> <span class="st">"month"</span>)</span>
-<span id="cb5-91"><a href="#cb5-91" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (<span class="fu">tail</span>(bounds, <span class="dv">1</span>) <span class="sc">&lt;</span> <span class="fu">as.Date</span>(end)) bounds <span class="ot">&lt;-</span> <span class="fu">c</span>(bounds, <span class="fu">as.Date</span>(end))</span>
-<span id="cb5-92"><a href="#cb5-92" aria-hidden="true" tabindex="-1"></a>    </span>
-<span id="cb5-93"><a href="#cb5-93" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> (i <span class="cf">in</span> <span class="fu">seq_len</span>(<span class="fu">length</span>(bounds) <span class="sc">-</span> <span class="dv">1</span>)) {</span>
-<span id="cb5-94"><a href="#cb5-94" aria-hidden="true" tabindex="-1"></a>      </span>
-<span id="cb5-95"><a href="#cb5-95" aria-hidden="true" tabindex="-1"></a>      chunk_file <span class="ot">&lt;-</span> fs<span class="sc">::</span><span class="fu">path</span>(chunk_dir, <span class="fu">paste0</span>(name, <span class="st">"_"</span>, <span class="fu">format</span>(bounds[i], <span class="st">"%Y-%m"</span>), <span class="st">".csv"</span>))</span>
-<span id="cb5-96"><a href="#cb5-96" aria-hidden="true" tabindex="-1"></a>      <span class="cf">if</span> (fs<span class="sc">::</span><span class="fu">file_exists</span>(chunk_file)) <span class="cf">next</span>          <span class="co"># already downloaded: skip</span></span>
-<span id="cb5-97"><a href="#cb5-97" aria-hidden="true" tabindex="-1"></a>      </span>
-<span id="cb5-98"><a href="#cb5-98" aria-hidden="true" tabindex="-1"></a>      where_clause <span class="ot">&lt;-</span> <span class="fu">sprintf</span>(</span>
-<span id="cb5-99"><a href="#cb5-99" aria-hidden="true" tabindex="-1"></a>        <span class="st">"crash_date &gt;= '%sT00:00:00' AND crash_date &lt; '%sT00:00:00'"</span>,</span>
-<span id="cb5-100"><a href="#cb5-100" aria-hidden="true" tabindex="-1"></a>        bounds[i], bounds[i <span class="sc">+</span> <span class="dv">1</span>]</span>
-<span id="cb5-101"><a href="#cb5-101" aria-hidden="true" tabindex="-1"></a>      )</span>
-<span id="cb5-102"><a href="#cb5-102" aria-hidden="true" tabindex="-1"></a>      </span>
-<span id="cb5-103"><a href="#cb5-103" aria-hidden="true" tabindex="-1"></a>      pages  <span class="ot">&lt;-</span> <span class="fu">list</span>()</span>
-<span id="cb5-104"><a href="#cb5-104" aria-hidden="true" tabindex="-1"></a>      offset <span class="ot">&lt;-</span> <span class="dv">0</span></span>
-<span id="cb5-105"><a href="#cb5-105" aria-hidden="true" tabindex="-1"></a>      </span>
-<span id="cb5-106"><a href="#cb5-106" aria-hidden="true" tabindex="-1"></a>      <span class="cf">repeat</span> {</span>
-<span id="cb5-107"><a href="#cb5-107" aria-hidden="true" tabindex="-1"></a>        req <span class="ot">&lt;-</span> <span class="fu">request</span>(base_url) <span class="sc">|&gt;</span></span>
-<span id="cb5-108"><a href="#cb5-108" aria-hidden="true" tabindex="-1"></a>          <span class="fu">req_url_query</span>(</span>
-<span id="cb5-109"><a href="#cb5-109" aria-hidden="true" tabindex="-1"></a>            <span class="st">`</span><span class="at">$where</span><span class="st">`</span>  <span class="ot">=</span> where_clause,</span>
-<span id="cb5-110"><a href="#cb5-110" aria-hidden="true" tabindex="-1"></a>            <span class="st">`</span><span class="at">$order</span><span class="st">`</span>  <span class="ot">=</span> <span class="st">":id"</span>,</span>
-<span id="cb5-111"><a href="#cb5-111" aria-hidden="true" tabindex="-1"></a>            <span class="st">`</span><span class="at">$limit</span><span class="st">`</span>  <span class="ot">=</span> page_size,</span>
-<span id="cb5-112"><a href="#cb5-112" aria-hidden="true" tabindex="-1"></a>            <span class="st">`</span><span class="at">$offset</span><span class="st">`</span> <span class="ot">=</span> offset</span>
-<span id="cb5-113"><a href="#cb5-113" aria-hidden="true" tabindex="-1"></a>          )</span>
-<span id="cb5-114"><a href="#cb5-114" aria-hidden="true" tabindex="-1"></a>        </span>
-<span id="cb5-115"><a href="#cb5-115" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.null</span>(select_cols)) {</span>
-<span id="cb5-116"><a href="#cb5-116" aria-hidden="true" tabindex="-1"></a>          req <span class="ot">&lt;-</span> req <span class="sc">|&gt;</span> <span class="fu">req_url_query</span>(<span class="st">`</span><span class="at">$select</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">paste</span>(select_cols, <span class="at">collapse =</span> <span class="st">","</span>))</span>
-<span id="cb5-117"><a href="#cb5-117" aria-hidden="true" tabindex="-1"></a>        }</span>
-<span id="cb5-118"><a href="#cb5-118" aria-hidden="true" tabindex="-1"></a>        </span>
-<span id="cb5-119"><a href="#cb5-119" aria-hidden="true" tabindex="-1"></a>        page <span class="ot">&lt;-</span> req <span class="sc">|&gt;</span></span>
-<span id="cb5-120"><a href="#cb5-120" aria-hidden="true" tabindex="-1"></a>          <span class="fu">req_timeout</span>(<span class="dv">120</span>) <span class="sc">|&gt;</span></span>
-<span id="cb5-121"><a href="#cb5-121" aria-hidden="true" tabindex="-1"></a>          <span class="fu">req_retry</span>(<span class="at">max_tries =</span> <span class="dv">5</span>, <span class="at">retry_on_failure =</span> <span class="cn">TRUE</span>, <span class="at">backoff =</span> \(n) <span class="dv">2</span><span class="sc">^</span>n) <span class="sc">|&gt;</span></span>
-<span id="cb5-122"><a href="#cb5-122" aria-hidden="true" tabindex="-1"></a>          <span class="fu">req_perform</span>() <span class="sc">|&gt;</span></span>
-<span id="cb5-123"><a href="#cb5-123" aria-hidden="true" tabindex="-1"></a>          <span class="fu">resp_body_string</span>() <span class="sc">|&gt;</span></span>
-<span id="cb5-124"><a href="#cb5-124" aria-hidden="true" tabindex="-1"></a>          <span class="fu">read_csv</span>(<span class="at">col_types =</span> <span class="fu">cols</span>(<span class="at">.default =</span> <span class="fu">col_character</span>()))</span>
-<span id="cb5-125"><a href="#cb5-125" aria-hidden="true" tabindex="-1"></a>        </span>
-<span id="cb5-126"><a href="#cb5-126" aria-hidden="true" tabindex="-1"></a>        pages[[<span class="fu">length</span>(pages) <span class="sc">+</span> <span class="dv">1</span>]] <span class="ot">&lt;-</span> page</span>
-<span id="cb5-127"><a href="#cb5-127" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> (<span class="fu">nrow</span>(page) <span class="sc">&lt;</span> page_size) <span class="cf">break</span></span>
-<span id="cb5-128"><a href="#cb5-128" aria-hidden="true" tabindex="-1"></a>        offset <span class="ot">&lt;-</span> offset <span class="sc">+</span> page_size</span>
-<span id="cb5-129"><a href="#cb5-129" aria-hidden="true" tabindex="-1"></a>        <span class="fu">Sys.sleep</span>(<span class="fl">0.3</span>)</span>
-<span id="cb5-130"><a href="#cb5-130" aria-hidden="true" tabindex="-1"></a>      }</span>
-<span id="cb5-131"><a href="#cb5-131" aria-hidden="true" tabindex="-1"></a>      </span>
-<span id="cb5-132"><a href="#cb5-132" aria-hidden="true" tabindex="-1"></a>      <span class="fu">bind_rows</span>(pages) <span class="sc">|&gt;</span> <span class="fu">write_csv</span>(chunk_file)      <span class="co"># save this month before moving on</span></span>
-<span id="cb5-133"><a href="#cb5-133" aria-hidden="true" tabindex="-1"></a>      <span class="fu">message</span>(<span class="fu">sprintf</span>(<span class="st">"%s: finished %s"</span>, name, <span class="fu">format</span>(bounds[i], <span class="st">"%Y-%m"</span>)))</span>
-<span id="cb5-134"><a href="#cb5-134" aria-hidden="true" tabindex="-1"></a>      <span class="fu">Sys.sleep</span>(<span class="fl">0.3</span>)</span>
-<span id="cb5-135"><a href="#cb5-135" aria-hidden="true" tabindex="-1"></a>    }</span>
-<span id="cb5-136"><a href="#cb5-136" aria-hidden="true" tabindex="-1"></a>    </span>
-<span id="cb5-137"><a href="#cb5-137" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Combine all monthly chunks into the final cached file</span></span>
-<span id="cb5-138"><a href="#cb5-138" aria-hidden="true" tabindex="-1"></a>    fs<span class="sc">::</span><span class="fu">dir_ls</span>(chunk_dir, <span class="at">glob =</span> <span class="st">"*.csv"</span>) <span class="sc">|&gt;</span></span>
-<span id="cb5-139"><a href="#cb5-139" aria-hidden="true" tabindex="-1"></a>      <span class="fu">map</span>(\(f) <span class="fu">read_csv</span>(f, <span class="at">col_types =</span> <span class="fu">cols</span>(<span class="at">.default =</span> <span class="fu">col_character</span>()))) <span class="sc">|&gt;</span></span>
-<span id="cb5-140"><a href="#cb5-140" aria-hidden="true" tabindex="-1"></a>      <span class="fu">bind_rows</span>() <span class="sc">|&gt;</span></span>
-<span id="cb5-141"><a href="#cb5-141" aria-hidden="true" tabindex="-1"></a>      <span class="fu">write_csv</span>(final_file)</span>
-<span id="cb5-142"><a href="#cb5-142" aria-hidden="true" tabindex="-1"></a>  }</span>
-<span id="cb5-143"><a href="#cb5-143" aria-hidden="true" tabindex="-1"></a>  </span>
-<span id="cb5-144"><a href="#cb5-144" aria-hidden="true" tabindex="-1"></a>  <span class="fu">read_csv</span>(final_file, <span class="at">show_col_types =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb5-145"><a href="#cb5-145" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb5-146"><a href="#cb5-146" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-147"><a href="#cb5-147" aria-hidden="true" tabindex="-1"></a>persons <span class="ot">&lt;-</span> <span class="fu">load_nyc_collisions_chunked</span>(<span class="st">"f55k-p6yu"</span>, <span class="st">"persons"</span>)</span>
-<span id="cb5-148"><a href="#cb5-148" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-72"><a href="#cb5-72" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-73"><a href="#cb5-73" aria-hidden="true" tabindex="-1"></a><span class="co"># download persons dataset</span></span>
+<span id="cb5-74"><a href="#cb5-74" aria-hidden="true" tabindex="-1"></a>DATA_DIR <span class="ot">&lt;-</span> fs<span class="sc">::</span><span class="fu">path</span>(<span class="st">"data"</span>, <span class="st">"collisions"</span>)</span>
+<span id="cb5-75"><a href="#cb5-75" aria-hidden="true" tabindex="-1"></a>fs<span class="sc">::</span><span class="fu">dir_create</span>(DATA_DIR, <span class="at">recurse =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb5-76"><a href="#cb5-76" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-77"><a href="#cb5-77" aria-hidden="true" tabindex="-1"></a>load_nyc_collisions_chunked <span class="ot">&lt;-</span> <span class="cf">function</span>(dataset_id, name,</span>
+<span id="cb5-78"><a href="#cb5-78" aria-hidden="true" tabindex="-1"></a>                                        <span class="at">start =</span> <span class="st">"2019-01-01"</span>, <span class="at">end =</span> <span class="st">"2026-01-01"</span>,</span>
+<span id="cb5-79"><a href="#cb5-79" aria-hidden="true" tabindex="-1"></a>                                        <span class="at">select_cols =</span> <span class="cn">NULL</span>, <span class="at">page_size =</span> <span class="dv">50000</span>) {</span>
+<span id="cb5-80"><a href="#cb5-80" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb5-81"><a href="#cb5-81" aria-hidden="true" tabindex="-1"></a>  final_file <span class="ot">&lt;-</span> fs<span class="sc">::</span><span class="fu">path</span>(DATA_DIR, <span class="fu">paste0</span>(name, <span class="st">".csv"</span>))</span>
+<span id="cb5-82"><a href="#cb5-82" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb5-83"><a href="#cb5-83" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="sc">!</span>fs<span class="sc">::</span><span class="fu">file_exists</span>(final_file)) {</span>
+<span id="cb5-84"><a href="#cb5-84" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb5-85"><a href="#cb5-85" aria-hidden="true" tabindex="-1"></a>    chunk_dir <span class="ot">&lt;-</span> fs<span class="sc">::</span><span class="fu">path</span>(DATA_DIR, <span class="fu">paste0</span>(name, <span class="st">"_chunks"</span>))</span>
+<span id="cb5-86"><a href="#cb5-86" aria-hidden="true" tabindex="-1"></a>    fs<span class="sc">::</span><span class="fu">dir_create</span>(chunk_dir)</span>
+<span id="cb5-87"><a href="#cb5-87" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb5-88"><a href="#cb5-88" aria-hidden="true" tabindex="-1"></a>    base_url <span class="ot">&lt;-</span> <span class="fu">paste0</span>(<span class="st">"https://data.cityofnewyork.us/resource/"</span>, dataset_id, <span class="st">".csv"</span>)</span>
+<span id="cb5-89"><a href="#cb5-89" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb5-90"><a href="#cb5-90" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Month boundaries: each chunk is [month_start, next_month_start)</span></span>
+<span id="cb5-91"><a href="#cb5-91" aria-hidden="true" tabindex="-1"></a>    bounds <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="fu">as.Date</span>(start), <span class="fu">as.Date</span>(end), <span class="at">by =</span> <span class="st">"month"</span>)</span>
+<span id="cb5-92"><a href="#cb5-92" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (<span class="fu">tail</span>(bounds, <span class="dv">1</span>) <span class="sc">&lt;</span> <span class="fu">as.Date</span>(end)) bounds <span class="ot">&lt;-</span> <span class="fu">c</span>(bounds, <span class="fu">as.Date</span>(end))</span>
+<span id="cb5-93"><a href="#cb5-93" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb5-94"><a href="#cb5-94" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> (i <span class="cf">in</span> <span class="fu">seq_len</span>(<span class="fu">length</span>(bounds) <span class="sc">-</span> <span class="dv">1</span>)) {</span>
+<span id="cb5-95"><a href="#cb5-95" aria-hidden="true" tabindex="-1"></a>      </span>
+<span id="cb5-96"><a href="#cb5-96" aria-hidden="true" tabindex="-1"></a>      chunk_file <span class="ot">&lt;-</span> fs<span class="sc">::</span><span class="fu">path</span>(chunk_dir, <span class="fu">paste0</span>(name, <span class="st">"_"</span>, <span class="fu">format</span>(bounds[i], <span class="st">"%Y-%m"</span>), <span class="st">".csv"</span>))</span>
+<span id="cb5-97"><a href="#cb5-97" aria-hidden="true" tabindex="-1"></a>      <span class="cf">if</span> (fs<span class="sc">::</span><span class="fu">file_exists</span>(chunk_file)) <span class="cf">next</span>          <span class="co"># already downloaded: skip</span></span>
+<span id="cb5-98"><a href="#cb5-98" aria-hidden="true" tabindex="-1"></a>      </span>
+<span id="cb5-99"><a href="#cb5-99" aria-hidden="true" tabindex="-1"></a>      where_clause <span class="ot">&lt;-</span> <span class="fu">sprintf</span>(</span>
+<span id="cb5-100"><a href="#cb5-100" aria-hidden="true" tabindex="-1"></a>        <span class="st">"crash_date &gt;= '%sT00:00:00' AND crash_date &lt; '%sT00:00:00'"</span>,</span>
+<span id="cb5-101"><a href="#cb5-101" aria-hidden="true" tabindex="-1"></a>        bounds[i], bounds[i <span class="sc">+</span> <span class="dv">1</span>]</span>
+<span id="cb5-102"><a href="#cb5-102" aria-hidden="true" tabindex="-1"></a>      )</span>
+<span id="cb5-103"><a href="#cb5-103" aria-hidden="true" tabindex="-1"></a>      </span>
+<span id="cb5-104"><a href="#cb5-104" aria-hidden="true" tabindex="-1"></a>      pages  <span class="ot">&lt;-</span> <span class="fu">list</span>()</span>
+<span id="cb5-105"><a href="#cb5-105" aria-hidden="true" tabindex="-1"></a>      offset <span class="ot">&lt;-</span> <span class="dv">0</span></span>
+<span id="cb5-106"><a href="#cb5-106" aria-hidden="true" tabindex="-1"></a>      </span>
+<span id="cb5-107"><a href="#cb5-107" aria-hidden="true" tabindex="-1"></a>      <span class="cf">repeat</span> {</span>
+<span id="cb5-108"><a href="#cb5-108" aria-hidden="true" tabindex="-1"></a>        req <span class="ot">&lt;-</span> <span class="fu">request</span>(base_url) <span class="sc">|&gt;</span></span>
+<span id="cb5-109"><a href="#cb5-109" aria-hidden="true" tabindex="-1"></a>          <span class="fu">req_url_query</span>(</span>
+<span id="cb5-110"><a href="#cb5-110" aria-hidden="true" tabindex="-1"></a>            <span class="st">`</span><span class="at">$where</span><span class="st">`</span>  <span class="ot">=</span> where_clause,</span>
+<span id="cb5-111"><a href="#cb5-111" aria-hidden="true" tabindex="-1"></a>            <span class="st">`</span><span class="at">$order</span><span class="st">`</span>  <span class="ot">=</span> <span class="st">":id"</span>,</span>
+<span id="cb5-112"><a href="#cb5-112" aria-hidden="true" tabindex="-1"></a>            <span class="st">`</span><span class="at">$limit</span><span class="st">`</span>  <span class="ot">=</span> page_size,</span>
+<span id="cb5-113"><a href="#cb5-113" aria-hidden="true" tabindex="-1"></a>            <span class="st">`</span><span class="at">$offset</span><span class="st">`</span> <span class="ot">=</span> offset</span>
+<span id="cb5-114"><a href="#cb5-114" aria-hidden="true" tabindex="-1"></a>          )</span>
+<span id="cb5-115"><a href="#cb5-115" aria-hidden="true" tabindex="-1"></a>        </span>
+<span id="cb5-116"><a href="#cb5-116" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.null</span>(select_cols)) {</span>
+<span id="cb5-117"><a href="#cb5-117" aria-hidden="true" tabindex="-1"></a>          req <span class="ot">&lt;-</span> req <span class="sc">|&gt;</span> <span class="fu">req_url_query</span>(<span class="st">`</span><span class="at">$select</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">paste</span>(select_cols, <span class="at">collapse =</span> <span class="st">","</span>))</span>
+<span id="cb5-118"><a href="#cb5-118" aria-hidden="true" tabindex="-1"></a>        }</span>
+<span id="cb5-119"><a href="#cb5-119" aria-hidden="true" tabindex="-1"></a>        </span>
+<span id="cb5-120"><a href="#cb5-120" aria-hidden="true" tabindex="-1"></a>        page <span class="ot">&lt;-</span> req <span class="sc">|&gt;</span></span>
+<span id="cb5-121"><a href="#cb5-121" aria-hidden="true" tabindex="-1"></a>          <span class="fu">req_timeout</span>(<span class="dv">120</span>) <span class="sc">|&gt;</span></span>
+<span id="cb5-122"><a href="#cb5-122" aria-hidden="true" tabindex="-1"></a>          <span class="fu">req_retry</span>(<span class="at">max_tries =</span> <span class="dv">5</span>, <span class="at">retry_on_failure =</span> <span class="cn">TRUE</span>, <span class="at">backoff =</span> \(n) <span class="dv">2</span><span class="sc">^</span>n) <span class="sc">|&gt;</span></span>
+<span id="cb5-123"><a href="#cb5-123" aria-hidden="true" tabindex="-1"></a>          <span class="fu">req_perform</span>() <span class="sc">|&gt;</span></span>
+<span id="cb5-124"><a href="#cb5-124" aria-hidden="true" tabindex="-1"></a>          <span class="fu">resp_body_string</span>() <span class="sc">|&gt;</span></span>
+<span id="cb5-125"><a href="#cb5-125" aria-hidden="true" tabindex="-1"></a>          <span class="fu">read_csv</span>(<span class="at">col_types =</span> <span class="fu">cols</span>(<span class="at">.default =</span> <span class="fu">col_character</span>()))</span>
+<span id="cb5-126"><a href="#cb5-126" aria-hidden="true" tabindex="-1"></a>        </span>
+<span id="cb5-127"><a href="#cb5-127" aria-hidden="true" tabindex="-1"></a>        pages[[<span class="fu">length</span>(pages) <span class="sc">+</span> <span class="dv">1</span>]] <span class="ot">&lt;-</span> page</span>
+<span id="cb5-128"><a href="#cb5-128" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> (<span class="fu">nrow</span>(page) <span class="sc">&lt;</span> page_size) <span class="cf">break</span></span>
+<span id="cb5-129"><a href="#cb5-129" aria-hidden="true" tabindex="-1"></a>        offset <span class="ot">&lt;-</span> offset <span class="sc">+</span> page_size</span>
+<span id="cb5-130"><a href="#cb5-130" aria-hidden="true" tabindex="-1"></a>        <span class="fu">Sys.sleep</span>(<span class="fl">0.3</span>)</span>
+<span id="cb5-131"><a href="#cb5-131" aria-hidden="true" tabindex="-1"></a>      }</span>
+<span id="cb5-132"><a href="#cb5-132" aria-hidden="true" tabindex="-1"></a>      </span>
+<span id="cb5-133"><a href="#cb5-133" aria-hidden="true" tabindex="-1"></a>      <span class="fu">bind_rows</span>(pages) <span class="sc">|&gt;</span> <span class="fu">write_csv</span>(chunk_file)      <span class="co"># save this month before moving on</span></span>
+<span id="cb5-134"><a href="#cb5-134" aria-hidden="true" tabindex="-1"></a>      <span class="fu">message</span>(<span class="fu">sprintf</span>(<span class="st">"%s: finished %s"</span>, name, <span class="fu">format</span>(bounds[i], <span class="st">"%Y-%m"</span>)))</span>
+<span id="cb5-135"><a href="#cb5-135" aria-hidden="true" tabindex="-1"></a>      <span class="fu">Sys.sleep</span>(<span class="fl">0.3</span>)</span>
+<span id="cb5-136"><a href="#cb5-136" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb5-137"><a href="#cb5-137" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb5-138"><a href="#cb5-138" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Combine all monthly chunks into the final cached file</span></span>
+<span id="cb5-139"><a href="#cb5-139" aria-hidden="true" tabindex="-1"></a>    fs<span class="sc">::</span><span class="fu">dir_ls</span>(chunk_dir, <span class="at">glob =</span> <span class="st">"*.csv"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb5-140"><a href="#cb5-140" aria-hidden="true" tabindex="-1"></a>      <span class="fu">map</span>(\(f) <span class="fu">read_csv</span>(f, <span class="at">col_types =</span> <span class="fu">cols</span>(<span class="at">.default =</span> <span class="fu">col_character</span>()))) <span class="sc">|&gt;</span></span>
+<span id="cb5-141"><a href="#cb5-141" aria-hidden="true" tabindex="-1"></a>      <span class="fu">bind_rows</span>() <span class="sc">|&gt;</span></span>
+<span id="cb5-142"><a href="#cb5-142" aria-hidden="true" tabindex="-1"></a>      <span class="fu">write_csv</span>(final_file)</span>
+<span id="cb5-143"><a href="#cb5-143" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb5-144"><a href="#cb5-144" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb5-145"><a href="#cb5-145" aria-hidden="true" tabindex="-1"></a>  <span class="fu">read_csv</span>(final_file, <span class="at">show_col_types =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb5-146"><a href="#cb5-146" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb5-147"><a href="#cb5-147" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-148"><a href="#cb5-148" aria-hidden="true" tabindex="-1"></a>persons <span class="ot">&lt;-</span> <span class="fu">load_nyc_collisions_chunked</span>(<span class="st">"f55k-p6yu"</span>, <span class="st">"persons"</span>)</span>
 <span id="cb5-149"><a href="#cb5-149" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb5-150"><a href="#cb5-150" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb5-151"><a href="#cb5-151" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb5-152"><a href="#cb5-152" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-153"><a href="#cb5-153" aria-hidden="true" tabindex="-1"></a><span class="fu">glimpse</span>(vehicles)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb5-153"><a href="#cb5-153" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-154"><a href="#cb5-154" aria-hidden="true" tabindex="-1"></a><span class="fu">glimpse</span>(vehicles)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code>Rows: 1,643,689
@@ -692,23 +709,23 @@ $ person_sex            &lt;chr&gt; "M", "M", "F", "F", NA, "M", "U", "F", "F", 
 <span id="cb30-23"><a href="#cb30-23" aria-hidden="true" tabindex="-1"></a>analysis_table</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
-<div id="zaqczpbmej" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#zaqczpbmej table {
+<div id="inhylpksoz" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#inhylpksoz table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#zaqczpbmej thead, #zaqczpbmej tbody, #zaqczpbmej tfoot, #zaqczpbmej tr, #zaqczpbmej td, #zaqczpbmej th {
+#inhylpksoz thead, #inhylpksoz tbody, #inhylpksoz tfoot, #inhylpksoz tr, #inhylpksoz td, #inhylpksoz th {
   border-style: none;
 }
 
-#zaqczpbmej p {
+#inhylpksoz p {
   margin: 0;
   padding: 0;
 }
 
-#zaqczpbmej .gt_table {
+#inhylpksoz .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -734,12 +751,12 @@ $ person_sex            &lt;chr&gt; "M", "M", "F", "F", NA, "M", "U", "F", "F", 
   border-left-color: #D3D3D3;
 }
 
-#zaqczpbmej .gt_caption {
+#inhylpksoz .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#zaqczpbmej .gt_title {
+#inhylpksoz .gt_title {
   color: #333333;
   font-size: 125%;
   font-weight: initial;
@@ -751,7 +768,7 @@ $ person_sex            &lt;chr&gt; "M", "M", "F", "F", NA, "M", "U", "F", "F", 
   border-bottom-width: 0;
 }
 
-#zaqczpbmej .gt_subtitle {
+#inhylpksoz .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -763,7 +780,7 @@ $ person_sex            &lt;chr&gt; "M", "M", "F", "F", NA, "M", "U", "F", "F", 
   border-top-width: 0;
 }
 
-#zaqczpbmej .gt_heading {
+#inhylpksoz .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -775,13 +792,13 @@ $ person_sex            &lt;chr&gt; "M", "M", "F", "F", NA, "M", "U", "F", "F", 
   border-right-color: #D3D3D3;
 }
 
-#zaqczpbmej .gt_bottom_border {
+#inhylpksoz .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#zaqczpbmej .gt_col_headings {
+#inhylpksoz .gt_col_headings {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -796,7 +813,7 @@ $ person_sex            &lt;chr&gt; "M", "M", "F", "F", NA, "M", "U", "F", "F", 
   border-right-color: #D3D3D3;
 }
 
-#zaqczpbmej .gt_col_heading {
+#inhylpksoz .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -816,7 +833,7 @@ $ person_sex            &lt;chr&gt; "M", "M", "F", "F", NA, "M", "U", "F", "F", 
   overflow-x: hidden;
 }
 
-#zaqczpbmej .gt_column_spanner_outer {
+#inhylpksoz .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -828,15 +845,15 @@ $ person_sex            &lt;chr&gt; "M", "M", "F", "F", NA, "M", "U", "F", "F", 
   padding-right: 4px;
 }
 
-#zaqczpbmej .gt_column_spanner_outer:first-child {
+#inhylpksoz .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#zaqczpbmej .gt_column_spanner_outer:last-child {
+#inhylpksoz .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#zaqczpbmej .gt_column_spanner {
+#inhylpksoz .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
@@ -848,11 +865,11 @@ $ person_sex            &lt;chr&gt; "M", "M", "F", "F", NA, "M", "U", "F", "F", 
   width: 100%;
 }
 
-#zaqczpbmej .gt_spanner_row {
+#inhylpksoz .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#zaqczpbmej .gt_group_heading {
+#inhylpksoz .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -878,7 +895,7 @@ $ person_sex            &lt;chr&gt; "M", "M", "F", "F", NA, "M", "U", "F", "F", 
   text-align: left;
 }
 
-#zaqczpbmej .gt_empty_group_heading {
+#inhylpksoz .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -893,15 +910,15 @@ $ person_sex            &lt;chr&gt; "M", "M", "F", "F", NA, "M", "U", "F", "F", 
   vertical-align: middle;
 }
 
-#zaqczpbmej .gt_from_md > :first-child {
+#inhylpksoz .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#zaqczpbmej .gt_from_md > :last-child {
+#inhylpksoz .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#zaqczpbmej .gt_row {
+#inhylpksoz .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -920,7 +937,7 @@ $ person_sex            &lt;chr&gt; "M", "M", "F", "F", NA, "M", "U", "F", "F", 
   overflow-x: hidden;
 }
 
-#zaqczpbmej .gt_stub {
+#inhylpksoz .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -933,7 +950,7 @@ $ person_sex            &lt;chr&gt; "M", "M", "F", "F", NA, "M", "U", "F", "F", 
   padding-right: 5px;
 }
 
-#zaqczpbmej .gt_stub_row_group {
+#inhylpksoz .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -947,15 +964,15 @@ $ person_sex            &lt;chr&gt; "M", "M", "F", "F", NA, "M", "U", "F", "F", 
   vertical-align: top;
 }
 
-#zaqczpbmej .gt_row_group_first td {
+#inhylpksoz .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#zaqczpbmej .gt_row_group_first th {
+#inhylpksoz .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#zaqczpbmej .gt_summary_row {
+#inhylpksoz .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -965,16 +982,16 @@ $ person_sex            &lt;chr&gt; "M", "M", "F", "F", NA, "M", "U", "F", "F", 
   padding-right: 5px;
 }
 
-#zaqczpbmej .gt_first_summary_row {
+#inhylpksoz .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#zaqczpbmej .gt_first_summary_row.thick {
+#inhylpksoz .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#zaqczpbmej .gt_last_summary_row {
+#inhylpksoz .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -984,7 +1001,7 @@ $ person_sex            &lt;chr&gt; "M", "M", "F", "F", NA, "M", "U", "F", "F", 
   border-bottom-color: #D3D3D3;
 }
 
-#zaqczpbmej .gt_grand_summary_row {
+#inhylpksoz .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -994,7 +1011,7 @@ $ person_sex            &lt;chr&gt; "M", "M", "F", "F", NA, "M", "U", "F", "F", 
   padding-right: 5px;
 }
 
-#zaqczpbmej .gt_first_grand_summary_row {
+#inhylpksoz .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1004,7 +1021,7 @@ $ person_sex            &lt;chr&gt; "M", "M", "F", "F", NA, "M", "U", "F", "F", 
   border-top-color: #D3D3D3;
 }
 
-#zaqczpbmej .gt_last_grand_summary_row_top {
+#inhylpksoz .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1014,11 +1031,11 @@ $ person_sex            &lt;chr&gt; "M", "M", "F", "F", NA, "M", "U", "F", "F", 
   border-bottom-color: #D3D3D3;
 }
 
-#zaqczpbmej .gt_striped {
+#inhylpksoz .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#zaqczpbmej .gt_table_body {
+#inhylpksoz .gt_table_body {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -1027,7 +1044,7 @@ $ person_sex            &lt;chr&gt; "M", "M", "F", "F", NA, "M", "U", "F", "F", 
   border-bottom-color: #D3D3D3;
 }
 
-#zaqczpbmej .gt_footnotes {
+#inhylpksoz .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1041,7 +1058,7 @@ $ person_sex            &lt;chr&gt; "M", "M", "F", "F", NA, "M", "U", "F", "F", 
   border-right-color: #D3D3D3;
 }
 
-#zaqczpbmej .gt_footnote {
+#inhylpksoz .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -1050,7 +1067,7 @@ $ person_sex            &lt;chr&gt; "M", "M", "F", "F", NA, "M", "U", "F", "F", 
   padding-right: 5px;
 }
 
-#zaqczpbmej .gt_sourcenotes {
+#inhylpksoz .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1064,7 +1081,7 @@ $ person_sex            &lt;chr&gt; "M", "M", "F", "F", NA, "M", "U", "F", "F", 
   border-right-color: #D3D3D3;
 }
 
-#zaqczpbmej .gt_sourcenote {
+#inhylpksoz .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -1072,72 +1089,72 @@ $ person_sex            &lt;chr&gt; "M", "M", "F", "F", NA, "M", "U", "F", "F", 
   padding-right: 5px;
 }
 
-#zaqczpbmej .gt_left {
+#inhylpksoz .gt_left {
   text-align: left;
 }
 
-#zaqczpbmej .gt_center {
+#inhylpksoz .gt_center {
   text-align: center;
 }
 
-#zaqczpbmej .gt_right {
+#inhylpksoz .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#zaqczpbmej .gt_font_normal {
+#inhylpksoz .gt_font_normal {
   font-weight: normal;
 }
 
-#zaqczpbmej .gt_font_bold {
+#inhylpksoz .gt_font_bold {
   font-weight: bold;
 }
 
-#zaqczpbmej .gt_font_italic {
+#inhylpksoz .gt_font_italic {
   font-style: italic;
 }
 
-#zaqczpbmej .gt_super {
+#inhylpksoz .gt_super {
   font-size: 65%;
 }
 
-#zaqczpbmej .gt_footnote_marks {
+#inhylpksoz .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#zaqczpbmej .gt_asterisk {
+#inhylpksoz .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#zaqczpbmej .gt_indent_1 {
+#inhylpksoz .gt_indent_1 {
   text-indent: 5px;
 }
 
-#zaqczpbmej .gt_indent_2 {
+#inhylpksoz .gt_indent_2 {
   text-indent: 10px;
 }
 
-#zaqczpbmej .gt_indent_3 {
+#inhylpksoz .gt_indent_3 {
   text-indent: 15px;
 }
 
-#zaqczpbmej .gt_indent_4 {
+#inhylpksoz .gt_indent_4 {
   text-indent: 20px;
 }
 
-#zaqczpbmej .gt_indent_5 {
+#inhylpksoz .gt_indent_5 {
   text-indent: 25px;
 }
 
-#zaqczpbmej .katex-display {
+#inhylpksoz .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#zaqczpbmej div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#inhylpksoz div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 </style>
@@ -1317,117 +1334,64 @@ $ person_sex            &lt;chr&gt; "M", "M", "F", "F", NA, "M", "U", "F", "F", 
 <p>killed_analysis is a table I created out of curiosity that just shows number of pedestrians and cyclists that were killed. I made this table specifically to include the number of pedestrians and cyclists killed because I thought the number of injured/killed were rather low, despite having the highest share of pct_killed. It seems that starting in traffic, changing lanes, merging, and starting from parking were high injury pre-crash actions. <em>However</em> these actions didn’t seem to be associated with that many killed pedestrians and cyclists. <em>Going Straight Ahead</em> is actually the top pre-crash action that is associated with the highest number of pedestrians/cyclists killed. Thinking about this a little more, it makes sense as it is much easier to speed while going straight, as opposed to turning. In fact, the only pre-crash actions that are associated with the highest number pedestrians/cyclists killed (value that is greater than 9), are going straight ahead, making left turn, backing, and making right turn. This finding smashed my original personal hypothesis to pieces: that turning left would be the highest pre-crash action, because in my experience living on both coasts of the US, I often find that drivers seem to never look when they turn, but that is just a personal anecdote.</p>
 <p>^ 200 words</p>
 </section>
-<section id="test---interactive" class="level1">
-<h1>test - interactive</h1>
+<section id="pre-crash-plot" class="level1">
+<h1>pre-crash plot</h1>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a>pre_crash_summary <span class="ot">&lt;-</span> analysis <span class="sc">|&gt;</span></span>
-<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(injured_or_killed) <span class="sc">|&gt;</span></span>
-<span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(pre_crash) <span class="sc">|&gt;</span></span>
-<span id="cb37-4"><a href="#cb37-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(<span class="at">n =</span> <span class="fu">n</span>(),</span>
-<span id="cb37-5"><a href="#cb37-5" aria-hidden="true" tabindex="-1"></a>            <span class="at">deaths =</span> <span class="fu">sum</span>(killed),</span>
-<span id="cb37-6"><a href="#cb37-6" aria-hidden="true" tabindex="-1"></a>            <span class="at">pct_killed =</span> <span class="fu">mean</span>(killed) <span class="sc">*</span> <span class="dv">100</span>,</span>
-<span id="cb37-7"><a href="#cb37-7" aria-hidden="true" tabindex="-1"></a>            <span class="at">.groups =</span> <span class="st">"drop"</span>) <span class="sc">|&gt;</span></span>
-<span id="cb37-8"><a href="#cb37-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter_out</span>(pre_crash <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"Other*"</span>, <span class="st">"Other"</span>, <span class="st">"Unknown"</span>))</span>
-<span id="cb37-9"><a href="#cb37-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb37-10"><a href="#cb37-10" aria-hidden="true" tabindex="-1"></a><span class="fu">write_csv</span>(pre_crash_summary, <span class="st">"pre_crash_summary.csv"</span>)</span>
-<span id="cb37-11"><a href="#cb37-11" aria-hidden="true" tabindex="-1"></a><span class="co">#pre_crash_summary </span></span>
-<span id="cb37-12"><a href="#cb37-12" aria-hidden="true" tabindex="-1"></a></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a>pre_crash_min <span class="ot">&lt;-</span> <span class="dv">600</span></span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a>impact_point_min <span class="ot">&lt;-</span> <span class="dv">666</span></span>
+<span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb37-4"><a href="#cb37-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb37-5"><a href="#cb37-5" aria-hidden="true" tabindex="-1"></a>pre_crash_summary <span class="ot">&lt;-</span> analysis <span class="sc">|&gt;</span></span>
+<span id="cb37-6"><a href="#cb37-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(injured_or_killed) <span class="sc">|&gt;</span></span>
+<span id="cb37-7"><a href="#cb37-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(pre_crash) <span class="sc">|&gt;</span></span>
+<span id="cb37-8"><a href="#cb37-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(<span class="at">n =</span> <span class="fu">n</span>(),</span>
+<span id="cb37-9"><a href="#cb37-9" aria-hidden="true" tabindex="-1"></a>            <span class="at">deaths =</span> <span class="fu">sum</span>(killed),</span>
+<span id="cb37-10"><a href="#cb37-10" aria-hidden="true" tabindex="-1"></a>            <span class="at">pct_killed =</span> <span class="fu">mean</span>(killed) <span class="sc">*</span> <span class="dv">100</span>,</span>
+<span id="cb37-11"><a href="#cb37-11" aria-hidden="true" tabindex="-1"></a>            <span class="at">.groups =</span> <span class="st">"drop"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb37-12"><a href="#cb37-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter_out</span>(pre_crash <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"Other*"</span>, <span class="st">"Other"</span>, <span class="st">"Unknown"</span>))</span>
 <span id="cb37-13"><a href="#cb37-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb37-14"><a href="#cb37-14" aria-hidden="true" tabindex="-1"></a><span class="co">#</span></span>
-<span id="cb37-15"><a href="#cb37-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb37-16"><a href="#cb37-16" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb37-17"><a href="#cb37-17" aria-hidden="true" tabindex="-1"></a>dat <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"pre_crash_summary.csv"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-<div class="cell-output cell-output-stderr">
-<pre><code>Rows: 18 Columns: 4
-── Column specification ────────────────────────────────────────────────────────
-Delimiter: ","
-chr (1): pre_crash
-dbl (3): n, deaths, pct_killed
-
-ℹ Use `spec()` to retrieve the full column specification for this data.
-ℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.</code></pre>
-</div>
-<details class="code-fold">
-<summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>max_n <span class="ot">&lt;-</span> <span class="dv">25000</span>   <span class="co"># Going Straight Ahead has about 24,342 people</span></span>
-<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a>ui <span class="ot">&lt;-</span> <span class="fu">fluidPage</span>(</span>
-<span id="cb39-4"><a href="#cb39-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">titlePanel</span>(<span class="st">"Share of pedestrians &amp; cyclists killed, by vehicle pre-crash action"</span>),</span>
-<span id="cb39-5"><a href="#cb39-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">sidebarLayout</span>(</span>
-<span id="cb39-6"><a href="#cb39-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sidebarPanel</span>(</span>
-<span id="cb39-7"><a href="#cb39-7" aria-hidden="true" tabindex="-1"></a>      <span class="at">width =</span> <span class="dv">3</span>,</span>
-<span id="cb39-8"><a href="#cb39-8" aria-hidden="true" tabindex="-1"></a>      <span class="fu">sliderInput</span>(<span class="st">"min_n_slider"</span>,</span>
-<span id="cb39-9"><a href="#cb39-9" aria-hidden="true" tabindex="-1"></a>                  <span class="st">"Minimum injured or killed people per action:"</span>,</span>
-<span id="cb39-10"><a href="#cb39-10" aria-hidden="true" tabindex="-1"></a>                  <span class="at">min =</span> <span class="dv">0</span>, <span class="at">max =</span> max_n, <span class="at">value =</span> <span class="dv">600</span>, <span class="at">step =</span> <span class="dv">50</span>),</span>
-<span id="cb39-11"><a href="#cb39-11" aria-hidden="true" tabindex="-1"></a>      <span class="fu">numericInput</span>(<span class="st">"min_n_box"</span>, <span class="st">"Or type a cutoff:"</span>,</span>
-<span id="cb39-12"><a href="#cb39-12" aria-hidden="true" tabindex="-1"></a>                   <span class="at">value =</span> <span class="dv">600</span>, <span class="at">min =</span> <span class="dv">0</span>, <span class="at">max =</span> max_n, <span class="at">step =</span> <span class="dv">1</span>),</span>
-<span id="cb39-13"><a href="#cb39-13" aria-hidden="true" tabindex="-1"></a>      <span class="fu">helpText</span>(<span class="st">"Raise the cutoff to keep only common actions. Lower it to see rare actions, whose rates rest on very few deaths."</span>)</span>
-<span id="cb39-14"><a href="#cb39-14" aria-hidden="true" tabindex="-1"></a>    ),</span>
-<span id="cb39-15"><a href="#cb39-15" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mainPanel</span>(<span class="at">width =</span> <span class="dv">9</span>, <span class="fu">plotOutput</span>(<span class="st">"rate_plot"</span>, <span class="at">height =</span> <span class="st">"80vh"</span>))</span>
-<span id="cb39-16"><a href="#cb39-16" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb39-17"><a href="#cb39-17" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb39-18"><a href="#cb39-18" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb39-19"><a href="#cb39-19" aria-hidden="true" tabindex="-1"></a>server <span class="ot">&lt;-</span> <span class="cf">function</span>(input, output, session) {</span>
-<span id="cb39-20"><a href="#cb39-20" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb39-21"><a href="#cb39-21" aria-hidden="true" tabindex="-1"></a>  <span class="co"># keep the slider and the text box in sync</span></span>
-<span id="cb39-22"><a href="#cb39-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">observeEvent</span>(input<span class="sc">$</span>min_n_slider, {</span>
-<span id="cb39-23"><a href="#cb39-23" aria-hidden="true" tabindex="-1"></a>    <span class="fu">updateNumericInput</span>(session, <span class="st">"min_n_box"</span>, <span class="at">value =</span> input<span class="sc">$</span>min_n_slider)</span>
-<span id="cb39-24"><a href="#cb39-24" aria-hidden="true" tabindex="-1"></a>  })</span>
-<span id="cb39-25"><a href="#cb39-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">observeEvent</span>(input<span class="sc">$</span>min_n_box, {</span>
-<span id="cb39-26"><a href="#cb39-26" aria-hidden="true" tabindex="-1"></a>    <span class="fu">req</span>(<span class="sc">!</span><span class="fu">is.na</span>(input<span class="sc">$</span>min_n_box))</span>
-<span id="cb39-27"><a href="#cb39-27" aria-hidden="true" tabindex="-1"></a>    val <span class="ot">&lt;-</span> <span class="fu">min</span>(<span class="fu">max</span>(input<span class="sc">$</span>min_n_box, <span class="dv">0</span>), max_n)   <span class="co"># keep within slider range</span></span>
-<span id="cb39-28"><a href="#cb39-28" aria-hidden="true" tabindex="-1"></a>    <span class="fu">updateSliderInput</span>(session, <span class="st">"min_n_slider"</span>, <span class="at">value =</span> val)</span>
-<span id="cb39-29"><a href="#cb39-29" aria-hidden="true" tabindex="-1"></a>  })</span>
-<span id="cb39-30"><a href="#cb39-30" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb39-31"><a href="#cb39-31" aria-hidden="true" tabindex="-1"></a>  <span class="co"># the cutoff the plot uses (the text box, so typed values work)</span></span>
-<span id="cb39-32"><a href="#cb39-32" aria-hidden="true" tabindex="-1"></a>  cutoff <span class="ot">&lt;-</span> <span class="fu">reactive</span>({</span>
-<span id="cb39-33"><a href="#cb39-33" aria-hidden="true" tabindex="-1"></a>    <span class="fu">req</span>(<span class="sc">!</span><span class="fu">is.na</span>(input<span class="sc">$</span>min_n_box))</span>
-<span id="cb39-34"><a href="#cb39-34" aria-hidden="true" tabindex="-1"></a>    <span class="fu">max</span>(input<span class="sc">$</span>min_n_box, <span class="dv">0</span>)</span>
-<span id="cb39-35"><a href="#cb39-35" aria-hidden="true" tabindex="-1"></a>  })</span>
-<span id="cb39-36"><a href="#cb39-36" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb39-37"><a href="#cb39-37" aria-hidden="true" tabindex="-1"></a>  output<span class="sc">$</span>rate_plot <span class="ot">&lt;-</span> <span class="fu">renderPlot</span>({</span>
-<span id="cb39-38"><a href="#cb39-38" aria-hidden="true" tabindex="-1"></a>    d <span class="ot">&lt;-</span> dat <span class="sc">|&gt;</span> <span class="fu">filter</span>(n <span class="sc">&gt;=</span> <span class="fu">cutoff</span>())</span>
-<span id="cb39-39"><a href="#cb39-39" aria-hidden="true" tabindex="-1"></a>    <span class="fu">validate</span>(<span class="fu">need</span>(<span class="fu">nrow</span>(d) <span class="sc">&gt;</span> <span class="dv">0</span>, <span class="st">"No actions meet this cutoff. Lower the minimum."</span>))</span>
-<span id="cb39-40"><a href="#cb39-40" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb39-41"><a href="#cb39-41" aria-hidden="true" tabindex="-1"></a>    <span class="fu">ggplot</span>(d, <span class="fu">aes</span>(<span class="at">x =</span> pct_killed, <span class="at">y =</span> <span class="fu">reorder</span>(pre_crash, pct_killed))) <span class="sc">+</span></span>
-<span id="cb39-42"><a href="#cb39-42" aria-hidden="true" tabindex="-1"></a>      <span class="fu">geom_col</span>(<span class="at">fill =</span> <span class="st">"forestgreen"</span>) <span class="sc">+</span></span>
-<span id="cb39-43"><a href="#cb39-43" aria-hidden="true" tabindex="-1"></a>      <span class="fu">geom_text</span>(<span class="fu">aes</span>(<span class="at">label =</span> <span class="fu">paste0</span>(<span class="st">"n = "</span>, <span class="fu">comma</span>(n), <span class="st">" ("</span>, deaths, <span class="st">" killed)"</span>)),</span>
-<span id="cb39-44"><a href="#cb39-44" aria-hidden="true" tabindex="-1"></a>                <span class="at">hjust =</span> <span class="sc">-</span><span class="fl">0.1</span>, <span class="at">size =</span> <span class="fl">3.5</span>) <span class="sc">+</span></span>
-<span id="cb39-45"><a href="#cb39-45" aria-hidden="true" tabindex="-1"></a>      <span class="fu">scale_x_continuous</span>(<span class="at">expand =</span> <span class="fu">expansion</span>(<span class="at">mult =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">0.3</span>))) <span class="sc">+</span></span>
-<span id="cb39-46"><a href="#cb39-46" aria-hidden="true" tabindex="-1"></a>      <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Share of pedestrians &amp; cyclists killed,</span><span class="sc">\n</span><span class="st">by vehicle pre-crash action"</span>,</span>
-<span id="cb39-47"><a href="#cb39-47" aria-hidden="true" tabindex="-1"></a>           <span class="at">subtitle =</span> <span class="fu">paste0</span>(<span class="st">"NYC, Jan 2019 to Jan 2026; single-vehicle crashes only; "</span>,</span>
-<span id="cb39-48"><a href="#cb39-48" aria-hidden="true" tabindex="-1"></a>                             <span class="st">"actions with at least "</span>, <span class="fu">comma</span>(<span class="fu">cutoff</span>()), <span class="st">" people shown"</span>),</span>
-<span id="cb39-49"><a href="#cb39-49" aria-hidden="true" tabindex="-1"></a>           <span class="at">x =</span> <span class="st">"% killed (among injured or killed)"</span>, <span class="at">y =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
-<span id="cb39-50"><a href="#cb39-50" aria-hidden="true" tabindex="-1"></a>      <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">14</span>)</span>
-<span id="cb39-51"><a href="#cb39-51" aria-hidden="true" tabindex="-1"></a>  })</span>
-<span id="cb39-52"><a href="#cb39-52" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb39-53"><a href="#cb39-53" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb39-54"><a href="#cb39-54" aria-hidden="true" tabindex="-1"></a><span class="fu">shinyApp</span>(ui, server)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb37-14"><a href="#cb37-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb37-15"><a href="#cb37-15" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> pre_crash_summary <span class="sc">|&gt;</span></span>
+<span id="cb37-16"><a href="#cb37-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(n <span class="sc">&gt;=</span> pre_crash_min) <span class="sc">|&gt;</span></span>
+<span id="cb37-17"><a href="#cb37-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">tip =</span> <span class="fu">paste0</span>(<span class="st">"&lt;b&gt;"</span>, pre_crash, <span class="st">"&lt;/b&gt;&lt;br&gt;"</span>,</span>
+<span id="cb37-18"><a href="#cb37-18" aria-hidden="true" tabindex="-1"></a>                      <span class="fu">round</span>(pct_killed, <span class="dv">2</span>), <span class="st">"% killed&lt;br&gt;"</span>,</span>
+<span id="cb37-19"><a href="#cb37-19" aria-hidden="true" tabindex="-1"></a>                      <span class="fu">comma</span>(n), <span class="st">" people, "</span>, deaths, <span class="st">" killed"</span>))</span>
+<span id="cb37-20"><a href="#cb37-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb37-21"><a href="#cb37-21" aria-hidden="true" tabindex="-1"></a>p_bar <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(d, <span class="fu">aes</span>(pct_killed, <span class="fu">reorder</span>(pre_crash, pct_killed))) <span class="sc">+</span></span>
+<span id="cb37-22"><a href="#cb37-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_col_interactive</span>(<span class="fu">aes</span>(<span class="at">tooltip =</span> tip, <span class="at">data_id =</span> pre_crash),</span>
+<span id="cb37-23"><a href="#cb37-23" aria-hidden="true" tabindex="-1"></a>                       <span class="at">fill =</span> <span class="st">"forestgreen"</span>) <span class="sc">+</span></span>
+<span id="cb37-24"><a href="#cb37-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Share killed by vehicle pre-crash action"</span>,</span>
+<span id="cb37-25"><a href="#cb37-25" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"% killed (among injured or killed)"</span>, <span class="at">y =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
+<span id="cb37-26"><a href="#cb37-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span>
+<span id="cb37-27"><a href="#cb37-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb37-28"><a href="#cb37-28" aria-hidden="true" tabindex="-1"></a><span class="fu">girafe</span>(<span class="at">ggobj =</span> p_bar,</span>
+<span id="cb37-29"><a href="#cb37-29" aria-hidden="true" tabindex="-1"></a>       <span class="at">options =</span> <span class="fu">list</span>(<span class="fu">opts_hover</span>(<span class="at">css =</span> <span class="st">"fill:orange;"</span>),</span>
+<span id="cb37-30"><a href="#cb37-30" aria-hidden="true" tabindex="-1"></a>                      <span class="fu">opts_hover_inv</span>(<span class="at">css =</span> <span class="st">"opacity:0.4;"</span>)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
-<p></p><div style="width: 100% ; height: 400px ; text-align: center; box-sizing: border-box; -moz-box-sizing: border-box; -webkit-box-sizing: border-box;" class="muted well">Shiny applications not supported in static R Markdown documents</div><p></p>
+<div class="girafe html-widget html-fill-item" id="htmlwidget-8c8916d7747f0b400e86" style="width:100%;height:464px;"></div>
+<script type="application/json" data-for="htmlwidget-8c8916d7747f0b400e86">{"x":{"html":"<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' class='ggiraph-svg' role='graphics-document' id='svg_f8ab015d9bd718e7' viewBox='0 0 504 360'>\n <defs id='svg_f8ab015d9bd718e7_defs'>\n  <clipPath id='svg_f8ab015d9bd718e7_c1'>\n   <rect x='0' y='0' width='504' height='360'/>\n  <\/clipPath>\n  <clipPath id='svg_f8ab015d9bd718e7_c2'>\n   <rect x='94.1' y='22.77' width='404.42' height='306.35'/>\n  <\/clipPath>\n <\/defs>\n <g id='svg_f8ab015d9bd718e7_rootg' class='ggiraph-svg-rootg'>\n  <g clip-path='url(#svg_f8ab015d9bd718e7_c1)'>\n   <rect x='0' y='0' width='504' height='360' fill='#FFFFFF' fill-opacity='1' stroke='#FFFFFF' stroke-opacity='1' stroke-width='0.75' stroke-linejoin='round' stroke-linecap='round' class='ggiraph-svg-bg'/>\n   <rect x='0' y='0' width='504' height='360' fill='#FFFFFF' fill-opacity='1' stroke='none'/>\n  <\/g>\n  <g clip-path='url(#svg_f8ab015d9bd718e7_c2)'>\n   <polyline points='165.00,329.12 165.00,22.77' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='0.53' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='270.04,329.12 270.04,22.77' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='0.53' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='375.08,329.12 375.08,22.77' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='0.53' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='480.12,329.12 480.12,22.77' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='0.53' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='94.10,293.77 498.52,293.77' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='94.10,234.85 498.52,234.85' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='94.10,175.94 498.52,175.94' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='94.10,117.03 498.52,117.03' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='94.10,58.11 498.52,58.11' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='112.48,329.12 112.48,22.77' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='217.52,329.12 217.52,22.77' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='322.56,329.12 322.56,22.77' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='427.60,329.12 427.60,22.77' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <rect id='svg_f8ab015d9bd718e7_e1' x='112.48' y='149.43' width='148.35' height='53.02' fill='#228B22' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Backing&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;0.71% killed&amp;lt;br&amp;gt;3,257 people, 23 killed' data-id='Backing'/>\n   <rect id='svg_f8ab015d9bd718e7_e2' x='112.48' y='31.6' width='367.66' height='53.02' fill='#228B22' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Going Straight Ahead&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;1.75% killed&amp;lt;br&amp;gt;24,342 people, 426 killed' data-id='Going Straight Ahead'/>\n   <rect id='svg_f8ab015d9bd718e7_e3' x='112.48' y='90.52' width='186.25' height='53.02' fill='#228B22' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Making Left Turn&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;0.89% killed&amp;lt;br&amp;gt;17,258 people, 153 killed' data-id='Making Left Turn'/>\n   <rect id='svg_f8ab015d9bd718e7_e4' x='112.48' y='208.34' width='141.06' height='53.02' fill='#228B22' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Making Right Turn&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;0.67% killed&amp;lt;br&amp;gt;6,851 people, 46 killed' data-id='Making Right Turn'/>\n   <rect id='svg_f8ab015d9bd718e7_e5' x='112.48' y='267.26' width='99.57' height='53.02' fill='#228B22' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Parked&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;0.47% killed&amp;lt;br&amp;gt;633 people, 3 killed' data-id='Parked'/>\n  <\/g>\n  <g clip-path='url(#svg_f8ab015d9bd718e7_c1)'>\n   <text x='61.28' y='296.8' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Parked<\/text>\n   <text x='17.75' y='237.88' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Making Right Turn<\/text>\n   <text x='57.86' y='178.97' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Backing<\/text>\n   <text x='23.6' y='120.06' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Making Left Turn<\/text>\n   <text x='5.48' y='61.14' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Going Straight Ahead<\/text>\n   <text x='106.36' y='340.1' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>0.0<\/text>\n   <text x='211.4' y='340.1' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>0.5<\/text>\n   <text x='316.44' y='340.1' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>1.0<\/text>\n   <text x='421.48' y='340.1' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>1.5<\/text>\n   <text x='216.81' y='352.24' font-size='8.25pt' font-family='Liberation Sans'>% killed (among injured or killed)<\/text>\n   <text x='94.1' y='14.55' font-size='9.9pt' font-family='Liberation Sans'>Share killed by vehicle pre-crash action<\/text>\n  <\/g>\n <\/g>\n<\/svg>","js":null,"uid":"svg_f8ab015d9bd718e7","ratio":1.4,"settings":{"tooltip":{"css":".tooltip_SVGID_ { padding:5px;background:black;color:white;border-radius:2px;text-align:left; ; position:absolute;pointer-events:none;z-index:9999;}","placement":"doc","opacity":0.9,"offx":10,"offy":10,"use_cursor_pos":true,"use_fill":false,"use_stroke":false,"delay_over":200,"delay_out":500},"hover":{"css":".hover_data_SVGID_ { fill:orange; }","reactive":true,"nearest_distance":null,"linked":false},"hover_inv":{"css":".hover_inv_SVGID_ { opacity:0.4; }"},"hover_key":{"css":".hover_key_SVGID_ { fill:orange;stroke:black;cursor:pointer; }\ntext.hover_key_SVGID_ { stroke:none;fill:orange; }\ncircle.hover_key_SVGID_ { fill:orange;stroke:black; }\nline.hover_key_SVGID_, polyline.hover_key_SVGID_ { fill:none;stroke:orange; }\nrect.hover_key_SVGID_, polygon.hover_key_SVGID_, path.hover_key_SVGID_ { fill:orange;stroke:none; }\nimage.hover_key_SVGID_ { stroke:orange; }","reactive":true},"hover_theme":{"css":".hover_theme_SVGID_ { fill:orange;stroke:black;cursor:pointer; }\ntext.hover_theme_SVGID_ { stroke:none;fill:orange; }\ncircle.hover_theme_SVGID_ { fill:orange;stroke:black; }\nline.hover_theme_SVGID_, polyline.hover_theme_SVGID_ { fill:none;stroke:orange; }\nrect.hover_theme_SVGID_, polygon.hover_theme_SVGID_, path.hover_theme_SVGID_ { fill:orange;stroke:none; }\nimage.hover_theme_SVGID_ { stroke:orange; }","reactive":true},"select":{"css":".select_data_SVGID_ { fill:red;stroke:black;cursor:pointer; }\ntext.select_data_SVGID_ { stroke:none;fill:red; }\ncircle.select_data_SVGID_ { fill:red;stroke:black; }\nline.select_data_SVGID_, polyline.select_data_SVGID_ { fill:none;stroke:red; }\nrect.select_data_SVGID_, polygon.select_data_SVGID_, path.select_data_SVGID_ { fill:red;stroke:none; }\nimage.select_data_SVGID_ { stroke:red; }","type":"multiple","only_shiny":true,"selected":[],"linked":false},"select_inv":{"css":""},"select_key":{"css":".select_key_SVGID_ { fill:red;stroke:black;cursor:pointer; }\ntext.select_key_SVGID_ { stroke:none;fill:red; }\ncircle.select_key_SVGID_ { fill:red;stroke:black; }\nline.select_key_SVGID_, polyline.select_key_SVGID_ { fill:none;stroke:red; }\nrect.select_key_SVGID_, polygon.select_key_SVGID_, path.select_key_SVGID_ { fill:red;stroke:none; }\nimage.select_key_SVGID_ { stroke:red; }","type":"single","only_shiny":true,"selected":[]},"select_theme":{"css":".select_theme_SVGID_ { fill:red;stroke:black;cursor:pointer; }\ntext.select_theme_SVGID_ { stroke:none;fill:red; }\ncircle.select_theme_SVGID_ { fill:red;stroke:black; }\nline.select_theme_SVGID_, polyline.select_theme_SVGID_ { fill:none;stroke:red; }\nrect.select_theme_SVGID_, polygon.select_theme_SVGID_, path.select_theme_SVGID_ { fill:red;stroke:none; }\nimage.select_theme_SVGID_ { stroke:red; }","type":"single","only_shiny":true,"selected":[]},"zoom":{"min":1,"max":1,"duration":300,"default_on":false},"toolbar":{"position":"topright","pngname":"diagram","tooltips":null,"fixed":false,"hidden":[],"delay_over":200,"delay_out":500},"sizing":{"rescale":true,"width":1}}},"evals":[],"jsHooks":[]}</script>
 </div>
 </div>
-<p>This interactive plot displays the share of pedestrians &amp; cyclists killed, by vehicle pre-crash action in New York City between January 1 2019 to January 1 2026. I originally did not have a filter to drop the pre-crash actions that were too uncommon and had smaller pct_killed values. Without the filter, the plot showed all possible pre-crash action, same as the pre-crash action table mentioned previously, in the Preliminary Exploration section. Because some of these actions were too small, I decided to drop them from the plot by setting up a filter that filtered out the pre-crash actions that had an n value (number of injured or killed pedestrians and cyclists) of less than 30. I played around with the filter and settled on n=600 as that left us with the top five pre-crash actions that were associated with the most pedestrians and cyclists injured and killed. Even though filtering out the small values made for a nicer easier to read plot, I wanted to also be flexible with which pre-crash actions to display, so I decided that the interactive plot would provide a little more context and perspective.</p>
-<p>^ 187 words</p>
+<p>This plot displays the share of pedestrians &amp; cyclists killed, by vehicle pre-crash action in New York City between January 1 2019 to January 1 2026. I originally did not have a filter to drop the pre-crash actions that were too uncommon and had smaller pct_killed values. Without the filter, the plot showed every possible pre-crash action, same as the pre-crash action table mentioned previously in the Preliminary Exploration section. Because some of these actions were too small, I decided to drop them from the plot by setting up a filter that filtered out the pre-crash actions that had an n value (number of injured or killed pedestrians and cyclists) of less than 30. I played around with the filter and settled on n=600 as that left us with the top five pre-crash actions that were associated with the most pedestrians and cyclists injured and killed.</p>
+<p>^ 140 words</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="co"># whiskers; confidence interval of share of pedestrians and cyclists killed by each pre-crash action</span></span>
-<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a>plot_data <span class="ot">&lt;-</span> pre_crash_summary <span class="sc">|&gt;</span></span>
-<span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">p =</span> pct_killed <span class="sc">/</span> <span class="dv">100</span>,</span>
-<span id="cb40-4"><a href="#cb40-4" aria-hidden="true" tabindex="-1"></a>         <span class="at">se =</span> <span class="fu">sqrt</span>(p <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> p) <span class="sc">/</span> n),</span>
-<span id="cb40-5"><a href="#cb40-5" aria-hidden="true" tabindex="-1"></a>         <span class="at">lo =</span> <span class="fu">pmax</span>(<span class="dv">0</span>, p <span class="sc">-</span> <span class="fl">1.96</span> <span class="sc">*</span> se) <span class="sc">*</span> <span class="dv">100</span>,</span>
-<span id="cb40-6"><a href="#cb40-6" aria-hidden="true" tabindex="-1"></a>         <span class="at">hi =</span> (p <span class="sc">+</span> <span class="fl">1.96</span> <span class="sc">*</span> se) <span class="sc">*</span> <span class="dv">100</span>)</span>
-<span id="cb40-7"><a href="#cb40-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb40-8"><a href="#cb40-8" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(plot_data, <span class="fu">aes</span>(<span class="at">x =</span> pct_killed, <span class="at">y =</span> <span class="fu">reorder</span>(pre_crash, pct_killed))) <span class="sc">+</span></span>
-<span id="cb40-9"><a href="#cb40-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_pointrange</span>(<span class="fu">aes</span>(<span class="at">xmin =</span> lo, <span class="at">xmax =</span> hi)) <span class="sc">+</span></span>
-<span id="cb40-10"><a href="#cb40-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Share killed by vehicle pre-crash action (95% CI)"</span>,</span>
-<span id="cb40-11"><a href="#cb40-11" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"% killed (among killed or injured)"</span>, <span class="at">y =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
-<span id="cb40-12"><a href="#cb40-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="co"># whiskers; confidence interval of share of pedestrians and cyclists killed by each pre-crash action</span></span>
+<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a>plot_data <span class="ot">&lt;-</span> pre_crash_summary <span class="sc">|&gt;</span></span>
+<span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">p =</span> pct_killed <span class="sc">/</span> <span class="dv">100</span>,</span>
+<span id="cb38-4"><a href="#cb38-4" aria-hidden="true" tabindex="-1"></a>         <span class="at">se =</span> <span class="fu">sqrt</span>(p <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> p) <span class="sc">/</span> n),</span>
+<span id="cb38-5"><a href="#cb38-5" aria-hidden="true" tabindex="-1"></a>         <span class="at">lo =</span> <span class="fu">pmax</span>(<span class="dv">0</span>, p <span class="sc">-</span> <span class="fl">1.96</span> <span class="sc">*</span> se) <span class="sc">*</span> <span class="dv">100</span>,</span>
+<span id="cb38-6"><a href="#cb38-6" aria-hidden="true" tabindex="-1"></a>         <span class="at">hi =</span> (p <span class="sc">+</span> <span class="fl">1.96</span> <span class="sc">*</span> se) <span class="sc">*</span> <span class="dv">100</span>)</span>
+<span id="cb38-7"><a href="#cb38-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb38-8"><a href="#cb38-8" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(plot_data, <span class="fu">aes</span>(<span class="at">x =</span> pct_killed, <span class="at">y =</span> <span class="fu">reorder</span>(pre_crash, pct_killed))) <span class="sc">+</span></span>
+<span id="cb38-9"><a href="#cb38-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_pointrange</span>(<span class="fu">aes</span>(<span class="at">xmin =</span> lo, <span class="at">xmax =</span> hi)) <span class="sc">+</span></span>
+<span id="cb38-10"><a href="#cb38-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Share killed by vehicle pre-crash action (95% CI)"</span>,</span>
+<span id="cb38-11"><a href="#cb38-11" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"% killed (among killed or injured)"</span>, <span class="at">y =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
+<span id="cb38-12"><a href="#cb38-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
 <div>
@@ -1437,48 +1401,87 @@ dbl (3): n, deaths, pct_killed
 </div>
 </div>
 </div>
-<p>This chart also shows, for each pre-crash action, the percent of killed or injured pedestrians and cyclists who died. Each percent is an estimate depicted by a plot point. The lines that extend from the points are the confidence intervals. A plot point with a shorter line means that there is a lot of data for that pre-crash action, so the estimate for that action is more precise. A longer line means there’s less certainty and possibly less data points. For this plot, the normal approximation was used [estimate +- (1.96 * standard error)]. Because the normal approximation was used to calculate the confidence intervals, this is more reliable and more precise for pre-crash actions that have more data (such as Going Straight, Right Turn, Left Turn, and backing), but it gets less reliable and less precise for smaller actions, as seen with the last few pre-crash actions at the bottom of the plot.</p>
+<p>Kind of similar to the plot above, lines are as important as the dots. The dots represent the percent of injured and killed pedestrians and cyclists who died, and the lines are the range of shares of fatalities. The lines that extend from the points are the 95% confidence intervals. A plot point with a shorter line means that there is a lot of data for that pre-crash action, so the estimate for that action is more precise. A longer line means there’s less certainty and possibly less data points. In other words, a shorter line is a more precise estimate, while a longer line is a confidence interval that is less precise.</p>
+<p>For this plot, the normal approximation was used [estimate +- (1.96 * standard error)]. Many of the pre-crash actions have a rather small number of injury and deaths and/or low rates of death, and since using a normal approximation is rather unreliable for small samples, I wanted to run this again with a filter to filter out the pre-crash actions with less than 30 deaths.</p>
+<p>Because the normal approximation was used to calculate the confidence intervals, this is more reliable and more precise for pre-crash actions that have more data (such as Going Straight, Right Turn, Left Turn, and backing), but it gets less reliable and less precise for smaller actions, as seen with the last few pre-crash actions at the bottom of the plot. I did not filter out the lesser injury-causing pre-crash actions in this plot to highlight just how big the differences are between the high injury/high death causing pre-crash actions and the lower pre-crash actions.</p>
+<p>^ 260 words</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a>ci_data <span class="ot">&lt;-</span> pre_crash_summary <span class="sc">|&gt;</span></span>
+<span id="cb39-4"><a href="#cb39-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(n <span class="sc">&gt;=</span> pre_crash_min) <span class="sc">|&gt;</span></span>
+<span id="cb39-5"><a href="#cb39-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rowwise</span>() <span class="sc">|&gt;</span></span>
+<span id="cb39-6"><a href="#cb39-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">ci =</span> <span class="fu">list</span>(<span class="fu">prop.test</span>(deaths, n, <span class="at">correct =</span> <span class="cn">FALSE</span>)<span class="sc">$</span>conf.int),</span>
+<span id="cb39-7"><a href="#cb39-7" aria-hidden="true" tabindex="-1"></a>         <span class="at">lower =</span> ci[<span class="dv">1</span>] <span class="sc">*</span> <span class="dv">100</span>,</span>
+<span id="cb39-8"><a href="#cb39-8" aria-hidden="true" tabindex="-1"></a>         <span class="at">upper =</span> ci[<span class="dv">2</span>] <span class="sc">*</span> <span class="dv">100</span>) <span class="sc">|&gt;</span></span>
+<span id="cb39-9"><a href="#cb39-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>() <span class="sc">|&gt;</span></span>
+<span id="cb39-10"><a href="#cb39-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="sc">-</span>ci)</span>
+<span id="cb39-11"><a href="#cb39-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb39-12"><a href="#cb39-12" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(ci_data, <span class="fu">aes</span>(<span class="at">x =</span> pct_killed, <span class="at">y =</span> <span class="fu">reorder</span>(pre_crash, pct_killed))) <span class="sc">+</span></span>
+<span id="cb39-13"><a href="#cb39-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_pointrange</span>(<span class="fu">aes</span>(<span class="at">xmin =</span> lower, <span class="at">xmax =</span> upper), <span class="at">color =</span> <span class="st">"forestgreen"</span>) <span class="sc">+</span></span>
+<span id="cb39-14"><a href="#cb39-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(<span class="fu">aes</span>(<span class="at">label =</span> <span class="fu">paste0</span>(<span class="fu">round</span>(pct_killed, <span class="dv">2</span>), <span class="st">"%"</span>)),</span>
+<span id="cb39-15"><a href="#cb39-15" aria-hidden="true" tabindex="-1"></a>            <span class="at">vjust =</span> <span class="sc">-</span><span class="dv">1</span>, <span class="at">size =</span> <span class="fl">3.5</span>) <span class="sc">+</span></span>
+<span id="cb39-16"><a href="#cb39-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Share of pedestrians &amp; cyclists killed, by pre-crash action"</span>,</span>
+<span id="cb39-17"><a href="#cb39-17" aria-hidden="true" tabindex="-1"></a>       <span class="at">subtitle =</span> <span class="st">"Dots show the estimate; lines show 95% confidence intervals"</span>,</span>
+<span id="cb39-18"><a href="#cb39-18" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"% killed (among injured or killed)"</span>, <span class="at">y =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
+<span id="cb39-19"><a href="#cb39-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="individual_report_files/figure-html/unnamed-chunk-7-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Similar to the other dot and whisker plot, this chart also shows, for each pre-crash action, the percent of killed or injured pedestrians and cyclists who died. The line represents the 95% confidence interval, Like the other whisker plots, judging the line is as important as the dot, and a longer line means that that pre-crash action has less data. The far ends of the left and right of a line are the lowest and highest point, respectively, that fit in the data.</p>
 <p>^ 150 words</p>
+<section id="section" class="level90">
+<p class="heading"></p>
+</section>
 </section>
 <section id="point-of-impact-analyses" class="level1">
 <h1>Point of Impact Analyses</h1>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb41"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a>impact_summary <span class="ot">&lt;-</span> analysis <span class="sc">|&gt;</span></span>
-<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(injured_or_killed) <span class="sc">|&gt;</span></span>
-<span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter_out</span>(point_of_impact <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"No Damage"</span>, <span class="st">"Other"</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb41-4"><a href="#cb41-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(point_of_impact) <span class="sc">|&gt;</span></span>
-<span id="cb41-5"><a href="#cb41-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(<span class="at">injured_or_killed =</span> <span class="fu">n</span>(),</span>
-<span id="cb41-6"><a href="#cb41-6" aria-hidden="true" tabindex="-1"></a>            <span class="at">deaths =</span> <span class="fu">sum</span>(killed),</span>
-<span id="cb41-7"><a href="#cb41-7" aria-hidden="true" tabindex="-1"></a>            <span class="at">pct_killed =</span> <span class="fu">mean</span>(killed) <span class="sc">*</span> <span class="dv">100</span>,</span>
-<span id="cb41-8"><a href="#cb41-8" aria-hidden="true" tabindex="-1"></a>            <span class="at">.groups =</span> <span class="st">"drop"</span>)</span>
-<span id="cb41-9"><a href="#cb41-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb41-10"><a href="#cb41-10" aria-hidden="true" tabindex="-1"></a><span class="fu">write_csv</span>(impact_summary, <span class="st">"impact_summary.csv"</span>) <span class="co"># write into csv for interactive plot use</span></span>
-<span id="cb41-11"><a href="#cb41-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb41-12"><a href="#cb41-12" aria-hidden="true" tabindex="-1"></a>impact_summary <span class="sc">|&gt;</span> </span>
-<span id="cb41-13"><a href="#cb41-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">injured_or_killed =</span> <span class="fu">comma</span>(injured_or_killed), </span>
-<span id="cb41-14"><a href="#cb41-14" aria-hidden="true" tabindex="-1"></a>         <span class="at">pct_killed=</span><span class="fu">comma</span>(pct_killed, <span class="at">accuracy=</span>.<span class="dv">001</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb41-15"><a href="#cb41-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">gt</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="co"># table</span></span>
+<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a>impact_summary <span class="ot">&lt;-</span> analysis <span class="sc">|&gt;</span></span>
+<span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(injured_or_killed) <span class="sc">|&gt;</span></span>
+<span id="cb40-4"><a href="#cb40-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter_out</span>(point_of_impact <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"No Damage"</span>, <span class="st">"Other"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb40-5"><a href="#cb40-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(point_of_impact) <span class="sc">|&gt;</span></span>
+<span id="cb40-6"><a href="#cb40-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(<span class="at">injured_or_killed =</span> <span class="fu">n</span>(),</span>
+<span id="cb40-7"><a href="#cb40-7" aria-hidden="true" tabindex="-1"></a>            <span class="at">deaths =</span> <span class="fu">sum</span>(killed),</span>
+<span id="cb40-8"><a href="#cb40-8" aria-hidden="true" tabindex="-1"></a>            <span class="at">pct_killed =</span> <span class="fu">mean</span>(killed) <span class="sc">*</span> <span class="dv">100</span>,</span>
+<span id="cb40-9"><a href="#cb40-9" aria-hidden="true" tabindex="-1"></a>            <span class="at">.groups =</span> <span class="st">"drop"</span>)</span>
+<span id="cb40-10"><a href="#cb40-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-11"><a href="#cb40-11" aria-hidden="true" tabindex="-1"></a><span class="fu">write_csv</span>(impact_summary, <span class="st">"impact_summary.csv"</span>) <span class="co"># write into csv for interactive plot use</span></span>
+<span id="cb40-12"><a href="#cb40-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-13"><a href="#cb40-13" aria-hidden="true" tabindex="-1"></a>impact_summary <span class="sc">|&gt;</span> </span>
+<span id="cb40-14"><a href="#cb40-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">injured_or_killed =</span> <span class="fu">comma</span>(injured_or_killed), </span>
+<span id="cb40-15"><a href="#cb40-15" aria-hidden="true" tabindex="-1"></a>         <span class="at">pct_killed=</span><span class="fu">comma</span>(pct_killed, <span class="at">accuracy=</span>.<span class="dv">001</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb40-16"><a href="#cb40-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">gt</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
-<div id="nownzdkrbx" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#nownzdkrbx table {
+<div id="mjwxulaogh" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#mjwxulaogh table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#nownzdkrbx thead, #nownzdkrbx tbody, #nownzdkrbx tfoot, #nownzdkrbx tr, #nownzdkrbx td, #nownzdkrbx th {
+#mjwxulaogh thead, #mjwxulaogh tbody, #mjwxulaogh tfoot, #mjwxulaogh tr, #mjwxulaogh td, #mjwxulaogh th {
   border-style: none;
 }
 
-#nownzdkrbx p {
+#mjwxulaogh p {
   margin: 0;
   padding: 0;
 }
 
-#nownzdkrbx .gt_table {
+#mjwxulaogh .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -1504,12 +1507,12 @@ dbl (3): n, deaths, pct_killed
   border-left-color: #D3D3D3;
 }
 
-#nownzdkrbx .gt_caption {
+#mjwxulaogh .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#nownzdkrbx .gt_title {
+#mjwxulaogh .gt_title {
   color: #333333;
   font-size: 125%;
   font-weight: initial;
@@ -1521,7 +1524,7 @@ dbl (3): n, deaths, pct_killed
   border-bottom-width: 0;
 }
 
-#nownzdkrbx .gt_subtitle {
+#mjwxulaogh .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -1533,7 +1536,7 @@ dbl (3): n, deaths, pct_killed
   border-top-width: 0;
 }
 
-#nownzdkrbx .gt_heading {
+#mjwxulaogh .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -1545,13 +1548,13 @@ dbl (3): n, deaths, pct_killed
   border-right-color: #D3D3D3;
 }
 
-#nownzdkrbx .gt_bottom_border {
+#mjwxulaogh .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#nownzdkrbx .gt_col_headings {
+#mjwxulaogh .gt_col_headings {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -1566,7 +1569,7 @@ dbl (3): n, deaths, pct_killed
   border-right-color: #D3D3D3;
 }
 
-#nownzdkrbx .gt_col_heading {
+#mjwxulaogh .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1586,7 +1589,7 @@ dbl (3): n, deaths, pct_killed
   overflow-x: hidden;
 }
 
-#nownzdkrbx .gt_column_spanner_outer {
+#mjwxulaogh .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1598,15 +1601,15 @@ dbl (3): n, deaths, pct_killed
   padding-right: 4px;
 }
 
-#nownzdkrbx .gt_column_spanner_outer:first-child {
+#mjwxulaogh .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#nownzdkrbx .gt_column_spanner_outer:last-child {
+#mjwxulaogh .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#nownzdkrbx .gt_column_spanner {
+#mjwxulaogh .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
@@ -1618,11 +1621,11 @@ dbl (3): n, deaths, pct_killed
   width: 100%;
 }
 
-#nownzdkrbx .gt_spanner_row {
+#mjwxulaogh .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#nownzdkrbx .gt_group_heading {
+#mjwxulaogh .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1648,7 +1651,7 @@ dbl (3): n, deaths, pct_killed
   text-align: left;
 }
 
-#nownzdkrbx .gt_empty_group_heading {
+#mjwxulaogh .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -1663,15 +1666,15 @@ dbl (3): n, deaths, pct_killed
   vertical-align: middle;
 }
 
-#nownzdkrbx .gt_from_md > :first-child {
+#mjwxulaogh .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#nownzdkrbx .gt_from_md > :last-child {
+#mjwxulaogh .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#nownzdkrbx .gt_row {
+#mjwxulaogh .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1690,7 +1693,7 @@ dbl (3): n, deaths, pct_killed
   overflow-x: hidden;
 }
 
-#nownzdkrbx .gt_stub {
+#mjwxulaogh .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1703,7 +1706,7 @@ dbl (3): n, deaths, pct_killed
   padding-right: 5px;
 }
 
-#nownzdkrbx .gt_stub_row_group {
+#mjwxulaogh .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1717,15 +1720,15 @@ dbl (3): n, deaths, pct_killed
   vertical-align: top;
 }
 
-#nownzdkrbx .gt_row_group_first td {
+#mjwxulaogh .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#nownzdkrbx .gt_row_group_first th {
+#mjwxulaogh .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#nownzdkrbx .gt_summary_row {
+#mjwxulaogh .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1735,16 +1738,16 @@ dbl (3): n, deaths, pct_killed
   padding-right: 5px;
 }
 
-#nownzdkrbx .gt_first_summary_row {
+#mjwxulaogh .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#nownzdkrbx .gt_first_summary_row.thick {
+#mjwxulaogh .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#nownzdkrbx .gt_last_summary_row {
+#mjwxulaogh .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1754,7 +1757,7 @@ dbl (3): n, deaths, pct_killed
   border-bottom-color: #D3D3D3;
 }
 
-#nownzdkrbx .gt_grand_summary_row {
+#mjwxulaogh .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1764,7 +1767,7 @@ dbl (3): n, deaths, pct_killed
   padding-right: 5px;
 }
 
-#nownzdkrbx .gt_first_grand_summary_row {
+#mjwxulaogh .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1774,7 +1777,7 @@ dbl (3): n, deaths, pct_killed
   border-top-color: #D3D3D3;
 }
 
-#nownzdkrbx .gt_last_grand_summary_row_top {
+#mjwxulaogh .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1784,11 +1787,11 @@ dbl (3): n, deaths, pct_killed
   border-bottom-color: #D3D3D3;
 }
 
-#nownzdkrbx .gt_striped {
+#mjwxulaogh .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#nownzdkrbx .gt_table_body {
+#mjwxulaogh .gt_table_body {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -1797,7 +1800,7 @@ dbl (3): n, deaths, pct_killed
   border-bottom-color: #D3D3D3;
 }
 
-#nownzdkrbx .gt_footnotes {
+#mjwxulaogh .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1811,7 +1814,7 @@ dbl (3): n, deaths, pct_killed
   border-right-color: #D3D3D3;
 }
 
-#nownzdkrbx .gt_footnote {
+#mjwxulaogh .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -1820,7 +1823,7 @@ dbl (3): n, deaths, pct_killed
   padding-right: 5px;
 }
 
-#nownzdkrbx .gt_sourcenotes {
+#mjwxulaogh .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1834,7 +1837,7 @@ dbl (3): n, deaths, pct_killed
   border-right-color: #D3D3D3;
 }
 
-#nownzdkrbx .gt_sourcenote {
+#mjwxulaogh .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -1842,72 +1845,72 @@ dbl (3): n, deaths, pct_killed
   padding-right: 5px;
 }
 
-#nownzdkrbx .gt_left {
+#mjwxulaogh .gt_left {
   text-align: left;
 }
 
-#nownzdkrbx .gt_center {
+#mjwxulaogh .gt_center {
   text-align: center;
 }
 
-#nownzdkrbx .gt_right {
+#mjwxulaogh .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#nownzdkrbx .gt_font_normal {
+#mjwxulaogh .gt_font_normal {
   font-weight: normal;
 }
 
-#nownzdkrbx .gt_font_bold {
+#mjwxulaogh .gt_font_bold {
   font-weight: bold;
 }
 
-#nownzdkrbx .gt_font_italic {
+#mjwxulaogh .gt_font_italic {
   font-style: italic;
 }
 
-#nownzdkrbx .gt_super {
+#mjwxulaogh .gt_super {
   font-size: 65%;
 }
 
-#nownzdkrbx .gt_footnote_marks {
+#mjwxulaogh .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#nownzdkrbx .gt_asterisk {
+#mjwxulaogh .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#nownzdkrbx .gt_indent_1 {
+#mjwxulaogh .gt_indent_1 {
   text-indent: 5px;
 }
 
-#nownzdkrbx .gt_indent_2 {
+#mjwxulaogh .gt_indent_2 {
   text-indent: 10px;
 }
 
-#nownzdkrbx .gt_indent_3 {
+#mjwxulaogh .gt_indent_3 {
   text-indent: 15px;
 }
 
-#nownzdkrbx .gt_indent_4 {
+#mjwxulaogh .gt_indent_4 {
   text-indent: 20px;
 }
 
-#nownzdkrbx .gt_indent_5 {
+#mjwxulaogh .gt_indent_5 {
   text-indent: 25px;
 }
 
-#nownzdkrbx .katex-display {
+#mjwxulaogh .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#nownzdkrbx div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#mjwxulaogh div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 </style>
@@ -2031,6 +2034,31 @@ dbl (3): n, deaths, pct_killed
 </div>
 <details class="code-fold">
 <summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb41"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="co"># plot</span></span>
+<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a>d_impact <span class="ot">&lt;-</span> impact_summary <span class="sc">|&gt;</span></span>
+<span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(injured_or_killed <span class="sc">&gt;=</span> impact_point_min) <span class="sc">|&gt;</span></span>
+<span id="cb41-4"><a href="#cb41-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">tip =</span> <span class="fu">paste0</span>(<span class="st">"&lt;b&gt;"</span>, point_of_impact, <span class="st">"&lt;/b&gt;&lt;br&gt;"</span>,</span>
+<span id="cb41-5"><a href="#cb41-5" aria-hidden="true" tabindex="-1"></a>                      <span class="fu">round</span>(pct_killed, <span class="dv">2</span>), <span class="st">"% killed&lt;br&gt;"</span>,</span>
+<span id="cb41-6"><a href="#cb41-6" aria-hidden="true" tabindex="-1"></a>                      <span class="fu">comma</span>(injured_or_killed), <span class="st">" people, "</span>, deaths, <span class="st">" killed"</span>))</span>
+<span id="cb41-7"><a href="#cb41-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-8"><a href="#cb41-8" aria-hidden="true" tabindex="-1"></a>p_impact <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(d_impact, <span class="fu">aes</span>(pct_killed, <span class="fu">reorder</span>(point_of_impact, pct_killed))) <span class="sc">+</span></span>
+<span id="cb41-9"><a href="#cb41-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_bar_interactive</span>(<span class="fu">aes</span>(<span class="at">tooltip =</span> tip, <span class="at">data_id =</span> point_of_impact),</span>
+<span id="cb41-10"><a href="#cb41-10" aria-hidden="true" tabindex="-1"></a>                       <span class="at">stat =</span> <span class="st">"identity"</span>, <span class="at">fill =</span> <span class="st">"darkorange"</span>) <span class="sc">+</span></span>
+<span id="cb41-11"><a href="#cb41-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Share killed by point of impact"</span>,</span>
+<span id="cb41-12"><a href="#cb41-12" aria-hidden="true" tabindex="-1"></a>       <span class="at">subtitle =</span> <span class="st">"Hover over a bar for details"</span>,</span>
+<span id="cb41-13"><a href="#cb41-13" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"% killed (among injured or killed)"</span>, <span class="at">y =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
+<span id="cb41-14"><a href="#cb41-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span>
+<span id="cb41-15"><a href="#cb41-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-16"><a href="#cb41-16" aria-hidden="true" tabindex="-1"></a><span class="fu">girafe</span>(<span class="at">ggobj =</span> p_impact,</span>
+<span id="cb41-17"><a href="#cb41-17" aria-hidden="true" tabindex="-1"></a>       <span class="at">options =</span> <span class="fu">list</span>(<span class="fu">opts_hover</span>(<span class="at">css =</span> <span class="st">"fill:steelblue;"</span>),</span>
+<span id="cb41-18"><a href="#cb41-18" aria-hidden="true" tabindex="-1"></a>                      <span class="fu">opts_hover_inv</span>(<span class="at">css =</span> <span class="st">"opacity:0.4;"</span>)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div class="girafe html-widget html-fill-item" id="htmlwidget-e7933a56698800e432b2" style="width:100%;height:464px;"></div>
+<script type="application/json" data-for="htmlwidget-e7933a56698800e432b2">{"x":{"html":"<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' class='ggiraph-svg' role='graphics-document' id='svg_933a56698800e432' viewBox='0 0 504 360'>\n <defs id='svg_933a56698800e432_defs'>\n  <clipPath id='svg_933a56698800e432_c1'>\n   <rect x='0' y='0' width='504' height='360'/>\n  <\/clipPath>\n  <clipPath id='svg_933a56698800e432_c2'>\n   <rect x='111.19' y='38.1' width='387.33' height='291.02'/>\n  <\/clipPath>\n <\/defs>\n <g id='svg_933a56698800e432_rootg' class='ggiraph-svg-rootg'>\n  <g clip-path='url(#svg_933a56698800e432_c1)'>\n   <rect x='0' y='0' width='504' height='360' fill='#FFFFFF' fill-opacity='1' stroke='#FFFFFF' stroke-opacity='1' stroke-width='0.75' stroke-linejoin='round' stroke-linecap='round' class='ggiraph-svg-bg'/>\n   <rect x='0' y='0' width='504' height='360' fill='#FFFFFF' fill-opacity='1' stroke='none'/>\n  <\/g>\n  <g clip-path='url(#svg_933a56698800e432_c2)'>\n   <polyline points='184.25,329.12 184.25,38.10' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='0.53' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='295.17,329.12 295.17,38.10' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='0.53' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='406.09,329.12 406.09,38.10' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='0.53' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='111.19,307.82 498.52,307.82' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='111.19,272.33 498.52,272.33' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='111.19,236.84 498.52,236.84' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='111.19,201.35 498.52,201.35' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='111.19,165.86 498.52,165.86' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='111.19,130.37 498.52,130.37' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='111.19,94.88 498.52,94.88' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='111.19,59.39 498.52,59.39' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='128.80,329.12 128.80,38.10' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='239.71,329.12 239.71,38.10' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='350.63,329.12 350.63,38.10' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='461.55,329.12 461.55,38.10' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <rect id='svg_933a56698800e432_e1' x='128.8' y='256.36' width='121.7' height='31.94' fill='#FF8C00' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Center Back End&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;0.55% killed&amp;lt;br&amp;gt;2,552 people, 14 killed' data-id='Center Back End'/>\n   <rect id='svg_933a56698800e432_e2' x='128.8' y='43.42' width='352.12' height='31.94' fill='#FF8C00' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Center Front End&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;1.59% killed&amp;lt;br&amp;gt;20,790 people, 330 killed' data-id='Center Front End'/>\n   <rect id='svg_933a56698800e432_e3' x='128.8' y='114.4' width='274.45' height='31.94' fill='#FF8C00' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Left Front Bumper&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;1.24% killed&amp;lt;br&amp;gt;9,942 people, 123 killed' data-id='Left Front Bumper'/>\n   <rect id='svg_933a56698800e432_e4' x='128.8' y='185.38' width='132.57' height='31.94' fill='#FF8C00' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Left Front Quarter Panel&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;0.6% killed&amp;lt;br&amp;gt;2,008 people, 12 killed' data-id='Left Front Quarter Panel'/>\n   <rect id='svg_933a56698800e432_e5' x='128.8' y='220.87' width='129.73' height='31.94' fill='#FF8C00' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Left Side Doors&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;0.58% killed&amp;lt;br&amp;gt;684 people, 4 killed' data-id='Left Side Doors'/>\n   <rect id='svg_933a56698800e432_e6' x='128.8' y='78.91' width='343.36' height='31.94' fill='#FF8C00' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Right Front Bumper&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;1.55% killed&amp;lt;br&amp;gt;7,882 people, 122 killed' data-id='Right Front Bumper'/>\n   <rect id='svg_933a56698800e432_e7' x='128.8' y='291.85' width='110.66' height='31.94' fill='#FF8C00' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Right Front Quarter Panel&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;0.5% killed&amp;lt;br&amp;gt;2,606 people, 13 killed' data-id='Right Front Quarter Panel'/>\n   <rect id='svg_933a56698800e432_e8' x='128.8' y='149.89' width='178.69' height='31.94' fill='#FF8C00' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Right Side Doors&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;0.81% killed&amp;lt;br&amp;gt;869 people, 7 killed' data-id='Right Side Doors'/>\n  <\/g>\n  <g clip-path='url(#svg_933a56698800e432_c1)'>\n   <text x='5.48' y='310.85' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Right Front Quarter Panel<\/text>\n   <text x='39.72' y='275.36' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Center Back End<\/text>\n   <text x='45.59' y='239.87' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Left Side Doors<\/text>\n   <text x='11.33' y='204.38' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Left Front Quarter Panel<\/text>\n   <text x='39.74' y='168.89' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Right Side Doors<\/text>\n   <text x='35.32' y='133.4' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Left Front Bumper<\/text>\n   <text x='29.46' y='97.91' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Right Front Bumper<\/text>\n   <text x='38.74' y='62.42' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Center Front End<\/text>\n   <text x='122.68' y='340.1' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>0.0<\/text>\n   <text x='233.59' y='340.1' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>0.5<\/text>\n   <text x='344.51' y='340.1' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>1.0<\/text>\n   <text x='455.43' y='340.1' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>1.5<\/text>\n   <text x='225.36' y='352.24' font-size='8.25pt' font-family='Liberation Sans'>% killed (among injured or killed)<\/text>\n   <text x='111.19' y='30.33' font-size='8.25pt' font-family='Liberation Sans'>Hover over a bar for details<\/text>\n   <text x='111.19' y='14.55' font-size='9.9pt' font-family='Liberation Sans'>Share killed by point of impact<\/text>\n  <\/g>\n <\/g>\n<\/svg>","js":null,"uid":"svg_933a56698800e432","ratio":1.4,"settings":{"tooltip":{"css":".tooltip_SVGID_ { padding:5px;background:black;color:white;border-radius:2px;text-align:left; ; position:absolute;pointer-events:none;z-index:9999;}","placement":"doc","opacity":0.9,"offx":10,"offy":10,"use_cursor_pos":true,"use_fill":false,"use_stroke":false,"delay_over":200,"delay_out":500},"hover":{"css":".hover_data_SVGID_ { fill:steelblue; }","reactive":true,"nearest_distance":null,"linked":false},"hover_inv":{"css":".hover_inv_SVGID_ { opacity:0.4; }"},"hover_key":{"css":".hover_key_SVGID_ { fill:orange;stroke:black;cursor:pointer; }\ntext.hover_key_SVGID_ { stroke:none;fill:orange; }\ncircle.hover_key_SVGID_ { fill:orange;stroke:black; }\nline.hover_key_SVGID_, polyline.hover_key_SVGID_ { fill:none;stroke:orange; }\nrect.hover_key_SVGID_, polygon.hover_key_SVGID_, path.hover_key_SVGID_ { fill:orange;stroke:none; }\nimage.hover_key_SVGID_ { stroke:orange; }","reactive":true},"hover_theme":{"css":".hover_theme_SVGID_ { fill:orange;stroke:black;cursor:pointer; }\ntext.hover_theme_SVGID_ { stroke:none;fill:orange; }\ncircle.hover_theme_SVGID_ { fill:orange;stroke:black; }\nline.hover_theme_SVGID_, polyline.hover_theme_SVGID_ { fill:none;stroke:orange; }\nrect.hover_theme_SVGID_, polygon.hover_theme_SVGID_, path.hover_theme_SVGID_ { fill:orange;stroke:none; }\nimage.hover_theme_SVGID_ { stroke:orange; }","reactive":true},"select":{"css":".select_data_SVGID_ { fill:red;stroke:black;cursor:pointer; }\ntext.select_data_SVGID_ { stroke:none;fill:red; }\ncircle.select_data_SVGID_ { fill:red;stroke:black; }\nline.select_data_SVGID_, polyline.select_data_SVGID_ { fill:none;stroke:red; }\nrect.select_data_SVGID_, polygon.select_data_SVGID_, path.select_data_SVGID_ { fill:red;stroke:none; }\nimage.select_data_SVGID_ { stroke:red; }","type":"multiple","only_shiny":true,"selected":[],"linked":false},"select_inv":{"css":""},"select_key":{"css":".select_key_SVGID_ { fill:red;stroke:black;cursor:pointer; }\ntext.select_key_SVGID_ { stroke:none;fill:red; }\ncircle.select_key_SVGID_ { fill:red;stroke:black; }\nline.select_key_SVGID_, polyline.select_key_SVGID_ { fill:none;stroke:red; }\nrect.select_key_SVGID_, polygon.select_key_SVGID_, path.select_key_SVGID_ { fill:red;stroke:none; }\nimage.select_key_SVGID_ { stroke:red; }","type":"single","only_shiny":true,"selected":[]},"select_theme":{"css":".select_theme_SVGID_ { fill:red;stroke:black;cursor:pointer; }\ntext.select_theme_SVGID_ { stroke:none;fill:red; }\ncircle.select_theme_SVGID_ { fill:red;stroke:black; }\nline.select_theme_SVGID_, polyline.select_theme_SVGID_ { fill:none;stroke:red; }\nrect.select_theme_SVGID_, polygon.select_theme_SVGID_, path.select_theme_SVGID_ { fill:red;stroke:none; }\nimage.select_theme_SVGID_ { stroke:red; }","type":"single","only_shiny":true,"selected":[]},"zoom":{"min":1,"max":1,"duration":300,"default_on":false},"toolbar":{"position":"topright","pngname":"diagram","tooltips":null,"fixed":false,"hidden":[],"delay_over":200,"delay_out":500},"sizing":{"rescale":true,"width":1}}},"evals":[],"jsHooks":[]}</script>
+</div>
+<details class="code-fold">
+<summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb42"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a>top_impact <span class="ot">&lt;-</span> impact_summary <span class="sc">|&gt;</span> <span class="fu">slice_max</span>(injured_or_killed) <span class="sc">|&gt;</span> <span class="fu">pull</span>(point_of_impact)</span>
 <span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a><span class="co"># top_impact</span></span>
 <span id="cb42-3"><a href="#cb42-3" aria-hidden="true" tabindex="-1"></a>top_impact_injured_killed <span class="ot">&lt;-</span> impact_summary <span class="sc">|&gt;</span> <span class="fu">slice_max</span>(injured_or_killed) <span class="sc">|&gt;</span> <span class="fu">pull</span>(injured_or_killed) <span class="sc">|&gt;</span> <span class="fu">comma</span>()</span>
@@ -2039,115 +2067,29 @@ dbl (3): n, deaths, pct_killed
 </details>
 </div>
 <p>For this table, I wanted to analyze which impact points were associated with higher severity (e.g., front vs.&nbsp;side vs.&nbsp;rear of a vehicle). I made sure to filter out vehicles that had no damage reported and the ones whose point of impact is reported as “other”. The point of impact associated with the most pedestrian and cyclist injury or death is Center Front End, with 20,790 pedestrians and cyclist injured or killed and a share of 1.5873016. 330 people of the 20,790 injured or killed were killed. Front impact points were associated with higher severity. In fact, all impact points that were associated with the highest number of injured or killed pedestrians and cyclists (over 1000) were all the fronts, and one back. This makes sense because as previously mentioned, the pre-crash actions that’s associated with the most pedestrian and cyclist injury or death was from going straight.</p>
+<p>I have also made another interactive plot similar to the one above, but made for point of impact.</p>
 <p>^ 160 words</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb43"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a>dat <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"impact_summary.csv"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-<div class="cell-output cell-output-stderr">
-<pre><code>Rows: 17 Columns: 4
-── Column specification ────────────────────────────────────────────────────────
-Delimiter: ","
-chr (1): point_of_impact
-dbl (3): injured_or_killed, deaths, pct_killed
-
-ℹ Use `spec()` to retrieve the full column specification for this data.
-ℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.</code></pre>
-</div>
-<details class="code-fold">
-<summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb45"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a>max_n <span class="ot">&lt;-</span> <span class="dv">20000</span></span>
-<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb45-3"><a href="#cb45-3" aria-hidden="true" tabindex="-1"></a>ui <span class="ot">&lt;-</span> <span class="fu">fluidPage</span>(</span>
-<span id="cb45-4"><a href="#cb45-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">titlePanel</span>(<span class="st">"Share of pedestrians &amp; cyclists killed, by point of impact"</span>),</span>
-<span id="cb45-5"><a href="#cb45-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">sidebarLayout</span>(</span>
-<span id="cb45-6"><a href="#cb45-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sidebarPanel</span>(</span>
-<span id="cb45-7"><a href="#cb45-7" aria-hidden="true" tabindex="-1"></a>      <span class="at">width =</span> <span class="dv">3</span>,</span>
-<span id="cb45-8"><a href="#cb45-8" aria-hidden="true" tabindex="-1"></a>      <span class="fu">sliderInput</span>(<span class="st">"min_n_slider"</span>,</span>
-<span id="cb45-9"><a href="#cb45-9" aria-hidden="true" tabindex="-1"></a>                  <span class="st">"Minimum injured or killed people per impact point:"</span>,</span>
-<span id="cb45-10"><a href="#cb45-10" aria-hidden="true" tabindex="-1"></a>                  <span class="at">min =</span> <span class="dv">0</span>, <span class="at">max =</span> max_n, <span class="at">value =</span> <span class="dv">666</span>, <span class="at">step =</span> <span class="dv">50</span>),</span>
-<span id="cb45-11"><a href="#cb45-11" aria-hidden="true" tabindex="-1"></a>      <span class="fu">numericInput</span>(<span class="st">"min_n_box"</span>, <span class="st">"Or type a cutoff:"</span>,</span>
-<span id="cb45-12"><a href="#cb45-12" aria-hidden="true" tabindex="-1"></a>                   <span class="at">value =</span> <span class="dv">666</span>, <span class="at">min =</span> <span class="dv">0</span>, <span class="at">max =</span> max_n, <span class="at">step =</span> <span class="dv">1</span>),</span>
-<span id="cb45-13"><a href="#cb45-13" aria-hidden="true" tabindex="-1"></a>      <span class="fu">helpText</span>(<span class="st">"Raise the cutoff to keep only common impact points. Lower it to see rare ones, whose rates rest on very few deaths."</span>)</span>
-<span id="cb45-14"><a href="#cb45-14" aria-hidden="true" tabindex="-1"></a>    ),</span>
-<span id="cb45-15"><a href="#cb45-15" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mainPanel</span>(<span class="at">width =</span> <span class="dv">9</span>, <span class="fu">plotOutput</span>(<span class="st">"rate_plot"</span>, <span class="at">height =</span> <span class="st">"80vh"</span>))</span>
-<span id="cb45-16"><a href="#cb45-16" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb45-17"><a href="#cb45-17" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb45-18"><a href="#cb45-18" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb45-19"><a href="#cb45-19" aria-hidden="true" tabindex="-1"></a>server <span class="ot">&lt;-</span> <span class="cf">function</span>(input, output, session) {</span>
-<span id="cb45-20"><a href="#cb45-20" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb45-21"><a href="#cb45-21" aria-hidden="true" tabindex="-1"></a>  <span class="co"># keep the slider and the text box in sync</span></span>
-<span id="cb45-22"><a href="#cb45-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">observeEvent</span>(input<span class="sc">$</span>min_n_slider, {</span>
-<span id="cb45-23"><a href="#cb45-23" aria-hidden="true" tabindex="-1"></a>    <span class="fu">updateNumericInput</span>(session, <span class="st">"min_n_box"</span>, <span class="at">value =</span> input<span class="sc">$</span>min_n_slider)</span>
-<span id="cb45-24"><a href="#cb45-24" aria-hidden="true" tabindex="-1"></a>  })</span>
-<span id="cb45-25"><a href="#cb45-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">observeEvent</span>(input<span class="sc">$</span>min_n_box, {</span>
-<span id="cb45-26"><a href="#cb45-26" aria-hidden="true" tabindex="-1"></a>    <span class="fu">req</span>(<span class="sc">!</span><span class="fu">is.na</span>(input<span class="sc">$</span>min_n_box))</span>
-<span id="cb45-27"><a href="#cb45-27" aria-hidden="true" tabindex="-1"></a>    val <span class="ot">&lt;-</span> <span class="fu">min</span>(<span class="fu">max</span>(input<span class="sc">$</span>min_n_box, <span class="dv">0</span>), max_n)   <span class="co"># keep within slider range</span></span>
-<span id="cb45-28"><a href="#cb45-28" aria-hidden="true" tabindex="-1"></a>    <span class="fu">updateSliderInput</span>(session, <span class="st">"min_n_slider"</span>, <span class="at">value =</span> val)</span>
-<span id="cb45-29"><a href="#cb45-29" aria-hidden="true" tabindex="-1"></a>  })</span>
-<span id="cb45-30"><a href="#cb45-30" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb45-31"><a href="#cb45-31" aria-hidden="true" tabindex="-1"></a>  <span class="co"># the cutoff the plot uses (the text box, so typed values work)</span></span>
-<span id="cb45-32"><a href="#cb45-32" aria-hidden="true" tabindex="-1"></a>  cutoff <span class="ot">&lt;-</span> <span class="fu">reactive</span>({</span>
-<span id="cb45-33"><a href="#cb45-33" aria-hidden="true" tabindex="-1"></a>    <span class="fu">req</span>(<span class="sc">!</span><span class="fu">is.na</span>(input<span class="sc">$</span>min_n_box))</span>
-<span id="cb45-34"><a href="#cb45-34" aria-hidden="true" tabindex="-1"></a>    <span class="fu">max</span>(input<span class="sc">$</span>min_n_box, <span class="dv">0</span>)</span>
-<span id="cb45-35"><a href="#cb45-35" aria-hidden="true" tabindex="-1"></a>  })</span>
-<span id="cb45-36"><a href="#cb45-36" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb45-37"><a href="#cb45-37" aria-hidden="true" tabindex="-1"></a>  output<span class="sc">$</span>rate_plot <span class="ot">&lt;-</span> <span class="fu">renderPlot</span>({</span>
-<span id="cb45-38"><a href="#cb45-38" aria-hidden="true" tabindex="-1"></a>    d <span class="ot">&lt;-</span> dat <span class="sc">|&gt;</span> <span class="fu">filter</span>(n <span class="sc">&gt;=</span> <span class="fu">cutoff</span>())</span>
-<span id="cb45-39"><a href="#cb45-39" aria-hidden="true" tabindex="-1"></a>    <span class="fu">validate</span>(<span class="fu">need</span>(<span class="fu">nrow</span>(d) <span class="sc">&gt;</span> <span class="dv">0</span>, <span class="st">"No impact points meet this cutoff. Lower the minimum."</span>))</span>
-<span id="cb45-40"><a href="#cb45-40" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb45-41"><a href="#cb45-41" aria-hidden="true" tabindex="-1"></a>    <span class="fu">ggplot</span>(d, <span class="fu">aes</span>(<span class="at">x =</span> pct_killed, <span class="at">y =</span> <span class="fu">reorder</span>(point_of_impact, pct_killed))) <span class="sc">+</span></span>
-<span id="cb45-42"><a href="#cb45-42" aria-hidden="true" tabindex="-1"></a>      <span class="fu">geom_col</span>(<span class="at">fill =</span> <span class="st">"darkorange"</span>) <span class="sc">+</span></span>
-<span id="cb45-43"><a href="#cb45-43" aria-hidden="true" tabindex="-1"></a>      <span class="fu">geom_text</span>(<span class="fu">aes</span>(<span class="at">label =</span> <span class="fu">paste0</span>(<span class="st">"n = "</span>, <span class="fu">comma</span>(n), <span class="st">" ("</span>, deaths, <span class="st">" killed)"</span>)),</span>
-<span id="cb45-44"><a href="#cb45-44" aria-hidden="true" tabindex="-1"></a>                <span class="at">hjust =</span> <span class="sc">-</span><span class="fl">0.1</span>, <span class="at">size =</span> <span class="fl">3.5</span>) <span class="sc">+</span></span>
-<span id="cb45-45"><a href="#cb45-45" aria-hidden="true" tabindex="-1"></a>      <span class="fu">scale_x_continuous</span>(<span class="at">expand =</span> <span class="fu">expansion</span>(<span class="at">mult =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">0.3</span>))) <span class="sc">+</span></span>
-<span id="cb45-46"><a href="#cb45-46" aria-hidden="true" tabindex="-1"></a>      <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Share killed by point of impact"</span>,</span>
-<span id="cb45-47"><a href="#cb45-47" aria-hidden="true" tabindex="-1"></a>           <span class="at">subtitle =</span> <span class="fu">paste0</span>(<span class="st">"NYC, Jan 2019 to Jan 2026; single-vehicle crashes only; "</span>,</span>
-<span id="cb45-48"><a href="#cb45-48" aria-hidden="true" tabindex="-1"></a>                             <span class="st">"impact points with at least "</span>, <span class="fu">comma</span>(<span class="fu">cutoff</span>()), <span class="st">" people shown"</span>),</span>
-<span id="cb45-49"><a href="#cb45-49" aria-hidden="true" tabindex="-1"></a>           <span class="at">x =</span> <span class="st">"% killed (among injured or killed)"</span>, <span class="at">y =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
-<span id="cb45-50"><a href="#cb45-50" aria-hidden="true" tabindex="-1"></a>      <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">14</span>)</span>
-<span id="cb45-51"><a href="#cb45-51" aria-hidden="true" tabindex="-1"></a>  })</span>
-<span id="cb45-52"><a href="#cb45-52" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb45-53"><a href="#cb45-53" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb45-54"><a href="#cb45-54" aria-hidden="true" tabindex="-1"></a><span class="fu">shinyApp</span>(ui, server)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-<div class="cell-output-display">
-<p></p><div style="width: 100% ; height: 400px ; text-align: center; box-sizing: border-box; -moz-box-sizing: border-box; -webkit-box-sizing: border-box;" class="muted well">Shiny applications not supported in static R Markdown documents</div><p></p>
-</div>
-</div>
-<p>Here I have another interactive plot similar to the one above, but made for point of impact.</p>
-<p>A heatmap to test pre-crash action with point of impact:</p>
-<div class="cell">
-<details class="code-fold">
-<summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb46"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a><span class="co"># heatmap</span></span>
-<span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a>heat <span class="ot">&lt;-</span> analysis <span class="sc">|&gt;</span></span>
-<span id="cb46-3"><a href="#cb46-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(injured_or_killed) <span class="sc">|&gt;</span></span>
-<span id="cb46-4"><a href="#cb46-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter_out</span>(point_of_impact <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"No Damage"</span>, <span class="st">"Other"</span>, <span class="st">"Unknown"</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb46-5"><a href="#cb46-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(pre_crash, point_of_impact) <span class="sc">|&gt;</span></span>
-<span id="cb46-6"><a href="#cb46-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(<span class="at">n =</span> <span class="fu">n</span>(),</span>
-<span id="cb46-7"><a href="#cb46-7" aria-hidden="true" tabindex="-1"></a>            <span class="at">deaths =</span> <span class="fu">sum</span>(killed),</span>
-<span id="cb46-8"><a href="#cb46-8" aria-hidden="true" tabindex="-1"></a>            <span class="at">pct_killed =</span> <span class="fu">mean</span>(killed) <span class="sc">*</span> <span class="dv">100</span>,</span>
-<span id="cb46-9"><a href="#cb46-9" aria-hidden="true" tabindex="-1"></a>            <span class="at">.groups =</span> <span class="st">"drop"</span>) <span class="sc">|&gt;</span></span>
-<span id="cb46-10"><a href="#cb46-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(n <span class="sc">&gt;=</span> <span class="dv">100</span>) <span class="sc">|&gt;</span>                                     <span class="co"># state this cutoff on the slide</span></span>
-<span id="cb46-11"><a href="#cb46-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">pre_crash =</span> <span class="fu">fct_reorder</span>(pre_crash, n, sum),      <span class="co"># biggest action at the top</span></span>
-<span id="cb46-12"><a href="#cb46-12" aria-hidden="true" tabindex="-1"></a>         <span class="at">point_of_impact =</span> <span class="fu">fct_reorder</span>(point_of_impact, n, sum, <span class="at">.desc =</span> <span class="cn">TRUE</span>),</span>
-<span id="cb46-13"><a href="#cb46-13" aria-hidden="true" tabindex="-1"></a>         <span class="at">dark_tile =</span> pct_killed <span class="sc">&lt;</span> <span class="fu">max</span>(pct_killed) <span class="sc">/</span> <span class="dv">2</span>)    <span class="co"># for text color</span></span>
-<span id="cb46-14"><a href="#cb46-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb46-15"><a href="#cb46-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb46-16"><a href="#cb46-16" aria-hidden="true" tabindex="-1"></a>heat <span class="sc">|&gt;</span> <span class="fu">ggplot</span>(<span class="fu">aes</span>(point_of_impact, pre_crash, <span class="at">fill =</span> pct_killed)) <span class="sc">+</span></span>
-<span id="cb46-17"><a href="#cb46-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_tile</span>(<span class="at">color =</span> <span class="st">"white"</span>) <span class="sc">+</span></span>
-<span id="cb46-18"><a href="#cb46-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(<span class="fu">aes</span>(<span class="at">label =</span> <span class="fu">paste0</span>(<span class="fu">comma</span>(n), <span class="st">"</span><span class="sc">\n</span><span class="st">("</span>, deaths, <span class="st">")"</span>),</span>
-<span id="cb46-19"><a href="#cb46-19" aria-hidden="true" tabindex="-1"></a>                <span class="at">color =</span> dark_tile),</span>
-<span id="cb46-20"><a href="#cb46-20" aria-hidden="true" tabindex="-1"></a>            <span class="at">size =</span> <span class="dv">3</span>, <span class="at">lineheight =</span> <span class="fl">0.9</span>) <span class="sc">+</span></span>
-<span id="cb46-21"><a href="#cb46-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_viridis_c</span>() <span class="sc">+</span></span>
-<span id="cb46-22"><a href="#cb46-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"black"</span>, <span class="st">"white"</span>), <span class="at">guide =</span> <span class="st">"none"</span>) <span class="sc">+</span></span>
-<span id="cb46-23"><a href="#cb46-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Share killed by pre-crash action and point of impact"</span>,</span>
-<span id="cb46-24"><a href="#cb46-24" aria-hidden="true" tabindex="-1"></a>       <span class="at">subtitle =</span> <span class="st">"Blank tiles have fewer than 100 injured or killed people"</span>,</span>
-<span id="cb46-25"><a href="#cb46-25" aria-hidden="true" tabindex="-1"></a>       <span class="at">fill =</span> <span class="st">"% killed"</span>, <span class="at">x =</span> <span class="st">"Point of impact"</span>, <span class="at">y =</span> <span class="st">"Pre-crash action"</span>) <span class="sc">+</span></span>
-<span id="cb46-26"><a href="#cb46-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()<span class="sc">+</span></span>
-<span id="cb46-27"><a href="#cb46-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_discrete</span>(<span class="at">guide =</span> <span class="fu">guide_axis</span>(<span class="at">angle =</span> <span class="dv">45</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb43"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a>ci_impact <span class="ot">&lt;-</span> impact_summary <span class="sc">|&gt;</span></span>
+<span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(injured_or_killed <span class="sc">&gt;=</span> impact_point_min) <span class="sc">|&gt;</span></span>
+<span id="cb43-3"><a href="#cb43-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rowwise</span>() <span class="sc">|&gt;</span></span>
+<span id="cb43-4"><a href="#cb43-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">ci =</span> <span class="fu">list</span>(<span class="fu">suppressWarnings</span>(</span>
+<span id="cb43-5"><a href="#cb43-5" aria-hidden="true" tabindex="-1"></a>                     <span class="fu">prop.test</span>(deaths, injured_or_killed, <span class="at">correct =</span> <span class="cn">FALSE</span>)<span class="sc">$</span>conf.int)),</span>
+<span id="cb43-6"><a href="#cb43-6" aria-hidden="true" tabindex="-1"></a>         <span class="at">lo =</span> ci[<span class="dv">1</span>] <span class="sc">*</span> <span class="dv">100</span>,</span>
+<span id="cb43-7"><a href="#cb43-7" aria-hidden="true" tabindex="-1"></a>         <span class="at">hi =</span> ci[<span class="dv">2</span>] <span class="sc">*</span> <span class="dv">100</span>) <span class="sc">|&gt;</span></span>
+<span id="cb43-8"><a href="#cb43-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>() <span class="sc">|&gt;</span></span>
+<span id="cb43-9"><a href="#cb43-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="sc">-</span>ci)</span>
+<span id="cb43-10"><a href="#cb43-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb43-11"><a href="#cb43-11" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(ci_impact, <span class="fu">aes</span>(<span class="at">x =</span> pct_killed, <span class="at">y =</span> <span class="fu">reorder</span>(point_of_impact, pct_killed))) <span class="sc">+</span></span>
+<span id="cb43-12"><a href="#cb43-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_pointrange</span>(<span class="fu">aes</span>(<span class="at">xmin =</span> lo, <span class="at">xmax =</span> hi), <span class="at">color =</span> <span class="st">"darkorange"</span>) <span class="sc">+</span></span>
+<span id="cb43-13"><a href="#cb43-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(<span class="fu">aes</span>(<span class="at">label =</span> <span class="fu">paste0</span>(<span class="fu">round</span>(pct_killed, <span class="dv">2</span>), <span class="st">"%"</span>)),</span>
+<span id="cb43-14"><a href="#cb43-14" aria-hidden="true" tabindex="-1"></a>            <span class="at">vjust =</span> <span class="sc">-</span><span class="dv">1</span>, <span class="at">size =</span> <span class="fl">3.5</span>) <span class="sc">+</span></span>
+<span id="cb43-15"><a href="#cb43-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Share killed by point of impact (95% CI)"</span>,</span>
+<span id="cb43-16"><a href="#cb43-16" aria-hidden="true" tabindex="-1"></a>       <span class="at">subtitle =</span> <span class="st">"NYC, Jan 2019 to Jan 2026; single-vehicle crashes only"</span>,</span>
+<span id="cb43-17"><a href="#cb43-17" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"% killed (among injured or killed)"</span>, <span class="at">y =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
+<span id="cb43-18"><a href="#cb43-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
 <div>
@@ -2157,38 +2099,40 @@ dbl (3): injured_or_killed, deaths, pct_killed
 </div>
 </div>
 </div>
-<p>Out of curiosity, I wanted to see the combination of pre-crash action and point of impact. The plot above is a heatmap that combines both variables to test both the action and point of impact in a single model.</p>
-<p>Each square is a pre-crash action and a point of impact. The colors represent the percent of killed or injured pedestrians and cyclists who died. The top numbers represent how many people are in that square, and the numbers in the parentheses are how many people in the square died. The yellow squares represent a combination with a higher share of fatality and a dark blue / navy square has a low share of fatalities.</p>
-<p>Same as the previous plots, I filtered the value of n (number of injured and killed pedestrians and cyclists) to 100 as any number lower than that would make smaller pre-crash action-point of impact combinations appear as if it has a higher share in fatality, even if doesn’t. Because of the filter, there are several more squares that are not plotted on this heatmap. The intersections on the heatmap that do not have a square are the combinations that either have less than 100 people (these have already been filtered out), or have no people at all (ex. If going straight ahead, the point of impact would <em>probably</em> not be the left rear bumper. See the uppermost right corner of the heatmap.)</p>
-<p>Looking at the heatmap, it is no surprise that the brightest boxes are ones with the pre-crash action Going Straight Ahead, with front end or front bumper as points of impacts.</p>
-<p>^ 250 words</p>
-<p>Who is hurt in the pre-crash actions with the most deaths?</p>
+<p>This is another dot and whisker plot for measuring the confidence intervals of the points of impact. For this plot, comparing the lines is as important as comparing the dots. The dots represent the percent of pedestrians or cyclists killed for each point of impact. The lines represent a 95% confidence interval. The longer the line, the fewer deaths that point of impact was associated with, and lines that overlap have no difference in deaths.</p>
+<p>The front points of impact are among the highest, meaning that front impacts have a higher share of fatalities than impacts from other sides. One interesting thing that stood out to me was that Right Front Quarter Panel was the lowest of all front impact points, even lower than center back end. It took me a while to think of a plausible reason for the right front panel to be so low, then I guessed that maybe it is because turning right at a red light is illegal in New York City. I had to do a quick search to confirm that hypothesis and I was correct: “You are not allowed to turn on a red light in New York City unless a sign that permits it is posted (dmv.ny.gov)”. I’m from San Francisco, so right turns at a red light feels natural to me and I have also never driven in outside of California before, so this was a new discovery for me.</p>
+<p>^ 220 words</p>
+<p>A heatmap to test pre-crash action with point of impact:</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb47"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a>top_pre_crash <span class="ot">&lt;-</span> analysis <span class="sc">|&gt;</span></span>
-<span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(injured_or_killed) <span class="sc">|&gt;</span></span>
-<span id="cb47-3"><a href="#cb47-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(pre_crash) <span class="sc">|&gt;</span></span>
-<span id="cb47-4"><a href="#cb47-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(<span class="at">n =</span> <span class="fu">n</span>(), <span class="at">deaths =</span> <span class="fu">sum</span>(killed), <span class="at">pct_killed =</span> <span class="fu">mean</span>(killed) <span class="sc">*</span> <span class="dv">100</span>) <span class="sc">|&gt;</span></span>
-<span id="cb47-5"><a href="#cb47-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(deaths)) <span class="sc">|&gt;</span></span>
-<span id="cb47-6"><a href="#cb47-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_head</span>(<span class="at">n =</span> <span class="dv">3</span>) <span class="sc">|&gt;</span></span>
-<span id="cb47-7"><a href="#cb47-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pull</span>(pre_crash)</span>
-<span id="cb47-8"><a href="#cb47-8" aria-hidden="true" tabindex="-1"></a><span class="co">#top_pre_crash</span></span>
-<span id="cb47-9"><a href="#cb47-9" aria-hidden="true" tabindex="-1"></a>who <span class="ot">&lt;-</span> analysis <span class="sc">|&gt;</span></span>
-<span id="cb47-10"><a href="#cb47-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(injured_or_killed,</span>
-<span id="cb47-11"><a href="#cb47-11" aria-hidden="true" tabindex="-1"></a>         pre_crash <span class="sc">%in%</span> top_pre_crash)</span>
-<span id="cb47-12"><a href="#cb47-12" aria-hidden="true" tabindex="-1"></a>who <span class="sc">|&gt;</span></span>
-<span id="cb47-13"><a href="#cb47-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(pre_crash, person_type) <span class="sc">|&gt;</span></span>
-<span id="cb47-14"><a href="#cb47-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">pre_crash =</span> <span class="fu">factor</span>(pre_crash, <span class="at">levels =</span> top_pre_crash)) <span class="sc">|&gt;</span></span>
-<span id="cb47-15"><a href="#cb47-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(person_type, n, <span class="at">fill =</span> person_type)) <span class="sc">+</span></span>
-<span id="cb47-16"><a href="#cb47-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_col</span>(<span class="at">show.legend =</span> <span class="cn">FALSE</span>) <span class="sc">+</span></span>
-<span id="cb47-17"><a href="#cb47-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(<span class="fu">aes</span>(<span class="at">label =</span> scales<span class="sc">::</span><span class="fu">comma</span>(n)), <span class="at">vjust =</span> <span class="sc">-</span><span class="fl">0.3</span>, <span class="at">size =</span> <span class="fl">3.5</span>) <span class="sc">+</span></span>
-<span id="cb47-18"><a href="#cb47-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span> pre_crash) <span class="sc">+</span></span>
-<span id="cb47-19"><a href="#cb47-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_continuous</span>(<span class="at">expand =</span> <span class="fu">expansion</span>(<span class="at">mult =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">0.1</span>))) <span class="sc">+</span></span>
-<span id="cb47-20"><a href="#cb47-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Who is hurt in the pre-crash actions with the most deaths"</span>,</span>
-<span id="cb47-21"><a href="#cb47-21" aria-hidden="true" tabindex="-1"></a>       <span class="at">subtitle =</span> <span class="st">"Count of injured or killed pedestrians and cyclists"</span>,</span>
-<span id="cb47-22"><a href="#cb47-22" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">"People injured or killed"</span>) <span class="sc">+</span></span>
-<span id="cb47-23"><a href="#cb47-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb44"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a><span class="co"># heatmap</span></span>
+<span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a>heat <span class="ot">&lt;-</span> analysis <span class="sc">|&gt;</span></span>
+<span id="cb44-3"><a href="#cb44-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(injured_or_killed) <span class="sc">|&gt;</span></span>
+<span id="cb44-4"><a href="#cb44-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter_out</span>(point_of_impact <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"No Damage"</span>, <span class="st">"Other"</span>, <span class="st">"Unknown"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb44-5"><a href="#cb44-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(pre_crash, point_of_impact) <span class="sc">|&gt;</span></span>
+<span id="cb44-6"><a href="#cb44-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(<span class="at">n =</span> <span class="fu">n</span>(),</span>
+<span id="cb44-7"><a href="#cb44-7" aria-hidden="true" tabindex="-1"></a>            <span class="at">deaths =</span> <span class="fu">sum</span>(killed),</span>
+<span id="cb44-8"><a href="#cb44-8" aria-hidden="true" tabindex="-1"></a>            <span class="at">pct_killed =</span> <span class="fu">mean</span>(killed) <span class="sc">*</span> <span class="dv">100</span>,</span>
+<span id="cb44-9"><a href="#cb44-9" aria-hidden="true" tabindex="-1"></a>            <span class="at">.groups =</span> <span class="st">"drop"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb44-10"><a href="#cb44-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(n <span class="sc">&gt;=</span> <span class="dv">100</span>) <span class="sc">|&gt;</span>                                     <span class="co"># state this cutoff on the slide</span></span>
+<span id="cb44-11"><a href="#cb44-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">pre_crash =</span> <span class="fu">fct_reorder</span>(pre_crash, n, sum),      <span class="co"># biggest action at the top</span></span>
+<span id="cb44-12"><a href="#cb44-12" aria-hidden="true" tabindex="-1"></a>         <span class="at">point_of_impact =</span> <span class="fu">fct_reorder</span>(point_of_impact, n, sum, <span class="at">.desc =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb44-13"><a href="#cb44-13" aria-hidden="true" tabindex="-1"></a>         <span class="at">dark_tile =</span> pct_killed <span class="sc">&lt;</span> <span class="fu">max</span>(pct_killed) <span class="sc">/</span> <span class="dv">2</span>)    <span class="co"># for text color</span></span>
+<span id="cb44-14"><a href="#cb44-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb44-15"><a href="#cb44-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb44-16"><a href="#cb44-16" aria-hidden="true" tabindex="-1"></a>heat <span class="sc">|&gt;</span> <span class="fu">ggplot</span>(<span class="fu">aes</span>(point_of_impact, pre_crash, <span class="at">fill =</span> pct_killed)) <span class="sc">+</span></span>
+<span id="cb44-17"><a href="#cb44-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_tile</span>(<span class="at">color =</span> <span class="st">"white"</span>) <span class="sc">+</span></span>
+<span id="cb44-18"><a href="#cb44-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(<span class="fu">aes</span>(<span class="at">label =</span> <span class="fu">paste0</span>(<span class="fu">comma</span>(n), <span class="st">"</span><span class="sc">\n</span><span class="st">("</span>, deaths, <span class="st">")"</span>),</span>
+<span id="cb44-19"><a href="#cb44-19" aria-hidden="true" tabindex="-1"></a>                <span class="at">color =</span> dark_tile),</span>
+<span id="cb44-20"><a href="#cb44-20" aria-hidden="true" tabindex="-1"></a>            <span class="at">size =</span> <span class="dv">3</span>, <span class="at">lineheight =</span> <span class="fl">0.9</span>) <span class="sc">+</span></span>
+<span id="cb44-21"><a href="#cb44-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_viridis_c</span>() <span class="sc">+</span></span>
+<span id="cb44-22"><a href="#cb44-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"black"</span>, <span class="st">"white"</span>), <span class="at">guide =</span> <span class="st">"none"</span>) <span class="sc">+</span></span>
+<span id="cb44-23"><a href="#cb44-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Share killed by pre-crash action and point of impact"</span>,</span>
+<span id="cb44-24"><a href="#cb44-24" aria-hidden="true" tabindex="-1"></a>       <span class="at">subtitle =</span> <span class="st">"Blank tiles have fewer than 100 injured or killed people"</span>,</span>
+<span id="cb44-25"><a href="#cb44-25" aria-hidden="true" tabindex="-1"></a>       <span class="at">fill =</span> <span class="st">"% killed"</span>, <span class="at">x =</span> <span class="st">"Point of impact"</span>, <span class="at">y =</span> <span class="st">"Pre-crash action"</span>) <span class="sc">+</span></span>
+<span id="cb44-26"><a href="#cb44-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()<span class="sc">+</span></span>
+<span id="cb44-27"><a href="#cb44-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_discrete</span>(<span class="at">guide =</span> <span class="fu">guide_axis</span>(<span class="at">angle =</span> <span class="dv">45</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
 <div>
@@ -2198,25 +2142,49 @@ dbl (3): injured_or_killed, deaths, pct_killed
 </div>
 </div>
 </div>
-<p>This is another plot I was interested in making, that would compare pre-crash actions and deaths. Same as previous plots, the data has been filtered to only show the top three pre-crash actions, and filtered to show only pedestrians and bicyclists. This is again rather surprising to me because I thought there would be more cyclist deaths, but the number of pedestrian deaths was not shocking.</p>
+<p>Out of curiosity, I wanted to see the combination of pre-crash action and point of impact. The plot above is a heatmap that combines both variables to test both the action and point of impact in a single model.</p>
+<p>Each square is a pre-crash action and a point of impact. The colors represent the percent of killed or injured pedestrians and cyclists who died. The top numbers represent how many people are in that square, and the numbers in the parentheses are how many people in the square died. The yellow squares represent a combination with a higher share of fatality and a dark blue / navy square has a low share of fatalities.</p>
+<p>Same as the previous plots, I filtered the value of n (number of injured and killed pedestrians and cyclists) to 100 as any number lower than that would make smaller pre-crash action-point of impact combinations appear as if it has a higher share in fatality, even if doesn’t. Because of the filter, there are several more squares that are not plotted on this heatmap. The intersections on the heatmap that do not have a square are the combinations that either have less than 100 people (these have already been filtered out), or have no people at all (ex. If going straight ahead, the point of impact would <em>probably</em> not be the left rear bumper. See the uppermost right corner of the heatmap.)</p>
+<p>Looking at the heatmap, it is no surprise that the brightest boxes are the ones with the pre-crash action Going Straight Ahead, with front end or front bumper as points of impacts.</p>
+<p>^ 250 words</p>
+<section id="odds-ratios" class="level2">
+<h2 class="anchored" data-anchor-id="odds-ratios">odds ratios</h2>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb48"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a>facted_plot <span class="ot">&lt;-</span> analysis <span class="sc">|&gt;</span></span>
-<span id="cb48-2"><a href="#cb48-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(injured_or_killed,</span>
-<span id="cb48-3"><a href="#cb48-3" aria-hidden="true" tabindex="-1"></a>         <span class="sc">!</span>pre_crash <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"Other"</span>, <span class="st">"Unknown"</span>),</span>
-<span id="cb48-4"><a href="#cb48-4" aria-hidden="true" tabindex="-1"></a>         <span class="sc">!</span>point_of_impact <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"Other"</span>, <span class="st">"No Damage"</span>))</span>
-<span id="cb48-5"><a href="#cb48-5" aria-hidden="true" tabindex="-1"></a>facted_plot <span class="sc">|&gt;</span></span>
-<span id="cb48-6"><a href="#cb48-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(pre_crash <span class="sc">%in%</span> top_pre_crash) <span class="sc">|&gt;</span></span>
-<span id="cb48-7"><a href="#cb48-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(pre_crash, point_of_impact) <span class="sc">|&gt;</span></span>
-<span id="cb48-8"><a href="#cb48-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(<span class="at">n =</span> <span class="fu">n</span>(), <span class="at">pct_killed =</span> <span class="fu">mean</span>(killed) <span class="sc">*</span> <span class="dv">100</span>, <span class="at">.groups =</span> <span class="st">"drop"</span>) <span class="sc">|&gt;</span></span>
-<span id="cb48-9"><a href="#cb48-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(n <span class="sc">&gt;=</span> <span class="dv">30</span>) <span class="sc">|&gt;</span></span>
-<span id="cb48-10"><a href="#cb48-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(pct_killed, <span class="fu">reorder</span>(point_of_impact, pct_killed))) <span class="sc">+</span></span>
-<span id="cb48-11"><a href="#cb48-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_col</span>(<span class="at">fill =</span> <span class="st">"pink"</span>, <span class="at">width=</span>.<span class="dv">5</span>) <span class="sc">+</span></span>
-<span id="cb48-12"><a href="#cb48-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span> pre_crash, <span class="at">scales =</span> <span class="st">"free_y"</span>) <span class="sc">+</span></span>
-<span id="cb48-13"><a href="#cb48-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"% killed"</span>, <span class="at">y =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
-<span id="cb48-14"><a href="#cb48-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()<span class="sc">+</span></span>
-<span id="cb48-15"><a href="#cb48-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">panel.spacing =</span> <span class="fu">unit</span>(<span class="fl">0.2</span>, <span class="st">"lines"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb45"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(broom)</span>
+<span id="cb45-3"><a href="#cb45-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb45-4"><a href="#cb45-4" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> analysis <span class="sc">|&gt;</span></span>
+<span id="cb45-5"><a href="#cb45-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(injured_or_killed) <span class="sc">|&gt;</span></span>
+<span id="cb45-6"><a href="#cb45-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(pre_crash) <span class="sc">|&gt;</span> </span>
+<span id="cb45-7"><a href="#cb45-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">n</span>() <span class="sc">&gt;=</span> pre_crash_min) <span class="sc">|&gt;</span> </span>
+<span id="cb45-8"><a href="#cb45-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>() <span class="sc">|&gt;</span>   </span>
+<span id="cb45-9"><a href="#cb45-9" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb45-10"><a href="#cb45-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(point_of_impact) <span class="sc">|&gt;</span> </span>
+<span id="cb45-11"><a href="#cb45-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">n</span>() <span class="sc">&gt;=</span> impact_point_min, <span class="sc">!</span>point_of_impact <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"Other"</span>, <span class="st">"No Damage"</span>)) <span class="sc">|&gt;</span> </span>
+<span id="cb45-12"><a href="#cb45-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>() <span class="sc">|&gt;</span></span>
+<span id="cb45-13"><a href="#cb45-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">pre_crash =</span> <span class="fu">fct_relevel</span>(pre_crash, <span class="st">"Going Straight Ahead"</span>),</span>
+<span id="cb45-14"><a href="#cb45-14" aria-hidden="true" tabindex="-1"></a>         <span class="at">point_of_impact =</span> <span class="fu">fct_relevel</span>(point_of_impact, <span class="st">"Center Front End"</span>))</span>
+<span id="cb45-15"><a href="#cb45-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb45-16"><a href="#cb45-16" aria-hidden="true" tabindex="-1"></a>m <span class="ot">&lt;-</span> <span class="fu">glm</span>(killed <span class="sc">~</span> person_type <span class="sc">+</span> pre_crash <span class="sc">+</span> point_of_impact,</span>
+<span id="cb45-17"><a href="#cb45-17" aria-hidden="true" tabindex="-1"></a>         <span class="at">data =</span> d, <span class="at">family =</span> binomial)</span>
+<span id="cb45-18"><a href="#cb45-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb45-19"><a href="#cb45-19" aria-hidden="true" tabindex="-1"></a>or_data <span class="ot">&lt;-</span> <span class="fu">tidy</span>(m, <span class="at">conf.int =</span> <span class="cn">TRUE</span>, <span class="at">exponentiate =</span> <span class="cn">TRUE</span>) <span class="sc">|&gt;</span></span>
+<span id="cb45-20"><a href="#cb45-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">str_detect</span>(term, <span class="st">"^pre_crash|^point_of_impact"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb45-21"><a href="#cb45-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">variable =</span> <span class="fu">if_else</span>(<span class="fu">str_detect</span>(term, <span class="st">"^pre_crash"</span>),</span>
+<span id="cb45-22"><a href="#cb45-22" aria-hidden="true" tabindex="-1"></a>                            <span class="st">"Pre-crash action"</span>, <span class="st">"Point of impact"</span>),</span>
+<span id="cb45-23"><a href="#cb45-23" aria-hidden="true" tabindex="-1"></a>         <span class="at">term =</span> <span class="fu">str_remove</span>(term, <span class="st">"^pre_crash|^point_of_impact"</span>))</span>
+<span id="cb45-24"><a href="#cb45-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb45-25"><a href="#cb45-25" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(or_data, <span class="fu">aes</span>(estimate, <span class="fu">reorder</span>(term, estimate))) <span class="sc">+</span></span>
+<span id="cb45-26"><a href="#cb45-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="dv">1</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>) <span class="sc">+</span></span>
+<span id="cb45-27"><a href="#cb45-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_pointrange</span>(<span class="fu">aes</span>(<span class="at">xmin =</span> conf.low, <span class="at">xmax =</span> conf.high)) <span class="sc">+</span></span>
+<span id="cb45-28"><a href="#cb45-28" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span> variable, <span class="at">scales =</span> <span class="st">"free_y"</span>, <span class="at">ncol =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb45-29"><a href="#cb45-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_log10</span>() <span class="sc">+</span></span>
+<span id="cb45-30"><a href="#cb45-30" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Odds of being killed, relative to Going Straight / Center Front End"</span>,</span>
+<span id="cb45-31"><a href="#cb45-31" aria-hidden="true" tabindex="-1"></a>       <span class="at">subtitle =</span> <span class="st">"Adjusted for person type and each other; 95% CIs"</span>,</span>
+<span id="cb45-32"><a href="#cb45-32" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"Odds ratio (log scale)"</span>, <span class="at">y =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
+<span id="cb45-33"><a href="#cb45-33" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
 <div>
@@ -2226,46 +2194,12 @@ dbl (3): injured_or_killed, deaths, pct_killed
 </div>
 </div>
 </div>
-<div class="cell">
-<details class="code-fold">
-<summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb49"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
-<span id="cb49-2"><a href="#cb49-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(broom)</span>
-<span id="cb49-3"><a href="#cb49-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb49-4"><a href="#cb49-4" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> analysis <span class="sc">|&gt;</span></span>
-<span id="cb49-5"><a href="#cb49-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(injured_or_killed) <span class="sc">|&gt;</span> <span class="co">#filter_out(pre_crash %in% "No Damage","Other") |&gt;</span></span>
-<span id="cb49-6"><a href="#cb49-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(pre_crash) <span class="sc">|&gt;</span> <span class="fu">filter</span>(<span class="fu">n</span>() <span class="sc">&gt;=</span> <span class="dv">600</span>) <span class="sc">|&gt;</span> <span class="fu">ungroup</span>() <span class="sc">|&gt;</span>     </span>
-<span id="cb49-7"><a href="#cb49-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(point_of_impact) <span class="sc">|&gt;</span> <span class="fu">filter</span>(<span class="fu">n</span>() <span class="sc">&gt;=</span> <span class="dv">666</span>) <span class="sc">|&gt;</span> <span class="fu">ungroup</span>() <span class="sc">|&gt;</span></span>
-<span id="cb49-8"><a href="#cb49-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">pre_crash =</span> <span class="fu">fct_relevel</span>(pre_crash, <span class="st">"Going Straight Ahead"</span>),</span>
-<span id="cb49-9"><a href="#cb49-9" aria-hidden="true" tabindex="-1"></a>         <span class="at">point_of_impact =</span> <span class="fu">fct_relevel</span>(point_of_impact, <span class="st">"Center Front End"</span>))</span>
-<span id="cb49-10"><a href="#cb49-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb49-11"><a href="#cb49-11" aria-hidden="true" tabindex="-1"></a>m <span class="ot">&lt;-</span> <span class="fu">glm</span>(killed <span class="sc">~</span> person_type <span class="sc">+</span> pre_crash <span class="sc">+</span> point_of_impact,</span>
-<span id="cb49-12"><a href="#cb49-12" aria-hidden="true" tabindex="-1"></a>         <span class="at">data =</span> d, <span class="at">family =</span> binomial)</span>
-<span id="cb49-13"><a href="#cb49-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb49-14"><a href="#cb49-14" aria-hidden="true" tabindex="-1"></a>or_data <span class="ot">&lt;-</span> <span class="fu">tidy</span>(m, <span class="at">conf.int =</span> <span class="cn">TRUE</span>, <span class="at">exponentiate =</span> <span class="cn">TRUE</span>) <span class="sc">|&gt;</span></span>
-<span id="cb49-15"><a href="#cb49-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">str_detect</span>(term, <span class="st">"^pre_crash|^point_of_impact"</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb49-16"><a href="#cb49-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">variable =</span> <span class="fu">if_else</span>(<span class="fu">str_detect</span>(term, <span class="st">"^pre_crash"</span>),</span>
-<span id="cb49-17"><a href="#cb49-17" aria-hidden="true" tabindex="-1"></a>                            <span class="st">"Pre-crash action"</span>, <span class="st">"Point of impact"</span>),</span>
-<span id="cb49-18"><a href="#cb49-18" aria-hidden="true" tabindex="-1"></a>         <span class="at">term =</span> <span class="fu">str_remove</span>(term, <span class="st">"^pre_crash|^point_of_impact"</span>))</span>
-<span id="cb49-19"><a href="#cb49-19" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb49-20"><a href="#cb49-20" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(or_data, <span class="fu">aes</span>(estimate, <span class="fu">reorder</span>(term, estimate))) <span class="sc">+</span></span>
-<span id="cb49-21"><a href="#cb49-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="dv">1</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>) <span class="sc">+</span></span>
-<span id="cb49-22"><a href="#cb49-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_pointrange</span>(<span class="fu">aes</span>(<span class="at">xmin =</span> conf.low, <span class="at">xmax =</span> conf.high)) <span class="sc">+</span></span>
-<span id="cb49-23"><a href="#cb49-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span> variable, <span class="at">scales =</span> <span class="st">"free_y"</span>, <span class="at">ncol =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
-<span id="cb49-24"><a href="#cb49-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_log10</span>() <span class="sc">+</span></span>
-<span id="cb49-25"><a href="#cb49-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Odds of being killed, relative to Going Straight / Center Front End"</span>,</span>
-<span id="cb49-26"><a href="#cb49-26" aria-hidden="true" tabindex="-1"></a>       <span class="at">subtitle =</span> <span class="st">"Adjusted for person type and each other; 95% CIs"</span>,</span>
-<span id="cb49-27"><a href="#cb49-27" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"Odds ratio (log scale)"</span>, <span class="at">y =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
-<span id="cb49-28"><a href="#cb49-28" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-<div class="cell-output-display">
-<div>
-<figure class="figure">
-<p><img src="individual_report_files/figure-html/unnamed-chunk-12-1.png" class="img-fluid figure-img" width="672"></p>
-</figure>
-</div>
-</div>
-</div>
+<p>Finally, here is an odds ratio plot for both pre-crash action and point of impact. This is the odds of being killed, relative to going straight / center front end. The dashed line at 1.0 means that there is no difference from the reference. The reference being going straight, and a point of impact at the center front end. If an interval (solid horizontal line left of a point) is entirely to the left of 1.0, it means that the odds of death are lower than the reference. Similarly, if an interval is entirely to the right of the 1.0, the odds of death are higher. Intervals at 1.0 have no difference.</p>
+<p>In addition to the position of the confidence intervals, the length of them are important too, as the length indicates certainty. A longer line has fewer deaths associated with the that action or impact point, thus a longer line shows an uncertain estimate.</p>
+<p>After filtering for the top pre-crash actions (only actions that had deaths over 600), the odds ratio plot filtered down to four actions. Looking at this odds ratio plot for pre-crash action, all of the top actions besides backing have their dots AND confidence intervals completely to the left of the reference (going straight). This means that the odds of death for these specific pre-crash actions were lower than the reference and that the difference between each of these actions and the reference are large enough that it’s unlikely that the difference to due to chance. Meanwhile, backing has long intervals that cross 1.0 both to the left and right. The exceptionally long intervals mean that the estimate is uncertain, since there are fewer deaths associated with backing.</p>
+<p>After filtering out points of impacts with less than 666 deaths and taking out “Other” and “No Damage” from the impact points, The odds ratio plot for point of impact shows different results. right front bumper stands out the most, as it almost completely cross 1.0, with only a small bit of the left confidence interval remaining to the left of 1.0.</p>
+<p>Overall, pre-crash action predicts severity better than point of impact. After adjusting point of impact, left and right turns have less odds of dying as both of these actions are too far left from 1. On the other hand, the confidence intervals of both right and left front bumper impacts cross 1.0 but both lines are quite short, and they overlap each other so it seems that they are indistinguishable from each other. The rest of the points of impact are associated with not enough deaths so it would be hard to conclude anything from those.</p>
+</section>
 <section id="ai-usage-statement" class="level2">
 <h2 class="anchored" data-anchor-id="ai-usage-statement">AI Usage Statement</h2>
 <div class="callout callout-style-default callout-note callout-titled" title="AI Usage Statement">
