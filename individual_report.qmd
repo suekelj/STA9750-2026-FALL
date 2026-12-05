@@ -1,0 +1,637 @@
+---
+title: "individual report"
+author: "suekelj"
+editor:
+    mode: source
+format:
+    html:
+        code-fold: true
+---
+
+## 2000 to 2500 words 
+## summarizing work on the individual specific question(s)
+
+## Load Datasets
+```{r}
+library(httr2)
+library(tidyverse)
+library(fs)
+library(gt)
+library(scales)
+library(shiny)
+
+DATA_DIR <- fs::path("data", "collisions")
+fs::dir_create(DATA_DIR, recurse = TRUE)
+
+load_nyc_collisions <- function(dataset_id, name,
+                                start = "2019-01-01", end = "2026-01-01",
+                                select_cols = NULL, page_size = 50000) {
+  
+  csv_file <- fs::path(DATA_DIR, paste0(name, ".csv"))
+  
+  # 1. Use the cached copy if it exists
+  if (!fs::file_exists(csv_file)) {
+    
+    base_url <- paste0("https://data.cityofnewyork.us/resource/", dataset_id, ".csv")
+    
+    # Server-side date filter: start <= crash_date < end
+    where_clause <- sprintf(
+      "crash_date >= '%sT00:00:00' AND crash_date < '%sT00:00:00'", start, end
+    )
+    
+    pages  <- list()
+    offset <- 0
+    
+    # 2. Page through the API
+    repeat {
+      req <- request(base_url) |>
+        req_url_query(
+          `$where`  = where_clause,
+          `$order`  = ":id",        # stable ordering so pages don't overlap or skip rows
+          `$limit`  = page_size,
+          `$offset` = offset
+        )
+      
+      # Optionally download only some columns
+      if (!is.null(select_cols)) {
+        req <- req |> req_url_query(`$select` = paste(select_cols, collapse = ","))
+      }
+      
+      page <- req |>
+        req_timeout(180) |>
+        req_retry(max_tries = 3) |>
+        req_perform() |>
+        resp_body_string() |>
+        read_csv(col_types = cols(.default = col_character()))
+      
+      pages[[length(pages) + 1]] <- page
+      message(sprintf("%s: downloaded %s rows", name,
+                      format(offset + nrow(page), big.mark = ",")))
+      
+      if (nrow(page) < page_size) break     # short page = end of data
+      offset <- offset + page_size
+      Sys.sleep(0.5)                        # be polite to the server
+    }
+    
+    # 3. Combine and save
+    bind_rows(pages) |> write_csv(csv_file)
+  }
+  
+  read_csv(csv_file, show_col_types = FALSE)
+}
+
+crashes  <- load_nyc_collisions("h9gi-nx95", "crashes")
+vehicles <- load_nyc_collisions("bm4k-52h4", "vehicles")
+persons  <- load_nyc_collisions("f55k-p6yu", "persons")
+
+
+
+
+
+
+# download persons dataset
+DATA_DIR <- fs::path("data", "collisions")
+fs::dir_create(DATA_DIR, recurse = TRUE)
+
+load_nyc_collisions_chunked <- function(dataset_id, name,
+                                        start = "2019-01-01", end = "2026-01-01",
+                                        select_cols = NULL, page_size = 50000) {
+  
+  final_file <- fs::path(DATA_DIR, paste0(name, ".csv"))
+  
+  if (!fs::file_exists(final_file)) {
+    
+    chunk_dir <- fs::path(DATA_DIR, paste0(name, "_chunks"))
+    fs::dir_create(chunk_dir)
+    
+    base_url <- paste0("https://data.cityofnewyork.us/resource/", dataset_id, ".csv")
+    
+    # Month boundaries: each chunk is [month_start, next_month_start)
+    bounds <- seq(as.Date(start), as.Date(end), by = "month")
+    if (tail(bounds, 1) < as.Date(end)) bounds <- c(bounds, as.Date(end))
+    
+    for (i in seq_len(length(bounds) - 1)) {
+      
+      chunk_file <- fs::path(chunk_dir, paste0(name, "_", format(bounds[i], "%Y-%m"), ".csv"))
+      if (fs::file_exists(chunk_file)) next          # already downloaded: skip
+      
+      where_clause <- sprintf(
+        "crash_date >= '%sT00:00:00' AND crash_date < '%sT00:00:00'",
+        bounds[i], bounds[i + 1]
+      )
+      
+      pages  <- list()
+      offset <- 0
+      
+      repeat {
+        req <- request(base_url) |>
+          req_url_query(
+            `$where`  = where_clause,
+            `$order`  = ":id",
+            `$limit`  = page_size,
+            `$offset` = offset
+          )
+        
+        if (!is.null(select_cols)) {
+          req <- req |> req_url_query(`$select` = paste(select_cols, collapse = ","))
+        }
+        
+        page <- req |>
+          req_timeout(120) |>
+          req_retry(max_tries = 5, retry_on_failure = TRUE, backoff = \(n) 2^n) |>
+          req_perform() |>
+          resp_body_string() |>
+          read_csv(col_types = cols(.default = col_character()))
+        
+        pages[[length(pages) + 1]] <- page
+        if (nrow(page) < page_size) break
+        offset <- offset + page_size
+        Sys.sleep(0.3)
+      }
+      
+      bind_rows(pages) |> write_csv(chunk_file)      # save this month before moving on
+      message(sprintf("%s: finished %s", name, format(bounds[i], "%Y-%m")))
+      Sys.sleep(0.3)
+    }
+    
+    # Combine all monthly chunks into the final cached file
+    fs::dir_ls(chunk_dir, glob = "*.csv") |>
+      map(\(f) read_csv(f, col_types = cols(.default = col_character()))) |>
+      bind_rows() |>
+      write_csv(final_file)
+  }
+  
+  read_csv(final_file, show_col_types = FALSE)
+}
+
+persons <- load_nyc_collisions_chunked("f55k-p6yu", "persons")
+
+
+
+
+
+glimpse(vehicles)
+glimpse(crashes)
+glimpse(persons)
+
+veh_rows <- nrow(vehicles)
+crashes_rows <- nrow(crashes)
+persons_rows <- nrow(persons)
+
+```
+Because of how large these datasets are, we had to filter the date first, and then the initial downloading of these three datasets had to be split into two parts: the first chunk of code downloads the vehicles and crashes, and the second chunk is only used for downloading the persons dataset by month. The first chunk of code is able to download crashes and vehicles to completion 100% of the time, but there were errors when downloading the persons table, as that table has `{r} persons_rows` rows. The second chunk of code downloads the persons dataset separately by month and then they're all combined into a .csv file (starts downloading from January 2019 and goes month by month until December 2025). 
+
+^ 120 words
+
+
+
+## Preliminary exploration
+``` {r}
+# Do the striking vehicle’s pre-crash action (turning, backing, going straight) and 
+# point of impact predict severity?
+
+# all possible pre crash actions:
+vehicles |> select(pre_crash) |> distinct()
+vehicles |> group_by(pre_crash) |> tally()
+
+# possible points of impact:
+vehicles |> select(point_of_impact) |> distinct()
+vehicles |> group_by(point_of_impact) |> tally()
+
+
+# possible injuries:
+persons |> select(person_injury) |> distinct()
+
+# possible person types:
+persons |> select(person_type) |> distinct()
+
+
+
+# total # of non motorists killed and injured
+total_killed <- persons |> 
+  filter(person_injury=="Killed", person_type != "Occupant") |> 
+  count()
+total_killed
+
+total_injured <- persons |> 
+  filter(person_injury=="Injured", person_type != "Occupant") |> 
+  count()
+total_injured
+
+
+```
+Although not necessary to the analysis, I created these tables as a personal reference just to explore the data that I would be using and the data (specifically the columns) that was needed for my analysis.
+These tables are the preliminary check to see what the possible pre-crash actions, possible points of impact, injuries, and persons types were. 
+Despite the unnecessary tables, it was still helpful to determine what values had to be filtered out and what data set / data column peculiarities I had to be particularly mindful about. As the tables show, there are multiple NA, Others, and Unknown values across the pre-crash, point of impact, person injury, and person type columns. Because these values are of no use for me and might actually skew my analysis, I made sure to filter them out when I started my analysis (in the sections below). 
+The persons data set where the person_type column can be found has data on all the persons involved in a crash, which includes the motorists and occupants of a vehicle, as well as pedestrians and bicyclists. Since I am only interested in injured and killed persons (more specifically Pedestrians and Bicyclists), I filtered out person types that were neither pedestrian nor bicyclist. 
+
+^ 200 words
+
+
+
+## Clean ups and Filters
+
+``` {r}
+# single-vehicle crashes only, so the striking vehicle is unambiguous
+single_veh <- vehicles |>
+  filter(crash_date >= "2019-01-01", crash_date < "2026-01-01") |>
+  add_count(collision_id, name = "n_veh") |>
+  filter(n_veh == 1)
+single_veh
+
+
+analysis <- single_veh |>
+  inner_join(
+    persons |> filter(person_type %in% c("Pedestrian", "Bicyclist")),
+    by = "collision_id"
+  ) |>
+  filter(!is.na(pre_crash), !pre_crash %in% c("Other", "Unspecified"),
+         !is.na(point_of_impact), point_of_impact != "Unspecified") |>
+  mutate(killed = person_injury == "Killed",
+         injured_or_killed = person_injury %in% c("Injured", "Killed"))
+analysis <- analysis |> filter_out(pre_crash == "Other*")
+
+
+# severity rate by pre-crash action
+pre_crash_severity <- analysis |>
+  filter(injured_or_killed) |>
+  group_by(pre_crash) |>
+  summarize(num_injured_or_killed = n(), pct_killed = mean(killed), .groups = "drop") |>
+  arrange(desc(pct_killed))
+analysis_table <- pre_crash_severity |>
+  mutate(num_injured_or_killed = comma(num_injured_or_killed), 
+         pct_killed = percent(pct_killed, accuracy=.01)) |> 
+  gt()
+analysis_table
+```
+... 
+For further analysis from here onwards, I filter the number of pedestrians and cyclists killed and injured to at least 100. Even though there are interesting pre-crash actions reported, such as *police pursuit*, these lesser injury-causing actions will not be used in further analysis. 
+
+
+
+
+# Pre-crash Analysis
+
+```{r}
+killed_analysis <- analysis |> 
+  filter(person_injury == "Killed") |>
+  group_by(pre_crash) |> 
+  summarize(num_killed=n()) |>
+  filter_out(pre_crash == "Other*") |> arrange(desc(num_killed))
+killed_analysis
+killed_analysis|> 
+  inner_join(pre_crash_severity , join_by(pre_crash == pre_crash))
+
+top_pre_crash <- killed_analysis |> slice_max(num_killed) |> pull(pre_crash)
+top_pre_crash
+```
+killed_analysis is a table I created out of curiosity that just shows number of pedestrians and cyclists that were killed. I made this table specifically to include the number of pedestrians and cyclists killed because I thought the number of injured/killed were rather low, despite having the highest share of pct_killed. 
+It seems that starting in traffic, changing lanes,  merging, and starting from parking were high injury pre-crash actions. _However_ these actions didn't seem to be associated with that many killed pedestrians and cyclists. *`{r} top_pre_crash`* is actually the top pre-crash action that is associated with the highest number of pedestrians/cyclists killed. Thinking about this a little more, it makes sense as it is much easier to speed while going straight, as opposed to turning. In fact, the only pre-crash actions that are associated with the highest number pedestrians/cyclists killed (value that is greater than 9), are going straight ahead, making left turn, backing, and making right turn.
+This finding smashed my original personal hypothesis to pieces: that turning left would be the highest pre-crash action, because in my experience living on both coasts of the US, I often find that drivers seem to never look when they turn, but that is just a personal anecdote.
+
+^ 200 words
+
+
+
+# test - interactive
+``` {r}
+pre_crash_summary <- analysis |>
+  filter(injured_or_killed) |>
+  group_by(pre_crash) |>
+  summarize(n = n(),
+            deaths = sum(killed),
+            pct_killed = mean(killed) * 100,
+            .groups = "drop") |>
+  filter_out(pre_crash %in% c("Other*", "Other", "Unknown"))
+
+write_csv(pre_crash_summary, "pre_crash_summary.csv")
+#pre_crash_summary 
+
+
+#
+
+
+dat <- read_csv("pre_crash_summary.csv")
+max_n <- 25000   # Going Straight Ahead has about 24,342 people
+
+ui <- fluidPage(
+  titlePanel("Share of pedestrians & cyclists killed, by vehicle pre-crash action"),
+  sidebarLayout(
+    sidebarPanel(
+      width = 3,
+      sliderInput("min_n_slider",
+                  "Minimum injured or killed people per action:",
+                  min = 0, max = max_n, value = 600, step = 50),
+      numericInput("min_n_box", "Or type a cutoff:",
+                   value = 600, min = 0, max = max_n, step = 1),
+      helpText("Raise the cutoff to keep only common actions. Lower it to see rare actions, whose rates rest on very few deaths.")
+    ),
+    mainPanel(width = 9, plotOutput("rate_plot", height = "80vh"))
+  )
+)
+
+server <- function(input, output, session) {
+
+  # keep the slider and the text box in sync
+  observeEvent(input$min_n_slider, {
+    updateNumericInput(session, "min_n_box", value = input$min_n_slider)
+  })
+  observeEvent(input$min_n_box, {
+    req(!is.na(input$min_n_box))
+    val <- min(max(input$min_n_box, 0), max_n)   # keep within slider range
+    updateSliderInput(session, "min_n_slider", value = val)
+  })
+
+  # the cutoff the plot uses (the text box, so typed values work)
+  cutoff <- reactive({
+    req(!is.na(input$min_n_box))
+    max(input$min_n_box, 0)
+  })
+
+  output$rate_plot <- renderPlot({
+    d <- dat |> filter(n >= cutoff())
+    validate(need(nrow(d) > 0, "No actions meet this cutoff. Lower the minimum."))
+
+    ggplot(d, aes(x = pct_killed, y = reorder(pre_crash, pct_killed))) +
+      geom_col(fill = "forestgreen") +
+      geom_text(aes(label = paste0("n = ", comma(n), " (", deaths, " killed)")),
+                hjust = -0.1, size = 3.5) +
+      scale_x_continuous(expand = expansion(mult = c(0, 0.3))) +
+      labs(title = "Share of pedestrians & cyclists killed,\nby vehicle pre-crash action",
+           subtitle = paste0("NYC, Jan 2019 to Jan 2026; single-vehicle crashes only; ",
+                             "actions with at least ", comma(cutoff()), " people shown"),
+           x = "% killed (among injured or killed)", y = NULL) +
+      theme_minimal(base_size = 14)
+  })
+}
+
+shinyApp(ui, server)
+
+```
+This interactive plot displays the share of pedestrians & cyclists killed, by vehicle pre-crash action in New York City between January 1 2019 to January 1 2026. 
+I originally did not have a filter to drop the pre-crash actions that were too uncommon and had smaller pct_killed values. Without the filter, the plot showed all possible pre-crash action, same as the pre-crash action table mentioned previously, in the Preliminary Exploration section. Because some of these actions were too small, I decided to drop them from the plot by setting up a filter that filtered out the pre-crash actions that had an n value (number of injured or killed pedestrians and cyclists) of less than 30. I played around with the filter and settled on n=600 as that left us with the top five pre-crash actions that were associated with the most pedestrians and cyclists injured and killed. 
+Even though filtering out the small values made for a nicer easier to read plot, I wanted to also be flexible with which pre-crash actions to display, so I decided that the interactive plot would provide a little more context and perspective. 
+
+^ 187 words
+
+
+```{r}
+
+# whiskers; confidence interval of share of pedestrians and cyclists killed by each pre-crash action
+plot_data <- pre_crash_summary |>
+  mutate(p = pct_killed / 100,
+         se = sqrt(p * (1 - p) / n),
+         lo = pmax(0, p - 1.96 * se) * 100,
+         hi = (p + 1.96 * se) * 100)
+
+ggplot(plot_data, aes(x = pct_killed, y = reorder(pre_crash, pct_killed))) +
+  geom_pointrange(aes(xmin = lo, xmax = hi)) +
+  labs(title = "Share killed by vehicle pre-crash action (95% CI)",
+       x = "% killed (among killed or injured)", y = NULL) +
+  theme_minimal()
+```
+This chart also shows, for each pre-crash action, the percent of killed or injured pedestrians and cyclists who died. Each percent is an estimate depicted by a plot point. The lines that extend from the points are the confidence intervals. A plot point with a shorter line means that there is a lot of data for that pre-crash action, so the estimate for that action is more precise. A longer line means there's less certainty and possibly less data points.
+For this plot, the normal approximation was used [estimate +- (1.96 * standard error)]. Because the normal approximation was used to calculate the confidence intervals, this is more reliable and more precise for pre-crash actions that have more data (such as Going Straight, Right Turn, Left Turn, and backing), but it gets less reliable and less precise for smaller actions, as seen with the last few pre-crash actions at the bottom of the plot.
+
+^ 150 words
+
+
+
+
+
+
+# Point of Impact Analyses
+
+``` {r}
+impact_summary <- analysis |>
+  filter(injured_or_killed) |>
+  filter_out(point_of_impact %in% c("No Damage", "Other")) |>
+  group_by(point_of_impact) |>
+  summarize(injured_or_killed = n(),
+            deaths = sum(killed),
+            pct_killed = mean(killed) * 100,
+            .groups = "drop")
+
+write_csv(impact_summary, "impact_summary.csv") # write into csv for interactive plot use
+
+impact_summary |> 
+  mutate(injured_or_killed = comma(injured_or_killed), 
+         pct_killed=comma(pct_killed, accuracy=.001)) |>
+  gt()
+
+top_impact <- impact_summary |> slice_max(injured_or_killed) |> pull(point_of_impact)
+# top_impact
+top_impact_injured_killed <- impact_summary |> slice_max(injured_or_killed) |> pull(injured_or_killed) |> comma()
+top_impact_deaths <- impact_summary |> slice_max(injured_or_killed) |> pull(deaths)
+top_impact_pct_killed <- impact_summary |> slice_max(injured_or_killed) |> pull(pct_killed)
+```
+For this table, I wanted to analyze which impact points were associated with higher severity (e.g., front vs. side vs. rear of a vehicle). I made sure to filter out vehicles that had no damage reported and the ones whose point of impact is reported as "other". 
+The point of impact associated with the most pedestrian and cyclist injury or death is `{r} top_impact`, with `{r} top_impact_injured_killed` pedestrians and cyclist injured or killed and a share of `{r} top_impact_pct_killed`. `{r} top_impact_deaths` people of the `{r} top_impact_injured_killed` injured or killed were killed. 
+Front impact points were associated with higher severity. In fact, all impact points that were associated with the highest number of injured or killed pedestrians and cyclists (over 1000) were all the fronts, and one back. This makes sense because as previously mentioned, the pre-crash actions that's associated with the most pedestrian and cyclist injury or death was from going straight.
+
+
+ ^ 160 words
+
+
+```{r}
+
+dat <- read_csv("impact_summary.csv")
+max_n <- 20000
+
+ui <- fluidPage(
+  titlePanel("Share of pedestrians & cyclists killed, by point of impact"),
+  sidebarLayout(
+    sidebarPanel(
+      width = 3,
+      sliderInput("min_n_slider",
+                  "Minimum injured or killed people per impact point:",
+                  min = 0, max = max_n, value = 666, step = 50),
+      numericInput("min_n_box", "Or type a cutoff:",
+                   value = 666, min = 0, max = max_n, step = 1),
+      helpText("Raise the cutoff to keep only common impact points. Lower it to see rare ones, whose rates rest on very few deaths.")
+    ),
+    mainPanel(width = 9, plotOutput("rate_plot", height = "80vh"))
+  )
+)
+
+server <- function(input, output, session) {
+
+  # keep the slider and the text box in sync
+  observeEvent(input$min_n_slider, {
+    updateNumericInput(session, "min_n_box", value = input$min_n_slider)
+  })
+  observeEvent(input$min_n_box, {
+    req(!is.na(input$min_n_box))
+    val <- min(max(input$min_n_box, 0), max_n)   # keep within slider range
+    updateSliderInput(session, "min_n_slider", value = val)
+  })
+
+  # the cutoff the plot uses (the text box, so typed values work)
+  cutoff <- reactive({
+    req(!is.na(input$min_n_box))
+    max(input$min_n_box, 0)
+  })
+
+  output$rate_plot <- renderPlot({
+    d <- dat |> filter(n >= cutoff())
+    validate(need(nrow(d) > 0, "No impact points meet this cutoff. Lower the minimum."))
+
+    ggplot(d, aes(x = pct_killed, y = reorder(point_of_impact, pct_killed))) +
+      geom_col(fill = "darkorange") +
+      geom_text(aes(label = paste0("n = ", comma(n), " (", deaths, " killed)")),
+                hjust = -0.1, size = 3.5) +
+      scale_x_continuous(expand = expansion(mult = c(0, 0.3))) +
+      labs(title = "Share killed by point of impact",
+           subtitle = paste0("NYC, Jan 2019 to Jan 2026; single-vehicle crashes only; ",
+                             "impact points with at least ", comma(cutoff()), " people shown"),
+           x = "% killed (among injured or killed)", y = NULL) +
+      theme_minimal(base_size = 14)
+  })
+}
+
+shinyApp(ui, server)
+
+```
+Here I have another interactive plot similar to the one above, but made for point of impact. 
+
+
+
+A heatmap to test pre-crash action with point of impact:
+```{r}
+
+# heatmap
+heat <- analysis |>
+  filter(injured_or_killed) |>
+  filter_out(point_of_impact %in% c("No Damage", "Other", "Unknown")) |>
+  group_by(pre_crash, point_of_impact) |>
+  summarize(n = n(),
+            deaths = sum(killed),
+            pct_killed = mean(killed) * 100,
+            .groups = "drop") |>
+  filter(n >= 100) |>                                     # state this cutoff on the slide
+  mutate(pre_crash = fct_reorder(pre_crash, n, sum),      # biggest action at the top
+         point_of_impact = fct_reorder(point_of_impact, n, sum, .desc = TRUE),
+         dark_tile = pct_killed < max(pct_killed) / 2)    # for text color
+
+
+heat |> ggplot(aes(point_of_impact, pre_crash, fill = pct_killed)) +
+  geom_tile(color = "white") +
+  geom_text(aes(label = paste0(comma(n), "\n(", deaths, ")"),
+                color = dark_tile),
+            size = 3, lineheight = 0.9) +
+  scale_fill_viridis_c() +
+  scale_color_manual(values = c("black", "white"), guide = "none") +
+  labs(title = "Share killed by pre-crash action and point of impact",
+       subtitle = "Blank tiles have fewer than 100 injured or killed people",
+       fill = "% killed", x = "Point of impact", y = "Pre-crash action") +
+  theme_minimal()+
+  scale_x_discrete(guide = guide_axis(angle = 45))
+
+
+```
+Out of curiosity, I wanted to see the combination of pre-crash action and point of impact. The plot above is a heatmap that combines both variables to test both the action and point of impact in a single model.
+
+Each square is a pre-crash action and a point of impact. The colors represent the percent of killed or injured pedestrians and cyclists who died. The top numbers represent how many people are in that square, and the numbers in the parentheses are how many people in the square died. The yellow squares represent a combination with a higher share of fatality and a dark blue / navy square has a low share of fatalities.
+
+Same as the previous plots, I filtered the value of n (number of injured and killed pedestrians and cyclists) to 100 as any number lower than that would make smaller pre-crash action-point of impact combinations appear as if it has a higher share in fatality, even if doesn't. Because of the filter, there are several more squares that are not plotted on this heatmap. The intersections on the heatmap that do not have a square are the combinations that either have less than 100 people (these have already been filtered out), or have no people at all (ex. If going straight ahead, the point of impact would _probably_ not be the left rear bumper. See the uppermost right corner of the heatmap.) 
+
+Looking at the heatmap, it is no surprise that the brightest boxes are ones with the pre-crash action Going Straight Ahead, with front end or front bumper as points of impacts. 
+
+^ 250 words
+
+
+Who is hurt in the pre-crash actions with the most deaths?
+``` {r}
+top_pre_crash <- analysis |>
+  filter(injured_or_killed) |>
+  group_by(pre_crash) |>
+  summarize(n = n(), deaths = sum(killed), pct_killed = mean(killed) * 100) |>
+  arrange(desc(deaths)) |>
+  slice_head(n = 3) |>
+  pull(pre_crash)
+#top_pre_crash
+who <- analysis |>
+  filter(injured_or_killed,
+         pre_crash %in% top_pre_crash)
+who |>
+  count(pre_crash, person_type) |>
+  mutate(pre_crash = factor(pre_crash, levels = top_pre_crash)) |>
+  ggplot(aes(person_type, n, fill = person_type)) +
+  geom_col(show.legend = FALSE) +
+  geom_text(aes(label = scales::comma(n)), vjust = -0.3, size = 3.5) +
+  facet_wrap(~ pre_crash) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.1))) +
+  labs(title = "Who is hurt in the pre-crash actions with the most deaths",
+       subtitle = "Count of injured or killed pedestrians and cyclists",
+       x = NULL, y = "People injured or killed") +
+  theme_minimal()
+
+
+```
+This is another plot I was interested in making, that would compare pre-crash actions and deaths. Same as previous plots, the data has been filtered to only show the top three pre-crash actions, and filtered to show only pedestrians and bicyclists. This is again rather surprising to me because I thought there would be more cyclist deaths, but the number of pedestrian deaths was not shocking. 
+
+
+
+
+
+```{r}
+facted_plot <- analysis |>
+  filter(injured_or_killed,
+         !pre_crash %in% c("Other", "Unknown"),
+         !point_of_impact %in% c("Other", "No Damage"))
+facted_plot |>
+  filter(pre_crash %in% top_pre_crash) |>
+  group_by(pre_crash, point_of_impact) |>
+  summarize(n = n(), pct_killed = mean(killed) * 100, .groups = "drop") |>
+  filter(n >= 30) |>
+  ggplot(aes(pct_killed, reorder(point_of_impact, pct_killed))) +
+  geom_col(fill = "pink", width=.5) +
+  facet_wrap(~ pre_crash, scales = "free_y") +
+  labs(x = "% killed", y = NULL) +
+  theme_minimal()+
+  theme(panel.spacing = unit(0.2, "lines"))
+```
+
+
+```{r}
+library(tidyverse)
+library(broom)
+
+d <- analysis |>
+  filter(injured_or_killed) |> #filter_out(pre_crash %in% "No Damage","Other") |>
+  group_by(pre_crash) |> filter(n() >= 600) |> ungroup() |>     
+  group_by(point_of_impact) |> filter(n() >= 666) |> ungroup() |>
+  mutate(pre_crash = fct_relevel(pre_crash, "Going Straight Ahead"),
+         point_of_impact = fct_relevel(point_of_impact, "Center Front End"))
+
+m <- glm(killed ~ person_type + pre_crash + point_of_impact,
+         data = d, family = binomial)
+
+or_data <- tidy(m, conf.int = TRUE, exponentiate = TRUE) |>
+  filter(str_detect(term, "^pre_crash|^point_of_impact")) |>
+  mutate(variable = if_else(str_detect(term, "^pre_crash"),
+                            "Pre-crash action", "Point of impact"),
+         term = str_remove(term, "^pre_crash|^point_of_impact"))
+
+ggplot(or_data, aes(estimate, reorder(term, estimate))) +
+  geom_vline(xintercept = 1, linetype = "dashed") +
+  geom_pointrange(aes(xmin = conf.low, xmax = conf.high)) +
+  facet_wrap(~ variable, scales = "free_y", ncol = 1) +
+  scale_x_log10() +
+  labs(title = "Odds of being killed, relative to Going Straight / Center Front End",
+       subtitle = "Adjusted for person type and each other; 95% CIs",
+       x = "Odds ratio (log scale)", y = NULL) +
+  theme_minimal()
+
+```
+
+
+
+
+## AI Usage Statement
+::: {.callout-note title="AI Usage Statement" collapse="true"}
+
+Claude was used to download and import data from NYC OpenData, build the interactive plots, generate the heatmap, the faceted plot, the action vs impact point vs person plot, odds ratio plot, and confidence interval plot.
+
+:::
+
