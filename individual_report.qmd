@@ -191,40 +191,57 @@ Because of how large these datasets are, we had to filter the date first, and th
 
 ## Preliminary exploration
 ``` {r}
-# Do the striking vehicle’s pre-crash action (turning, backing, going straight) and 
-# point of impact predict severity?
 
-# all possible pre crash actions:
-vehicles |> select(pre_crash) |> distinct()
-vehicles |> group_by(pre_crash) |> tally()
+count_table <- function(data, var, label, title) {
+  data |>
+    count({{ var }}, name = "n", sort = TRUE) |>
+    rename(category = 1) |>
+    mutate(category = replace_na(as.character(category), "(missing)"),
+           pct = n / sum(n)) |>
+    gt() |>
+    tab_header(title = title) |>
+    cols_label(category = label, n = "Count", pct = "% of rows") |>
+    fmt_number(columns = n, decimals = 0, use_seps = TRUE) |>
+    fmt_percent(columns = pct, decimals = 1) |>
+    cols_align(align = "left", columns = category) |>
+    tab_style(style = cell_text(weight = "bold"),
+              locations = cells_column_labels()) |>
+    tab_source_note(paste0("Total rows: ", format(nrow(data), big.mark = ","))) |>
+    opt_row_striping() |>
+    tab_options(table.font.size = 14, heading.title.font.size = 16)
+}
 
-# possible points of impact:
-vehicles |> select(point_of_impact) |> distinct()
-vehicles |> group_by(point_of_impact) |> tally()
+# all possible pre crash actions and their counts
+count_table(vehicles, pre_crash, "Pre-crash action",
+            "Vehicle pre-crash actions")
 
+# possible points of impact
+count_table(vehicles, point_of_impact, "Point of impact",
+            "Vehicle points of impact")
 
-# possible injuries:
-persons |> select(person_injury) |> distinct()
+# possible injuries
+count_table(persons, person_injury, "Injury outcome",
+            "Person injury outcomes")
 
-# possible person types:
-persons |> select(person_type) |> distinct()
-
+# possible person types
+count_table(persons, person_type, "Person type",
+            "Person types")
 
 
 # total # of non motorists killed and injured
 total_killed <- persons |> 
   filter(person_injury=="Killed", person_type != "Occupant") |> 
   count()
-total_killed
+# total_killed
 
 total_injured <- persons |> 
   filter(person_injury=="Injured", person_type != "Occupant") |> 
   count()
-total_injured
+# total_injured
 
 
 ```
-Although not necessary to the analysis, I created these tables as a personal reference just to explore the data that I would be using and the data (specifically the columns) that was needed for my analysis.
+Although not necessary to the analysis, I created these tables as a personal reference just to get an idea of the data that I would be using and explore the data (specifically the columns) that was needed for my analysis.
 These tables are the preliminary check to see what the possible pre-crash actions, possible points of impact, injuries, and persons types were. 
 Despite the unnecessary tables, it was still helpful to determine what values had to be filtered out and what data set / data column peculiarities I had to be particularly mindful about. As the tables show, there are multiple NA, Others, and Unknown values across the pre-crash, point of impact, person injury, and person type columns. Because these values are of no use for me and might actually skew my analysis, I made sure to filter them out when I started my analysis (in the sections below). 
 The persons data set where the person_type column can be found has data on all the persons involved in a crash, which includes the motorists and occupants of a vehicle, as well as pedestrians and bicyclists. Since I am only interested in injured and killed persons (more specifically Pedestrians and Bicyclists), I filtered out person types that were neither pedestrian nor bicyclist. 
@@ -232,8 +249,6 @@ The persons data set where the person_type column can be found has data on all t
 ^ 200 words
 
 
-
-## Clean ups and Filters
 
 # Pre-crash Analysis
 
@@ -325,11 +340,12 @@ top_pre_crash <- killed_analysis |> slice_max(num_killed) |> pull(pre_crash)
 For further analysis from here onwards, I filter the number of pedestrians and cyclists killed and injured to at least 100. Even though there are interesting pre-crash actions reported, such as *police pursuit*, these lesser injury-causing actions will not be used in further analysis. 
 
 killed_analysis_table is a table I created out of curiosity that just shows number of pedestrians and cyclists that were killed. I made this table specifically to include the number of pedestrians and cyclists killed because I thought the number of injured/killed were rather low, despite having the highest share of pct_killed. 
-It seems that starting in traffic, changing lanes,  merging, and starting from parking were high injury pre-crash actions. _However_ these actions didn't seem to be associated with that many killed pedestrians and cyclists. *`{r} top_pre_crash`* is actually the top pre-crash action that is associated with the highest number of pedestrians/cyclists killed. Thinking about this a little more, it makes sense as it is much easier to speed while going straight, as opposed to turning. In fact, the only pre-crash actions that are associated with the highest number pedestrians/cyclists killed (value that is greater than 9), are going straight ahead, making left turn, backing, and making right turn.
 
-This finding smashed my original personal hypothesis to pieces: that turning left would be the highest pre-crash action, because in my experience living on both coasts of the US, I often find that drivers seem to never look when they turn, but that is just a personal anecdote.
+It seems that starting in traffic, changing lanes,  merging, and starting from parking were high injury pre-crash actions. _However_ these actions didn't seem to be associated with that many killed pedestrians and cyclists. *`{r} top_pre_crash`* is actually the top pre-crash action that is associated with the highest number of pedestrians/cyclists killed. Thinking about this a little more, it makes sense as it is much easier to speed while going straight, as opposed to turning. In fact, the only pre-crash actions that are associated with the highest number pedestrians/cyclists killed (10 or more), are going straight ahead, making left turn, backing, and making right turn.
 
-^ 200 words
+This finding confirmed my original personal hypothesis: that driving straight would be the highest pre-crash action, as I feel it's easier to speed when driving straight, and because driving straight can be monotonous enough that a driver may start to drop their guard due to the lack of turns/curves in a road to break apart the monotony of going straight. But that hypothesis can't be proven in this analysis. 
+
+^ 270 words
 
 
 
@@ -337,6 +353,7 @@ This finding smashed my original personal hypothesis to pieces: that turning lef
 ```{r}
 pre_crash_min <- 600
 impact_point_min <- 666
+impact_point_min2 <- 300
 
 
 pre_crash_summary <- analysis |>
@@ -374,10 +391,12 @@ I originally did not have a filter to drop the pre-crash actions that were too u
 ^ 140 words
 
 
+
+# Confidence Intervals - Pre-Crash Actions
 ```{r}
 
-# whiskers; confidence interval of share of pedestrians and cyclists killed by each pre-crash action
-plot_data <- pre_crash_summary |>
+# confidence interval of share of pedestrians and cyclists killed by each pre-crash action
+plot_data <- pre_crash_summary |> # filter(n > 300) |>
   mutate(p = pct_killed / 100,
          se = sqrt(p * (1 - p) / n),
          lo = pmax(0, p - 1.96 * se) * 100,
@@ -388,12 +407,12 @@ ggplot(plot_data, aes(x = pct_killed, y = reorder(pre_crash, pct_killed))) +
   labs(title = "Share killed by vehicle pre-crash action (95% CI)",
        x = "% killed (among killed or injured)", y = NULL) +
   theme_minimal()
+
+
 ```
-Kind of similar to the plot above, lines are as important as the dots. The dots represent the percent of injured and killed pedestrians and cyclists who died, and the lines are the range of shares of fatalities. The lines that extend from the points are the 95% confidence intervals. A plot point with a shorter line means that there is a lot of data for that pre-crash action, so the estimate for that action is more precise. A longer line means there's less certainty and possibly less data points. In other words, a shorter line is a more precise estimate, while a longer line is a confidence interval that is less precise.
+Out of curiosity, I wanted to calculate the confidence intervals. For this plot, the normal approximation was used [estimate +- (1.96 * standard error)]. The dots represent the percent of injured and killed pedestrians and cyclists who died, and the lines are the range of shares of fatalities. The lines that extend from the points are the 95% confidence intervals. A plot point with a shorter line means that there is more data for that pre-crash action, so the estimate for that action is more precise. A longer line means there's less certainty and possibly less data points. In other words, a shorter line is a more precise estimate, while a longer line is a confidence interval that is less precise (it has a larger range to capture more possible values).
 
-For this plot, the normal approximation was used [estimate +- (1.96 * standard error)]. Many of the pre-crash actions have a rather small number of injury and deaths and/or low rates of death, and since using a normal approximation is rather unreliable for small samples, I wanted to run this again with a filter to filter out the pre-crash actions with less than 30 deaths. 
-
-Because the normal approximation was used to calculate the confidence intervals, this is more reliable and more precise for pre-crash actions that have more data (such as Going Straight, Right Turn, Left Turn, and backing), but it gets less reliable and less precise for smaller actions, as seen with the last few pre-crash actions at the bottom of the plot. I did not filter out the lesser injury-causing pre-crash actions in this plot to highlight just how big the differences are between the high injury/high death causing pre-crash actions and the lower pre-crash actions.
+Because the normal approximation was used to calculate the confidence intervals, this is really only reliable and more precise for pre-crash actions that have more data (such as `{r} top_pre_crash`, Right Turn, Left Turn, and backing), and less reliable and precise for smaller actions, as seen with the last few pre-crash actions at the bottom of the plot. I did not filter out the lesser injury-causing pre-crash actions in this plot to highlight just how big the differences are between the high injury/high death causing pre-crash actions and the lower pre-crash actions.
 
 
 ^ 260 words
@@ -402,10 +421,8 @@ Because the normal approximation was used to calculate the confidence intervals,
 
 ```{r}
 
-library(tidyverse)
-
-ci_data <- pre_crash_summary |>
-  filter(n >= pre_crash_min) |>
+ci_data <- pre_crash_summary |> 
+  filter(n >= impact_point_min) |>
   rowwise() |>
   mutate(ci = list(prop.test(deaths, n, correct = FALSE)$conf.int),
          lower = ci[1] * 100,
@@ -422,11 +439,13 @@ ggplot(ci_data, aes(x = pct_killed, y = reorder(pre_crash, pct_killed))) +
        x = "% killed (among injured or killed)", y = NULL) +
   theme_minimal()
 
+
+
 ```
-Similar to the other dot and whisker plot, this chart also shows, for each pre-crash action, the percent of killed or injured pedestrians and cyclists who died. The line represents the 95% confidence interval, Like the other whisker plots, judging the line is as important as the dot, and a longer line means that that pre-crash action has less data. The far ends of the left and right of a line are the lowest and highest point, respectively, that fit in the data. 
+This is another confidence interval plot, using a different method but with pretty much the same results as the plot above. The dots are the pct_killed, or the percent of killed or injured pedestrians and cyclists who died, for each pre-crash action. The line, again, represents the 95% confidence interval, A longer line means that that pre-crash action has less data (fewer deaths), and shorter lines have more data. If I used the a filter of `{r} impact_point_min` to filter only for the pre-crash actions with the most deaths, `{r} top_pre_crash` is, as expected, the top pre-crash action and its line is much shorter compared to the other pre-crash actions, except for Making a Left Turn. However, if I use `{r} impact_point_min2` as the filter value, `{r} top_pre_crash` drops down to the second highest pre-crash action, at a very close second. But even if there was no filter and just by looking at the tails on the graph, one can kind of see that any other pre-crash actions that are placed higher than `{r} top_pre_crash` has much longer tails, just like the CI plot above this one. These actions with fewer deaths have larger confidence intervals that can capture more possible values. 
 
 
-^ 150 words
+^ 185 words
 
 
 
@@ -554,7 +573,9 @@ ggplot(ci_impact, aes(x = pct_killed, y = reorder(point_of_impact, pct_killed)))
 This is another dot and whisker plot for measuring the confidence intervals of the points of impact. For this plot, comparing the lines is as important as comparing the dots. The dots represent the percent of pedestrians or cyclists killed for each point of impact. The lines represent a 95% confidence interval. The longer the line, the fewer deaths that point of impact was associated with, and lines that overlap have no difference in deaths. 
 
 The front points of impact are among the highest, meaning that front impacts have a higher share of fatalities than impacts from other sides.
-One interesting thing that stood out to me was that Right Front Quarter Panel was the lowest of all front impact points, even lower than center back end. It took me a while to think of a plausible reason for the right front panel to be so low, then I guessed that maybe it is because turning right at a red light is illegal in New York City. I had to do a quick search to confirm that hypothesis and I was correct: "You are not allowed to turn on a red light in New York City unless a sign that permits it is posted (dmv.ny.gov)". I'm from San Francisco, so right turns at a red light feels natural to me and I have also never driven in outside of California before, so this was a new discovery for me.
+
+One interesting thing that stood out to me was that Right Front Quarter Panel was the lowest of all *front* impact points, even lower than center back end. It took me a while to think of a reason for the right front panel to be so low, then I guessed that maybe it's because turning right at a red light is illegal in New York City. I had to do a quick search to confirm that hypothesis and I was correct: "You are not allowed to turn on a red light in New York City unless a sign that permits it is posted (dmv.ny.gov)". I'm from California, so right turns at a red light feels natural to me and I have also never driven outside of the Bay Area before, so this was a new discovery for me: 
+"You can turn right at a red light, if: ... You stop at the stop or limit line, yield for pedestrians, and turn when it is safe. (dmv.ca.gov)"
 
 ^ 220 words
 
@@ -597,15 +618,15 @@ Out of curiosity, I wanted to see the combination of pre-crash action and point 
 
 Each square is a pre-crash action and a point of impact. The colors represent the percent of killed or injured pedestrians and cyclists who died. The top numbers represent how many people are in that square, and the numbers in the parentheses are how many people in the square died. The yellow squares represent a combination with a higher share of fatality and a dark blue / navy square has a low share of fatalities.
 
-Same as the previous plots, I filtered the value of n (number of injured and killed pedestrians and cyclists) to 100 as any number lower than that would make smaller pre-crash action-point of impact combinations appear as if it has a higher share in fatality, even if doesn't. Because of the filter, there are several more squares that are not plotted on this heatmap. The intersections on the heatmap that do not have a square are the combinations that either have less than 100 people (these have already been filtered out), or have no people at all (ex. If going straight ahead, the point of impact would _probably_ not be the left rear bumper. See the uppermost right corner of the heatmap.) 
+I filtered the value of n (number of injured and killed pedestrians and cyclists) to 100 as any number lower than that would make smaller pre-crash action-point of impact combinations appear as if it has a higher share in fatality, even if it doesn't. Because of the filter, there are several more squares that are not plotted on this heatmap. The intersections on the heatmap that do not have a square are the combinations that either have less than 100 people (these have already been filtered out), or have no people at all (ex. If going straight ahead, the point of impact would less likely be the left rear bumper. See the uppermost right corner of the heatmap.) 
 
-Looking at the heatmap, it is no surprise that the brightest boxes are the ones with the pre-crash action Going Straight Ahead, with front end or front bumper as points of impacts. 
+Looking at the heatmap, it is no surprise that the brightest boxes are the ones with the pre-crash action `{r} top_pre_crash`, with front end or front bumper as points of impacts. 
 
 ^ 250 words
 
 
 
-## odds ratios
+## Odds Ratios & Conclusion
 
 ```{r}
 library(tidyverse)
@@ -652,6 +673,9 @@ After filtering for the top pre-crash actions (only actions that had deaths over
 After filtering out points of impacts with less than `{r} impact_point_min` deaths and taking out "Other" and "No Damage" from the impact points, The odds ratio plot for point of impact shows different results. right front bumper stands out the most, as it almost completely cross 1.0, with only a small bit of the left confidence interval remaining to the left of 1.0.
 
 Overall, pre-crash action predicts severity better than point of impact. After adjusting point of impact, left and right turns have less odds of dying as both of these actions are too far left from 1. On the other hand, the confidence intervals of both right and left front bumper impacts cross 1.0 but both lines are quite short, and they overlap each other so it seems that they are indistinguishable from each other. The rest of the points of impact are associated with not enough deaths so it would be hard to conclude anything from those.
+
+
+
 
 
 
