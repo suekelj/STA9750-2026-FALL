@@ -159,11 +159,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#load-datasets" id="toc-load-datasets" class="nav-link" data-scroll-target="#load-datasets">Load Datasets</a></li>
   <li><a href="#preliminary-exploration" id="toc-preliminary-exploration" class="nav-link" data-scroll-target="#preliminary-exploration">Preliminary exploration</a></li>
   <li><a href="#pre-crash-analysis" id="toc-pre-crash-analysis" class="nav-link" data-scroll-target="#pre-crash-analysis">Pre-crash Analysis</a></li>
-  <li><a href="#pre-crash-plot" id="toc-pre-crash-plot" class="nav-link" data-scroll-target="#pre-crash-plot">pre-crash plot</a></li>
-  <li><a href="#confidence-intervals---pre-crash-actions" id="toc-confidence-intervals---pre-crash-actions" class="nav-link" data-scroll-target="#confidence-intervals---pre-crash-actions">Confidence Intervals - Pre-Crash Actions</a></li>
-  <li><a href="#point-of-impact-analyses" id="toc-point-of-impact-analyses" class="nav-link" data-scroll-target="#point-of-impact-analyses">Point of Impact Analyses</a>
+  <li><a href="#pre-crash-action-plot" id="toc-pre-crash-action-plot" class="nav-link" data-scroll-target="#pre-crash-action-plot">Pre-Crash Action Plot</a></li>
+  <li><a href="#confidence-intervals---pre-crash-actions" id="toc-confidence-intervals---pre-crash-actions" class="nav-link" data-scroll-target="#confidence-intervals---pre-crash-actions">Confidence Intervals - Pre-Crash Actions</a>
   <ul class="collapse">
-  <li><a href="#odds-ratios-conclusion" id="toc-odds-ratios-conclusion" class="nav-link" data-scroll-target="#odds-ratios-conclusion">Odds Ratios &amp; Conclusion</a></li>
+  <li><a href="#point-of-impact-analyses" id="toc-point-of-impact-analyses" class="nav-link" data-scroll-target="#point-of-impact-analyses">Point of Impact Analyses</a></li>
+  <li><a href="#odds-ratios" id="toc-odds-ratios" class="nav-link" data-scroll-target="#odds-ratios">Odds Ratios</a></li>
+  <li><a href="#conclusion" id="toc-conclusion" class="nav-link" data-scroll-target="#conclusion">Conclusion</a></li>
   <li><a href="#ai-usage-statement" id="toc-ai-usage-statement" class="nav-link" data-scroll-target="#ai-usage-statement">AI Usage Statement</a></li>
   </ul></li>
   </ul>
@@ -407,23 +408,23 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>            <span class="st">"Vehicle pre-crash actions"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
-<div id="hwgizcmrth" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#hwgizcmrth table {
+<div id="mybqclqolw" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#mybqclqolw table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#hwgizcmrth thead, #hwgizcmrth tbody, #hwgizcmrth tfoot, #hwgizcmrth tr, #hwgizcmrth td, #hwgizcmrth th {
+#mybqclqolw thead, #mybqclqolw tbody, #mybqclqolw tfoot, #mybqclqolw tr, #mybqclqolw td, #mybqclqolw th {
   border-style: none;
 }
 
-#hwgizcmrth p {
+#mybqclqolw p {
   margin: 0;
   padding: 0;
 }
 
-#hwgizcmrth .gt_table {
+#mybqclqolw .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -449,12 +450,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-left-color: #D3D3D3;
 }
 
-#hwgizcmrth .gt_caption {
+#mybqclqolw .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#hwgizcmrth .gt_title {
+#mybqclqolw .gt_title {
   color: #333333;
   font-size: 16px;
   font-weight: initial;
@@ -466,7 +467,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-bottom-width: 0;
 }
 
-#hwgizcmrth .gt_subtitle {
+#mybqclqolw .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -478,7 +479,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-top-width: 0;
 }
 
-#hwgizcmrth .gt_heading {
+#mybqclqolw .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -490,13 +491,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-right-color: #D3D3D3;
 }
 
-#hwgizcmrth .gt_bottom_border {
+#mybqclqolw .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#hwgizcmrth .gt_col_headings {
+#mybqclqolw .gt_col_headings {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -511,7 +512,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-right-color: #D3D3D3;
 }
 
-#hwgizcmrth .gt_col_heading {
+#mybqclqolw .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -531,7 +532,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   overflow-x: hidden;
 }
 
-#hwgizcmrth .gt_column_spanner_outer {
+#mybqclqolw .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -543,15 +544,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   padding-right: 4px;
 }
 
-#hwgizcmrth .gt_column_spanner_outer:first-child {
+#mybqclqolw .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#hwgizcmrth .gt_column_spanner_outer:last-child {
+#mybqclqolw .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#hwgizcmrth .gt_column_spanner {
+#mybqclqolw .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
@@ -563,11 +564,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   width: 100%;
 }
 
-#hwgizcmrth .gt_spanner_row {
+#mybqclqolw .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#hwgizcmrth .gt_group_heading {
+#mybqclqolw .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -593,7 +594,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   text-align: left;
 }
 
-#hwgizcmrth .gt_empty_group_heading {
+#mybqclqolw .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -608,15 +609,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   vertical-align: middle;
 }
 
-#hwgizcmrth .gt_from_md > :first-child {
+#mybqclqolw .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#hwgizcmrth .gt_from_md > :last-child {
+#mybqclqolw .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#hwgizcmrth .gt_row {
+#mybqclqolw .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -635,7 +636,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   overflow-x: hidden;
 }
 
-#hwgizcmrth .gt_stub {
+#mybqclqolw .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -648,7 +649,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   padding-right: 5px;
 }
 
-#hwgizcmrth .gt_stub_row_group {
+#mybqclqolw .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -662,15 +663,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   vertical-align: top;
 }
 
-#hwgizcmrth .gt_row_group_first td {
+#mybqclqolw .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#hwgizcmrth .gt_row_group_first th {
+#mybqclqolw .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#hwgizcmrth .gt_summary_row {
+#mybqclqolw .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -680,16 +681,16 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   padding-right: 5px;
 }
 
-#hwgizcmrth .gt_first_summary_row {
+#mybqclqolw .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#hwgizcmrth .gt_first_summary_row.thick {
+#mybqclqolw .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#hwgizcmrth .gt_last_summary_row {
+#mybqclqolw .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -699,7 +700,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-bottom-color: #D3D3D3;
 }
 
-#hwgizcmrth .gt_grand_summary_row {
+#mybqclqolw .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -709,7 +710,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   padding-right: 5px;
 }
 
-#hwgizcmrth .gt_first_grand_summary_row {
+#mybqclqolw .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -719,7 +720,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-top-color: #D3D3D3;
 }
 
-#hwgizcmrth .gt_last_grand_summary_row_top {
+#mybqclqolw .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -729,11 +730,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-bottom-color: #D3D3D3;
 }
 
-#hwgizcmrth .gt_striped {
+#mybqclqolw .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#hwgizcmrth .gt_table_body {
+#mybqclqolw .gt_table_body {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -742,7 +743,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-bottom-color: #D3D3D3;
 }
 
-#hwgizcmrth .gt_footnotes {
+#mybqclqolw .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -756,7 +757,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-right-color: #D3D3D3;
 }
 
-#hwgizcmrth .gt_footnote {
+#mybqclqolw .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -765,7 +766,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   padding-right: 5px;
 }
 
-#hwgizcmrth .gt_sourcenotes {
+#mybqclqolw .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -779,7 +780,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-right-color: #D3D3D3;
 }
 
-#hwgizcmrth .gt_sourcenote {
+#mybqclqolw .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -787,72 +788,72 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   padding-right: 5px;
 }
 
-#hwgizcmrth .gt_left {
+#mybqclqolw .gt_left {
   text-align: left;
 }
 
-#hwgizcmrth .gt_center {
+#mybqclqolw .gt_center {
   text-align: center;
 }
 
-#hwgizcmrth .gt_right {
+#mybqclqolw .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#hwgizcmrth .gt_font_normal {
+#mybqclqolw .gt_font_normal {
   font-weight: normal;
 }
 
-#hwgizcmrth .gt_font_bold {
+#mybqclqolw .gt_font_bold {
   font-weight: bold;
 }
 
-#hwgizcmrth .gt_font_italic {
+#mybqclqolw .gt_font_italic {
   font-style: italic;
 }
 
-#hwgizcmrth .gt_super {
+#mybqclqolw .gt_super {
   font-size: 65%;
 }
 
-#hwgizcmrth .gt_footnote_marks {
+#mybqclqolw .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#hwgizcmrth .gt_asterisk {
+#mybqclqolw .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#hwgizcmrth .gt_indent_1 {
+#mybqclqolw .gt_indent_1 {
   text-indent: 5px;
 }
 
-#hwgizcmrth .gt_indent_2 {
+#mybqclqolw .gt_indent_2 {
   text-indent: 10px;
 }
 
-#hwgizcmrth .gt_indent_3 {
+#mybqclqolw .gt_indent_3 {
   text-indent: 15px;
 }
 
-#hwgizcmrth .gt_indent_4 {
+#mybqclqolw .gt_indent_4 {
   text-indent: 20px;
 }
 
-#hwgizcmrth .gt_indent_5 {
+#mybqclqolw .gt_indent_5 {
   text-indent: 25px;
 }
 
-#hwgizcmrth .katex-display {
+#mybqclqolw .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#hwgizcmrth div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#mybqclqolw div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 </style>
@@ -996,23 +997,23 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>            <span class="st">"Vehicle points of impact"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
-<div id="ncxojhayll" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#ncxojhayll table {
+<div id="kuwnlhofat" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#kuwnlhofat table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#ncxojhayll thead, #ncxojhayll tbody, #ncxojhayll tfoot, #ncxojhayll tr, #ncxojhayll td, #ncxojhayll th {
+#kuwnlhofat thead, #kuwnlhofat tbody, #kuwnlhofat tfoot, #kuwnlhofat tr, #kuwnlhofat td, #kuwnlhofat th {
   border-style: none;
 }
 
-#ncxojhayll p {
+#kuwnlhofat p {
   margin: 0;
   padding: 0;
 }
 
-#ncxojhayll .gt_table {
+#kuwnlhofat .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -1038,12 +1039,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-left-color: #D3D3D3;
 }
 
-#ncxojhayll .gt_caption {
+#kuwnlhofat .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#ncxojhayll .gt_title {
+#kuwnlhofat .gt_title {
   color: #333333;
   font-size: 16px;
   font-weight: initial;
@@ -1055,7 +1056,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-bottom-width: 0;
 }
 
-#ncxojhayll .gt_subtitle {
+#kuwnlhofat .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -1067,7 +1068,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-top-width: 0;
 }
 
-#ncxojhayll .gt_heading {
+#kuwnlhofat .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -1079,13 +1080,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-right-color: #D3D3D3;
 }
 
-#ncxojhayll .gt_bottom_border {
+#kuwnlhofat .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#ncxojhayll .gt_col_headings {
+#kuwnlhofat .gt_col_headings {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -1100,7 +1101,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-right-color: #D3D3D3;
 }
 
-#ncxojhayll .gt_col_heading {
+#kuwnlhofat .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1120,7 +1121,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   overflow-x: hidden;
 }
 
-#ncxojhayll .gt_column_spanner_outer {
+#kuwnlhofat .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1132,15 +1133,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   padding-right: 4px;
 }
 
-#ncxojhayll .gt_column_spanner_outer:first-child {
+#kuwnlhofat .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#ncxojhayll .gt_column_spanner_outer:last-child {
+#kuwnlhofat .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#ncxojhayll .gt_column_spanner {
+#kuwnlhofat .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
@@ -1152,11 +1153,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   width: 100%;
 }
 
-#ncxojhayll .gt_spanner_row {
+#kuwnlhofat .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#ncxojhayll .gt_group_heading {
+#kuwnlhofat .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1182,7 +1183,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   text-align: left;
 }
 
-#ncxojhayll .gt_empty_group_heading {
+#kuwnlhofat .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -1197,15 +1198,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   vertical-align: middle;
 }
 
-#ncxojhayll .gt_from_md > :first-child {
+#kuwnlhofat .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#ncxojhayll .gt_from_md > :last-child {
+#kuwnlhofat .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#ncxojhayll .gt_row {
+#kuwnlhofat .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1224,7 +1225,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   overflow-x: hidden;
 }
 
-#ncxojhayll .gt_stub {
+#kuwnlhofat .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1237,7 +1238,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   padding-right: 5px;
 }
 
-#ncxojhayll .gt_stub_row_group {
+#kuwnlhofat .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1251,15 +1252,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   vertical-align: top;
 }
 
-#ncxojhayll .gt_row_group_first td {
+#kuwnlhofat .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#ncxojhayll .gt_row_group_first th {
+#kuwnlhofat .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#ncxojhayll .gt_summary_row {
+#kuwnlhofat .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1269,16 +1270,16 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   padding-right: 5px;
 }
 
-#ncxojhayll .gt_first_summary_row {
+#kuwnlhofat .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#ncxojhayll .gt_first_summary_row.thick {
+#kuwnlhofat .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#ncxojhayll .gt_last_summary_row {
+#kuwnlhofat .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1288,7 +1289,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-bottom-color: #D3D3D3;
 }
 
-#ncxojhayll .gt_grand_summary_row {
+#kuwnlhofat .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1298,7 +1299,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   padding-right: 5px;
 }
 
-#ncxojhayll .gt_first_grand_summary_row {
+#kuwnlhofat .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1308,7 +1309,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-top-color: #D3D3D3;
 }
 
-#ncxojhayll .gt_last_grand_summary_row_top {
+#kuwnlhofat .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1318,11 +1319,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-bottom-color: #D3D3D3;
 }
 
-#ncxojhayll .gt_striped {
+#kuwnlhofat .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#ncxojhayll .gt_table_body {
+#kuwnlhofat .gt_table_body {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -1331,7 +1332,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-bottom-color: #D3D3D3;
 }
 
-#ncxojhayll .gt_footnotes {
+#kuwnlhofat .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1345,7 +1346,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-right-color: #D3D3D3;
 }
 
-#ncxojhayll .gt_footnote {
+#kuwnlhofat .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -1354,7 +1355,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   padding-right: 5px;
 }
 
-#ncxojhayll .gt_sourcenotes {
+#kuwnlhofat .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1368,7 +1369,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-right-color: #D3D3D3;
 }
 
-#ncxojhayll .gt_sourcenote {
+#kuwnlhofat .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -1376,72 +1377,72 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   padding-right: 5px;
 }
 
-#ncxojhayll .gt_left {
+#kuwnlhofat .gt_left {
   text-align: left;
 }
 
-#ncxojhayll .gt_center {
+#kuwnlhofat .gt_center {
   text-align: center;
 }
 
-#ncxojhayll .gt_right {
+#kuwnlhofat .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#ncxojhayll .gt_font_normal {
+#kuwnlhofat .gt_font_normal {
   font-weight: normal;
 }
 
-#ncxojhayll .gt_font_bold {
+#kuwnlhofat .gt_font_bold {
   font-weight: bold;
 }
 
-#ncxojhayll .gt_font_italic {
+#kuwnlhofat .gt_font_italic {
   font-style: italic;
 }
 
-#ncxojhayll .gt_super {
+#kuwnlhofat .gt_super {
   font-size: 65%;
 }
 
-#ncxojhayll .gt_footnote_marks {
+#kuwnlhofat .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#ncxojhayll .gt_asterisk {
+#kuwnlhofat .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#ncxojhayll .gt_indent_1 {
+#kuwnlhofat .gt_indent_1 {
   text-indent: 5px;
 }
 
-#ncxojhayll .gt_indent_2 {
+#kuwnlhofat .gt_indent_2 {
   text-indent: 10px;
 }
 
-#ncxojhayll .gt_indent_3 {
+#kuwnlhofat .gt_indent_3 {
   text-indent: 15px;
 }
 
-#ncxojhayll .gt_indent_4 {
+#kuwnlhofat .gt_indent_4 {
   text-indent: 20px;
 }
 
-#ncxojhayll .gt_indent_5 {
+#kuwnlhofat .gt_indent_5 {
   text-indent: 25px;
 }
 
-#ncxojhayll .katex-display {
+#kuwnlhofat .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#ncxojhayll div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#kuwnlhofat div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 </style>
@@ -1575,23 +1576,23 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>            <span class="st">"Person injury outcomes"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
-<div id="dpjovbcpwb" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#dpjovbcpwb table {
+<div id="jylabmdncw" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#jylabmdncw table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#dpjovbcpwb thead, #dpjovbcpwb tbody, #dpjovbcpwb tfoot, #dpjovbcpwb tr, #dpjovbcpwb td, #dpjovbcpwb th {
+#jylabmdncw thead, #jylabmdncw tbody, #jylabmdncw tfoot, #jylabmdncw tr, #jylabmdncw td, #jylabmdncw th {
   border-style: none;
 }
 
-#dpjovbcpwb p {
+#jylabmdncw p {
   margin: 0;
   padding: 0;
 }
 
-#dpjovbcpwb .gt_table {
+#jylabmdncw .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -1617,12 +1618,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-left-color: #D3D3D3;
 }
 
-#dpjovbcpwb .gt_caption {
+#jylabmdncw .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#dpjovbcpwb .gt_title {
+#jylabmdncw .gt_title {
   color: #333333;
   font-size: 16px;
   font-weight: initial;
@@ -1634,7 +1635,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-bottom-width: 0;
 }
 
-#dpjovbcpwb .gt_subtitle {
+#jylabmdncw .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -1646,7 +1647,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-top-width: 0;
 }
 
-#dpjovbcpwb .gt_heading {
+#jylabmdncw .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -1658,13 +1659,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-right-color: #D3D3D3;
 }
 
-#dpjovbcpwb .gt_bottom_border {
+#jylabmdncw .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#dpjovbcpwb .gt_col_headings {
+#jylabmdncw .gt_col_headings {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -1679,7 +1680,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-right-color: #D3D3D3;
 }
 
-#dpjovbcpwb .gt_col_heading {
+#jylabmdncw .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1699,7 +1700,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   overflow-x: hidden;
 }
 
-#dpjovbcpwb .gt_column_spanner_outer {
+#jylabmdncw .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1711,15 +1712,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   padding-right: 4px;
 }
 
-#dpjovbcpwb .gt_column_spanner_outer:first-child {
+#jylabmdncw .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#dpjovbcpwb .gt_column_spanner_outer:last-child {
+#jylabmdncw .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#dpjovbcpwb .gt_column_spanner {
+#jylabmdncw .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
@@ -1731,11 +1732,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   width: 100%;
 }
 
-#dpjovbcpwb .gt_spanner_row {
+#jylabmdncw .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#dpjovbcpwb .gt_group_heading {
+#jylabmdncw .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1761,7 +1762,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   text-align: left;
 }
 
-#dpjovbcpwb .gt_empty_group_heading {
+#jylabmdncw .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -1776,15 +1777,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   vertical-align: middle;
 }
 
-#dpjovbcpwb .gt_from_md > :first-child {
+#jylabmdncw .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#dpjovbcpwb .gt_from_md > :last-child {
+#jylabmdncw .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#dpjovbcpwb .gt_row {
+#jylabmdncw .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1803,7 +1804,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   overflow-x: hidden;
 }
 
-#dpjovbcpwb .gt_stub {
+#jylabmdncw .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1816,7 +1817,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   padding-right: 5px;
 }
 
-#dpjovbcpwb .gt_stub_row_group {
+#jylabmdncw .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1830,15 +1831,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   vertical-align: top;
 }
 
-#dpjovbcpwb .gt_row_group_first td {
+#jylabmdncw .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#dpjovbcpwb .gt_row_group_first th {
+#jylabmdncw .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#dpjovbcpwb .gt_summary_row {
+#jylabmdncw .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1848,16 +1849,16 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   padding-right: 5px;
 }
 
-#dpjovbcpwb .gt_first_summary_row {
+#jylabmdncw .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#dpjovbcpwb .gt_first_summary_row.thick {
+#jylabmdncw .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#dpjovbcpwb .gt_last_summary_row {
+#jylabmdncw .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1867,7 +1868,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-bottom-color: #D3D3D3;
 }
 
-#dpjovbcpwb .gt_grand_summary_row {
+#jylabmdncw .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1877,7 +1878,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   padding-right: 5px;
 }
 
-#dpjovbcpwb .gt_first_grand_summary_row {
+#jylabmdncw .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1887,7 +1888,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-top-color: #D3D3D3;
 }
 
-#dpjovbcpwb .gt_last_grand_summary_row_top {
+#jylabmdncw .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1897,11 +1898,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-bottom-color: #D3D3D3;
 }
 
-#dpjovbcpwb .gt_striped {
+#jylabmdncw .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#dpjovbcpwb .gt_table_body {
+#jylabmdncw .gt_table_body {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -1910,7 +1911,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-bottom-color: #D3D3D3;
 }
 
-#dpjovbcpwb .gt_footnotes {
+#jylabmdncw .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1924,7 +1925,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-right-color: #D3D3D3;
 }
 
-#dpjovbcpwb .gt_footnote {
+#jylabmdncw .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -1933,7 +1934,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   padding-right: 5px;
 }
 
-#dpjovbcpwb .gt_sourcenotes {
+#jylabmdncw .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1947,7 +1948,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-right-color: #D3D3D3;
 }
 
-#dpjovbcpwb .gt_sourcenote {
+#jylabmdncw .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -1955,72 +1956,72 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   padding-right: 5px;
 }
 
-#dpjovbcpwb .gt_left {
+#jylabmdncw .gt_left {
   text-align: left;
 }
 
-#dpjovbcpwb .gt_center {
+#jylabmdncw .gt_center {
   text-align: center;
 }
 
-#dpjovbcpwb .gt_right {
+#jylabmdncw .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#dpjovbcpwb .gt_font_normal {
+#jylabmdncw .gt_font_normal {
   font-weight: normal;
 }
 
-#dpjovbcpwb .gt_font_bold {
+#jylabmdncw .gt_font_bold {
   font-weight: bold;
 }
 
-#dpjovbcpwb .gt_font_italic {
+#jylabmdncw .gt_font_italic {
   font-style: italic;
 }
 
-#dpjovbcpwb .gt_super {
+#jylabmdncw .gt_super {
   font-size: 65%;
 }
 
-#dpjovbcpwb .gt_footnote_marks {
+#jylabmdncw .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#dpjovbcpwb .gt_asterisk {
+#jylabmdncw .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#dpjovbcpwb .gt_indent_1 {
+#jylabmdncw .gt_indent_1 {
   text-indent: 5px;
 }
 
-#dpjovbcpwb .gt_indent_2 {
+#jylabmdncw .gt_indent_2 {
   text-indent: 10px;
 }
 
-#dpjovbcpwb .gt_indent_3 {
+#jylabmdncw .gt_indent_3 {
   text-indent: 15px;
 }
 
-#dpjovbcpwb .gt_indent_4 {
+#jylabmdncw .gt_indent_4 {
   text-indent: 20px;
 }
 
-#dpjovbcpwb .gt_indent_5 {
+#jylabmdncw .gt_indent_5 {
   text-indent: 25px;
 }
 
-#dpjovbcpwb .katex-display {
+#jylabmdncw .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#dpjovbcpwb div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#jylabmdncw div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 </style>
@@ -2069,23 +2070,23 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>            <span class="st">"Person types"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
-<div id="mzvcifpany" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#mzvcifpany table {
+<div id="cdbanyojmb" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#cdbanyojmb table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#mzvcifpany thead, #mzvcifpany tbody, #mzvcifpany tfoot, #mzvcifpany tr, #mzvcifpany td, #mzvcifpany th {
+#cdbanyojmb thead, #cdbanyojmb tbody, #cdbanyojmb tfoot, #cdbanyojmb tr, #cdbanyojmb td, #cdbanyojmb th {
   border-style: none;
 }
 
-#mzvcifpany p {
+#cdbanyojmb p {
   margin: 0;
   padding: 0;
 }
 
-#mzvcifpany .gt_table {
+#cdbanyojmb .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -2111,12 +2112,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-left-color: #D3D3D3;
 }
 
-#mzvcifpany .gt_caption {
+#cdbanyojmb .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#mzvcifpany .gt_title {
+#cdbanyojmb .gt_title {
   color: #333333;
   font-size: 16px;
   font-weight: initial;
@@ -2128,7 +2129,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-bottom-width: 0;
 }
 
-#mzvcifpany .gt_subtitle {
+#cdbanyojmb .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -2140,7 +2141,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-top-width: 0;
 }
 
-#mzvcifpany .gt_heading {
+#cdbanyojmb .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -2152,13 +2153,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-right-color: #D3D3D3;
 }
 
-#mzvcifpany .gt_bottom_border {
+#cdbanyojmb .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#mzvcifpany .gt_col_headings {
+#cdbanyojmb .gt_col_headings {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -2173,7 +2174,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-right-color: #D3D3D3;
 }
 
-#mzvcifpany .gt_col_heading {
+#cdbanyojmb .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -2193,7 +2194,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   overflow-x: hidden;
 }
 
-#mzvcifpany .gt_column_spanner_outer {
+#cdbanyojmb .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -2205,15 +2206,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   padding-right: 4px;
 }
 
-#mzvcifpany .gt_column_spanner_outer:first-child {
+#cdbanyojmb .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#mzvcifpany .gt_column_spanner_outer:last-child {
+#cdbanyojmb .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#mzvcifpany .gt_column_spanner {
+#cdbanyojmb .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
@@ -2225,11 +2226,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   width: 100%;
 }
 
-#mzvcifpany .gt_spanner_row {
+#cdbanyojmb .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#mzvcifpany .gt_group_heading {
+#cdbanyojmb .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -2255,7 +2256,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   text-align: left;
 }
 
-#mzvcifpany .gt_empty_group_heading {
+#cdbanyojmb .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -2270,15 +2271,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   vertical-align: middle;
 }
 
-#mzvcifpany .gt_from_md > :first-child {
+#cdbanyojmb .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#mzvcifpany .gt_from_md > :last-child {
+#cdbanyojmb .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#mzvcifpany .gt_row {
+#cdbanyojmb .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -2297,7 +2298,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   overflow-x: hidden;
 }
 
-#mzvcifpany .gt_stub {
+#cdbanyojmb .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -2310,7 +2311,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   padding-right: 5px;
 }
 
-#mzvcifpany .gt_stub_row_group {
+#cdbanyojmb .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -2324,15 +2325,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   vertical-align: top;
 }
 
-#mzvcifpany .gt_row_group_first td {
+#cdbanyojmb .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#mzvcifpany .gt_row_group_first th {
+#cdbanyojmb .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#mzvcifpany .gt_summary_row {
+#cdbanyojmb .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -2342,16 +2343,16 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   padding-right: 5px;
 }
 
-#mzvcifpany .gt_first_summary_row {
+#cdbanyojmb .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#mzvcifpany .gt_first_summary_row.thick {
+#cdbanyojmb .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#mzvcifpany .gt_last_summary_row {
+#cdbanyojmb .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -2361,7 +2362,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-bottom-color: #D3D3D3;
 }
 
-#mzvcifpany .gt_grand_summary_row {
+#cdbanyojmb .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -2371,7 +2372,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   padding-right: 5px;
 }
 
-#mzvcifpany .gt_first_grand_summary_row {
+#cdbanyojmb .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -2381,7 +2382,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-top-color: #D3D3D3;
 }
 
-#mzvcifpany .gt_last_grand_summary_row_top {
+#cdbanyojmb .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -2391,11 +2392,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-bottom-color: #D3D3D3;
 }
 
-#mzvcifpany .gt_striped {
+#cdbanyojmb .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#mzvcifpany .gt_table_body {
+#cdbanyojmb .gt_table_body {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -2404,7 +2405,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-bottom-color: #D3D3D3;
 }
 
-#mzvcifpany .gt_footnotes {
+#cdbanyojmb .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -2418,7 +2419,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-right-color: #D3D3D3;
 }
 
-#mzvcifpany .gt_footnote {
+#cdbanyojmb .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -2427,7 +2428,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   padding-right: 5px;
 }
 
-#mzvcifpany .gt_sourcenotes {
+#cdbanyojmb .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -2441,7 +2442,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-right-color: #D3D3D3;
 }
 
-#mzvcifpany .gt_sourcenote {
+#cdbanyojmb .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -2449,72 +2450,72 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   padding-right: 5px;
 }
 
-#mzvcifpany .gt_left {
+#cdbanyojmb .gt_left {
   text-align: left;
 }
 
-#mzvcifpany .gt_center {
+#cdbanyojmb .gt_center {
   text-align: center;
 }
 
-#mzvcifpany .gt_right {
+#cdbanyojmb .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#mzvcifpany .gt_font_normal {
+#cdbanyojmb .gt_font_normal {
   font-weight: normal;
 }
 
-#mzvcifpany .gt_font_bold {
+#cdbanyojmb .gt_font_bold {
   font-weight: bold;
 }
 
-#mzvcifpany .gt_font_italic {
+#cdbanyojmb .gt_font_italic {
   font-style: italic;
 }
 
-#mzvcifpany .gt_super {
+#cdbanyojmb .gt_super {
   font-size: 65%;
 }
 
-#mzvcifpany .gt_footnote_marks {
+#cdbanyojmb .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#mzvcifpany .gt_asterisk {
+#cdbanyojmb .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#mzvcifpany .gt_indent_1 {
+#cdbanyojmb .gt_indent_1 {
   text-indent: 5px;
 }
 
-#mzvcifpany .gt_indent_2 {
+#cdbanyojmb .gt_indent_2 {
   text-indent: 10px;
 }
 
-#mzvcifpany .gt_indent_3 {
+#cdbanyojmb .gt_indent_3 {
   text-indent: 15px;
 }
 
-#mzvcifpany .gt_indent_4 {
+#cdbanyojmb .gt_indent_4 {
   text-indent: 20px;
 }
 
-#mzvcifpany .gt_indent_5 {
+#cdbanyojmb .gt_indent_5 {
   text-indent: 25px;
 }
 
-#mzvcifpany .katex-display {
+#cdbanyojmb .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#mzvcifpany div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#cdbanyojmb div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 </style>
@@ -2681,23 +2682,23 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb9-34"><a href="#cb9-34" aria-hidden="true" tabindex="-1"></a>killed_analysis_table</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
-<div id="zqcfurhldj" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#zqcfurhldj table {
+<div id="gyrswubwtv" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#gyrswubwtv table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#zqcfurhldj thead, #zqcfurhldj tbody, #zqcfurhldj tfoot, #zqcfurhldj tr, #zqcfurhldj td, #zqcfurhldj th {
+#gyrswubwtv thead, #gyrswubwtv tbody, #gyrswubwtv tfoot, #gyrswubwtv tr, #gyrswubwtv td, #gyrswubwtv th {
   border-style: none;
 }
 
-#zqcfurhldj p {
+#gyrswubwtv p {
   margin: 0;
   padding: 0;
 }
 
-#zqcfurhldj .gt_table {
+#gyrswubwtv .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -2723,12 +2724,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-left-color: #D3D3D3;
 }
 
-#zqcfurhldj .gt_caption {
+#gyrswubwtv .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#zqcfurhldj .gt_title {
+#gyrswubwtv .gt_title {
   color: #333333;
   font-size: 18px;
   font-weight: initial;
@@ -2740,7 +2741,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-bottom-width: 0;
 }
 
-#zqcfurhldj .gt_subtitle {
+#gyrswubwtv .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -2752,7 +2753,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-top-width: 0;
 }
 
-#zqcfurhldj .gt_heading {
+#gyrswubwtv .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -2764,13 +2765,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-right-color: #D3D3D3;
 }
 
-#zqcfurhldj .gt_bottom_border {
+#gyrswubwtv .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#zqcfurhldj .gt_col_headings {
+#gyrswubwtv .gt_col_headings {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -2785,7 +2786,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-right-color: #D3D3D3;
 }
 
-#zqcfurhldj .gt_col_heading {
+#gyrswubwtv .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -2805,7 +2806,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   overflow-x: hidden;
 }
 
-#zqcfurhldj .gt_column_spanner_outer {
+#gyrswubwtv .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -2817,15 +2818,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   padding-right: 4px;
 }
 
-#zqcfurhldj .gt_column_spanner_outer:first-child {
+#gyrswubwtv .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#zqcfurhldj .gt_column_spanner_outer:last-child {
+#gyrswubwtv .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#zqcfurhldj .gt_column_spanner {
+#gyrswubwtv .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
@@ -2837,11 +2838,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   width: 100%;
 }
 
-#zqcfurhldj .gt_spanner_row {
+#gyrswubwtv .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#zqcfurhldj .gt_group_heading {
+#gyrswubwtv .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -2867,7 +2868,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   text-align: left;
 }
 
-#zqcfurhldj .gt_empty_group_heading {
+#gyrswubwtv .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -2882,15 +2883,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   vertical-align: middle;
 }
 
-#zqcfurhldj .gt_from_md > :first-child {
+#gyrswubwtv .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#zqcfurhldj .gt_from_md > :last-child {
+#gyrswubwtv .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#zqcfurhldj .gt_row {
+#gyrswubwtv .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -2909,7 +2910,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   overflow-x: hidden;
 }
 
-#zqcfurhldj .gt_stub {
+#gyrswubwtv .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -2922,7 +2923,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   padding-right: 5px;
 }
 
-#zqcfurhldj .gt_stub_row_group {
+#gyrswubwtv .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -2936,15 +2937,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   vertical-align: top;
 }
 
-#zqcfurhldj .gt_row_group_first td {
+#gyrswubwtv .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#zqcfurhldj .gt_row_group_first th {
+#gyrswubwtv .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#zqcfurhldj .gt_summary_row {
+#gyrswubwtv .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -2954,16 +2955,16 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   padding-right: 5px;
 }
 
-#zqcfurhldj .gt_first_summary_row {
+#gyrswubwtv .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#zqcfurhldj .gt_first_summary_row.thick {
+#gyrswubwtv .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#zqcfurhldj .gt_last_summary_row {
+#gyrswubwtv .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -2973,7 +2974,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-bottom-color: #D3D3D3;
 }
 
-#zqcfurhldj .gt_grand_summary_row {
+#gyrswubwtv .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -2983,7 +2984,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   padding-right: 5px;
 }
 
-#zqcfurhldj .gt_first_grand_summary_row {
+#gyrswubwtv .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -2993,7 +2994,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-top-color: #D3D3D3;
 }
 
-#zqcfurhldj .gt_last_grand_summary_row_top {
+#gyrswubwtv .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -3003,11 +3004,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-bottom-color: #D3D3D3;
 }
 
-#zqcfurhldj .gt_striped {
+#gyrswubwtv .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#zqcfurhldj .gt_table_body {
+#gyrswubwtv .gt_table_body {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -3016,7 +3017,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-bottom-color: #D3D3D3;
 }
 
-#zqcfurhldj .gt_footnotes {
+#gyrswubwtv .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -3030,7 +3031,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-right-color: #D3D3D3;
 }
 
-#zqcfurhldj .gt_footnote {
+#gyrswubwtv .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -3039,7 +3040,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   padding-right: 5px;
 }
 
-#zqcfurhldj .gt_sourcenotes {
+#gyrswubwtv .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -3053,7 +3054,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-right-color: #D3D3D3;
 }
 
-#zqcfurhldj .gt_sourcenote {
+#gyrswubwtv .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -3061,72 +3062,72 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   padding-right: 5px;
 }
 
-#zqcfurhldj .gt_left {
+#gyrswubwtv .gt_left {
   text-align: left;
 }
 
-#zqcfurhldj .gt_center {
+#gyrswubwtv .gt_center {
   text-align: center;
 }
 
-#zqcfurhldj .gt_right {
+#gyrswubwtv .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#zqcfurhldj .gt_font_normal {
+#gyrswubwtv .gt_font_normal {
   font-weight: normal;
 }
 
-#zqcfurhldj .gt_font_bold {
+#gyrswubwtv .gt_font_bold {
   font-weight: bold;
 }
 
-#zqcfurhldj .gt_font_italic {
+#gyrswubwtv .gt_font_italic {
   font-style: italic;
 }
 
-#zqcfurhldj .gt_super {
+#gyrswubwtv .gt_super {
   font-size: 65%;
 }
 
-#zqcfurhldj .gt_footnote_marks {
+#gyrswubwtv .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#zqcfurhldj .gt_asterisk {
+#gyrswubwtv .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#zqcfurhldj .gt_indent_1 {
+#gyrswubwtv .gt_indent_1 {
   text-indent: 5px;
 }
 
-#zqcfurhldj .gt_indent_2 {
+#gyrswubwtv .gt_indent_2 {
   text-indent: 10px;
 }
 
-#zqcfurhldj .gt_indent_3 {
+#gyrswubwtv .gt_indent_3 {
   text-indent: 15px;
 }
 
-#zqcfurhldj .gt_indent_4 {
+#gyrswubwtv .gt_indent_4 {
   text-indent: 20px;
 }
 
-#zqcfurhldj .gt_indent_5 {
+#gyrswubwtv .gt_indent_5 {
   text-indent: 25px;
 }
 
-#zqcfurhldj .katex-display {
+#gyrswubwtv .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#zqcfurhldj div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#gyrswubwtv div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 </style>
@@ -3241,8 +3242,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>This finding confirmed my original personal hypothesis: that driving straight would be the highest pre-crash action, as I feel it’s easier to speed when driving straight, and because driving straight can be monotonous enough that a driver may start to drop their guard due to the lack of turns/curves in a road to break apart the monotony of going straight. But that hypothesis can’t be proven in this analysis.</p>
 <p>^ 270 words</p>
 </section>
-<section id="pre-crash-plot" class="level1">
-<h1>pre-crash plot</h1>
+<section id="pre-crash-action-plot" class="level1">
+<h1>Pre-Crash Action Plot</h1>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
@@ -3279,8 +3280,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb11-31"><a href="#cb11-31" aria-hidden="true" tabindex="-1"></a>                      <span class="fu">opts_hover_inv</span>(<span class="at">css =</span> <span class="st">"opacity:0.4;"</span>)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
-<div class="girafe html-widget html-fill-item" id="htmlwidget-77e2a6b411fdeda401f3" style="width:100%;height:464px;"></div>
-<script type="application/json" data-for="htmlwidget-77e2a6b411fdeda401f3">{"x":{"html":"<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' class='ggiraph-svg' role='graphics-document' id='svg_7fa8a17789dfa9fe' viewBox='0 0 504 360'>\n <defs id='svg_7fa8a17789dfa9fe_defs'>\n  <clipPath id='svg_7fa8a17789dfa9fe_c1'>\n   <rect x='0' y='0' width='504' height='360'/>\n  <\/clipPath>\n  <clipPath id='svg_7fa8a17789dfa9fe_c2'>\n   <rect x='94.1' y='22.77' width='404.42' height='306.35'/>\n  <\/clipPath>\n <\/defs>\n <g id='svg_7fa8a17789dfa9fe_rootg' class='ggiraph-svg-rootg'>\n  <g clip-path='url(#svg_7fa8a17789dfa9fe_c1)'>\n   <rect x='0' y='0' width='504' height='360' fill='#FFFFFF' fill-opacity='1' stroke='#FFFFFF' stroke-opacity='1' stroke-width='0.75' stroke-linejoin='round' stroke-linecap='round' class='ggiraph-svg-bg'/>\n   <rect x='0' y='0' width='504' height='360' fill='#FFFFFF' fill-opacity='1' stroke='none'/>\n  <\/g>\n  <g clip-path='url(#svg_7fa8a17789dfa9fe_c2)'>\n   <polyline points='165.00,329.12 165.00,22.77' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='0.53' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='270.04,329.12 270.04,22.77' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='0.53' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='375.08,329.12 375.08,22.77' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='0.53' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='480.12,329.12 480.12,22.77' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='0.53' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='94.10,293.77 498.52,293.77' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='94.10,234.85 498.52,234.85' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='94.10,175.94 498.52,175.94' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='94.10,117.03 498.52,117.03' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='94.10,58.11 498.52,58.11' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='112.48,329.12 112.48,22.77' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='217.52,329.12 217.52,22.77' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='322.56,329.12 322.56,22.77' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='427.60,329.12 427.60,22.77' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <rect id='svg_7fa8a17789dfa9fe_e1' x='112.48' y='149.43' width='148.35' height='53.02' fill='#228B22' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Backing&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;0.71% killed&amp;lt;br&amp;gt;3,257 people, 23 killed' data-id='Backing'/>\n   <rect id='svg_7fa8a17789dfa9fe_e2' x='112.48' y='31.6' width='367.66' height='53.02' fill='#228B22' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Going Straight Ahead&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;1.75% killed&amp;lt;br&amp;gt;24,342 people, 426 killed' data-id='Going Straight Ahead'/>\n   <rect id='svg_7fa8a17789dfa9fe_e3' x='112.48' y='90.52' width='186.25' height='53.02' fill='#228B22' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Making Left Turn&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;0.89% killed&amp;lt;br&amp;gt;17,258 people, 153 killed' data-id='Making Left Turn'/>\n   <rect id='svg_7fa8a17789dfa9fe_e4' x='112.48' y='208.34' width='141.06' height='53.02' fill='#228B22' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Making Right Turn&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;0.67% killed&amp;lt;br&amp;gt;6,851 people, 46 killed' data-id='Making Right Turn'/>\n   <rect id='svg_7fa8a17789dfa9fe_e5' x='112.48' y='267.26' width='99.57' height='53.02' fill='#228B22' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Parked&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;0.47% killed&amp;lt;br&amp;gt;633 people, 3 killed' data-id='Parked'/>\n  <\/g>\n  <g clip-path='url(#svg_7fa8a17789dfa9fe_c1)'>\n   <text x='61.28' y='296.8' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Parked<\/text>\n   <text x='17.75' y='237.88' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Making Right Turn<\/text>\n   <text x='57.86' y='178.97' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Backing<\/text>\n   <text x='23.6' y='120.06' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Making Left Turn<\/text>\n   <text x='5.48' y='61.14' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Going Straight Ahead<\/text>\n   <text x='106.36' y='340.1' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>0.0<\/text>\n   <text x='211.4' y='340.1' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>0.5<\/text>\n   <text x='316.44' y='340.1' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>1.0<\/text>\n   <text x='421.48' y='340.1' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>1.5<\/text>\n   <text x='216.81' y='352.24' font-size='8.25pt' font-family='Liberation Sans'>% killed (among injured or killed)<\/text>\n   <text x='94.1' y='14.55' font-size='9.9pt' font-family='Liberation Sans'>Share killed by vehicle pre-crash action<\/text>\n  <\/g>\n <\/g>\n<\/svg>","js":null,"uid":"svg_7fa8a17789dfa9fe","ratio":1.4,"settings":{"tooltip":{"css":".tooltip_SVGID_ { padding:5px;background:black;color:white;border-radius:2px;text-align:left; ; position:absolute;pointer-events:none;z-index:9999;}","placement":"doc","opacity":0.9,"offx":10,"offy":10,"use_cursor_pos":true,"use_fill":false,"use_stroke":false,"delay_over":200,"delay_out":500},"hover":{"css":".hover_data_SVGID_ { fill:orange; }","reactive":true,"nearest_distance":null,"linked":false},"hover_inv":{"css":".hover_inv_SVGID_ { opacity:0.4; }"},"hover_key":{"css":".hover_key_SVGID_ { fill:orange;stroke:black;cursor:pointer; }\ntext.hover_key_SVGID_ { stroke:none;fill:orange; }\ncircle.hover_key_SVGID_ { fill:orange;stroke:black; }\nline.hover_key_SVGID_, polyline.hover_key_SVGID_ { fill:none;stroke:orange; }\nrect.hover_key_SVGID_, polygon.hover_key_SVGID_, path.hover_key_SVGID_ { fill:orange;stroke:none; }\nimage.hover_key_SVGID_ { stroke:orange; }","reactive":true},"hover_theme":{"css":".hover_theme_SVGID_ { fill:orange;stroke:black;cursor:pointer; }\ntext.hover_theme_SVGID_ { stroke:none;fill:orange; }\ncircle.hover_theme_SVGID_ { fill:orange;stroke:black; }\nline.hover_theme_SVGID_, polyline.hover_theme_SVGID_ { fill:none;stroke:orange; }\nrect.hover_theme_SVGID_, polygon.hover_theme_SVGID_, path.hover_theme_SVGID_ { fill:orange;stroke:none; }\nimage.hover_theme_SVGID_ { stroke:orange; }","reactive":true},"select":{"css":".select_data_SVGID_ { fill:red;stroke:black;cursor:pointer; }\ntext.select_data_SVGID_ { stroke:none;fill:red; }\ncircle.select_data_SVGID_ { fill:red;stroke:black; }\nline.select_data_SVGID_, polyline.select_data_SVGID_ { fill:none;stroke:red; }\nrect.select_data_SVGID_, polygon.select_data_SVGID_, path.select_data_SVGID_ { fill:red;stroke:none; }\nimage.select_data_SVGID_ { stroke:red; }","type":"multiple","only_shiny":true,"selected":[],"linked":false},"select_inv":{"css":""},"select_key":{"css":".select_key_SVGID_ { fill:red;stroke:black;cursor:pointer; }\ntext.select_key_SVGID_ { stroke:none;fill:red; }\ncircle.select_key_SVGID_ { fill:red;stroke:black; }\nline.select_key_SVGID_, polyline.select_key_SVGID_ { fill:none;stroke:red; }\nrect.select_key_SVGID_, polygon.select_key_SVGID_, path.select_key_SVGID_ { fill:red;stroke:none; }\nimage.select_key_SVGID_ { stroke:red; }","type":"single","only_shiny":true,"selected":[]},"select_theme":{"css":".select_theme_SVGID_ { fill:red;stroke:black;cursor:pointer; }\ntext.select_theme_SVGID_ { stroke:none;fill:red; }\ncircle.select_theme_SVGID_ { fill:red;stroke:black; }\nline.select_theme_SVGID_, polyline.select_theme_SVGID_ { fill:none;stroke:red; }\nrect.select_theme_SVGID_, polygon.select_theme_SVGID_, path.select_theme_SVGID_ { fill:red;stroke:none; }\nimage.select_theme_SVGID_ { stroke:red; }","type":"single","only_shiny":true,"selected":[]},"zoom":{"min":1,"max":1,"duration":300,"default_on":false},"toolbar":{"position":"topright","pngname":"diagram","tooltips":null,"fixed":false,"hidden":[],"delay_over":200,"delay_out":500},"sizing":{"rescale":true,"width":1}}},"evals":[],"jsHooks":[]}</script>
+<div class="girafe html-widget html-fill-item" id="htmlwidget-0d0c2e549d4fb4d6e6b8" style="width:100%;height:464px;"></div>
+<script type="application/json" data-for="htmlwidget-0d0c2e549d4fb4d6e6b8">{"x":{"html":"<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' class='ggiraph-svg' role='graphics-document' id='svg_2e3022a7e9a560a9' viewBox='0 0 504 360'>\n <defs id='svg_2e3022a7e9a560a9_defs'>\n  <clipPath id='svg_2e3022a7e9a560a9_c1'>\n   <rect x='0' y='0' width='504' height='360'/>\n  <\/clipPath>\n  <clipPath id='svg_2e3022a7e9a560a9_c2'>\n   <rect x='94.1' y='22.77' width='404.42' height='306.35'/>\n  <\/clipPath>\n <\/defs>\n <g id='svg_2e3022a7e9a560a9_rootg' class='ggiraph-svg-rootg'>\n  <g clip-path='url(#svg_2e3022a7e9a560a9_c1)'>\n   <rect x='0' y='0' width='504' height='360' fill='#FFFFFF' fill-opacity='1' stroke='#FFFFFF' stroke-opacity='1' stroke-width='0.75' stroke-linejoin='round' stroke-linecap='round' class='ggiraph-svg-bg'/>\n   <rect x='0' y='0' width='504' height='360' fill='#FFFFFF' fill-opacity='1' stroke='none'/>\n  <\/g>\n  <g clip-path='url(#svg_2e3022a7e9a560a9_c2)'>\n   <polyline points='165.00,329.12 165.00,22.77' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='0.53' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='270.04,329.12 270.04,22.77' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='0.53' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='375.08,329.12 375.08,22.77' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='0.53' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='480.12,329.12 480.12,22.77' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='0.53' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='94.10,293.77 498.52,293.77' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='94.10,234.85 498.52,234.85' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='94.10,175.94 498.52,175.94' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='94.10,117.03 498.52,117.03' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='94.10,58.11 498.52,58.11' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='112.48,329.12 112.48,22.77' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='217.52,329.12 217.52,22.77' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='322.56,329.12 322.56,22.77' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='427.60,329.12 427.60,22.77' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <rect id='svg_2e3022a7e9a560a9_e1' x='112.48' y='149.43' width='148.35' height='53.02' fill='#228B22' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Backing&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;0.71% killed&amp;lt;br&amp;gt;3,257 people, 23 killed' data-id='Backing'/>\n   <rect id='svg_2e3022a7e9a560a9_e2' x='112.48' y='31.6' width='367.66' height='53.02' fill='#228B22' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Going Straight Ahead&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;1.75% killed&amp;lt;br&amp;gt;24,342 people, 426 killed' data-id='Going Straight Ahead'/>\n   <rect id='svg_2e3022a7e9a560a9_e3' x='112.48' y='90.52' width='186.25' height='53.02' fill='#228B22' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Making Left Turn&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;0.89% killed&amp;lt;br&amp;gt;17,258 people, 153 killed' data-id='Making Left Turn'/>\n   <rect id='svg_2e3022a7e9a560a9_e4' x='112.48' y='208.34' width='141.06' height='53.02' fill='#228B22' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Making Right Turn&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;0.67% killed&amp;lt;br&amp;gt;6,851 people, 46 killed' data-id='Making Right Turn'/>\n   <rect id='svg_2e3022a7e9a560a9_e5' x='112.48' y='267.26' width='99.57' height='53.02' fill='#228B22' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Parked&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;0.47% killed&amp;lt;br&amp;gt;633 people, 3 killed' data-id='Parked'/>\n  <\/g>\n  <g clip-path='url(#svg_2e3022a7e9a560a9_c1)'>\n   <text x='61.28' y='296.8' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Parked<\/text>\n   <text x='17.75' y='237.88' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Making Right Turn<\/text>\n   <text x='57.86' y='178.97' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Backing<\/text>\n   <text x='23.6' y='120.06' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Making Left Turn<\/text>\n   <text x='5.48' y='61.14' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Going Straight Ahead<\/text>\n   <text x='106.36' y='340.1' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>0.0<\/text>\n   <text x='211.4' y='340.1' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>0.5<\/text>\n   <text x='316.44' y='340.1' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>1.0<\/text>\n   <text x='421.48' y='340.1' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>1.5<\/text>\n   <text x='216.81' y='352.24' font-size='8.25pt' font-family='Liberation Sans'>% killed (among injured or killed)<\/text>\n   <text x='94.1' y='14.55' font-size='9.9pt' font-family='Liberation Sans'>Share killed by vehicle pre-crash action<\/text>\n  <\/g>\n <\/g>\n<\/svg>","js":null,"uid":"svg_2e3022a7e9a560a9","ratio":1.4,"settings":{"tooltip":{"css":".tooltip_SVGID_ { padding:5px;background:black;color:white;border-radius:2px;text-align:left; ; position:absolute;pointer-events:none;z-index:9999;}","placement":"doc","opacity":0.9,"offx":10,"offy":10,"use_cursor_pos":true,"use_fill":false,"use_stroke":false,"delay_over":200,"delay_out":500},"hover":{"css":".hover_data_SVGID_ { fill:orange; }","reactive":true,"nearest_distance":null,"linked":false},"hover_inv":{"css":".hover_inv_SVGID_ { opacity:0.4; }"},"hover_key":{"css":".hover_key_SVGID_ { fill:orange;stroke:black;cursor:pointer; }\ntext.hover_key_SVGID_ { stroke:none;fill:orange; }\ncircle.hover_key_SVGID_ { fill:orange;stroke:black; }\nline.hover_key_SVGID_, polyline.hover_key_SVGID_ { fill:none;stroke:orange; }\nrect.hover_key_SVGID_, polygon.hover_key_SVGID_, path.hover_key_SVGID_ { fill:orange;stroke:none; }\nimage.hover_key_SVGID_ { stroke:orange; }","reactive":true},"hover_theme":{"css":".hover_theme_SVGID_ { fill:orange;stroke:black;cursor:pointer; }\ntext.hover_theme_SVGID_ { stroke:none;fill:orange; }\ncircle.hover_theme_SVGID_ { fill:orange;stroke:black; }\nline.hover_theme_SVGID_, polyline.hover_theme_SVGID_ { fill:none;stroke:orange; }\nrect.hover_theme_SVGID_, polygon.hover_theme_SVGID_, path.hover_theme_SVGID_ { fill:orange;stroke:none; }\nimage.hover_theme_SVGID_ { stroke:orange; }","reactive":true},"select":{"css":".select_data_SVGID_ { fill:red;stroke:black;cursor:pointer; }\ntext.select_data_SVGID_ { stroke:none;fill:red; }\ncircle.select_data_SVGID_ { fill:red;stroke:black; }\nline.select_data_SVGID_, polyline.select_data_SVGID_ { fill:none;stroke:red; }\nrect.select_data_SVGID_, polygon.select_data_SVGID_, path.select_data_SVGID_ { fill:red;stroke:none; }\nimage.select_data_SVGID_ { stroke:red; }","type":"multiple","only_shiny":true,"selected":[],"linked":false},"select_inv":{"css":""},"select_key":{"css":".select_key_SVGID_ { fill:red;stroke:black;cursor:pointer; }\ntext.select_key_SVGID_ { stroke:none;fill:red; }\ncircle.select_key_SVGID_ { fill:red;stroke:black; }\nline.select_key_SVGID_, polyline.select_key_SVGID_ { fill:none;stroke:red; }\nrect.select_key_SVGID_, polygon.select_key_SVGID_, path.select_key_SVGID_ { fill:red;stroke:none; }\nimage.select_key_SVGID_ { stroke:red; }","type":"single","only_shiny":true,"selected":[]},"select_theme":{"css":".select_theme_SVGID_ { fill:red;stroke:black;cursor:pointer; }\ntext.select_theme_SVGID_ { stroke:none;fill:red; }\ncircle.select_theme_SVGID_ { fill:red;stroke:black; }\nline.select_theme_SVGID_, polyline.select_theme_SVGID_ { fill:none;stroke:red; }\nrect.select_theme_SVGID_, polygon.select_theme_SVGID_, path.select_theme_SVGID_ { fill:red;stroke:none; }\nimage.select_theme_SVGID_ { stroke:red; }","type":"single","only_shiny":true,"selected":[]},"zoom":{"min":1,"max":1,"duration":300,"default_on":false},"toolbar":{"position":"topright","pngname":"diagram","tooltips":null,"fixed":false,"hidden":[],"delay_over":200,"delay_out":500},"sizing":{"rescale":true,"width":1}}},"evals":[],"jsHooks":[]}</script>
 </div>
 </div>
 <p>This plot displays the share of pedestrians &amp; cyclists killed, by vehicle pre-crash action in New York City between January 1 2019 to January 1 2026. I originally did not have a filter to drop the pre-crash actions that were too uncommon and had smaller pct_killed values. Without the filter, the plot showed every possible pre-crash action, same as the pre-crash action table mentioned previously in the Preliminary Exploration section. Because some of these actions were too small, I decided to drop them from the plot by setting up a filter that filtered out the pre-crash actions that had an n value (number of injured or killed pedestrians and cyclists) of less than 30. I played around with the filter and settled on n=600 as that would leave us with the top five pre-crash actions that were associated with the most pedestrians and cyclists injured and killed.</p>
@@ -3346,12 +3347,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 <p>This is another confidence interval plot, using a different method but with pretty much the same results as the plot above. The dots are the pct_killed, or the percent of killed or injured pedestrians and cyclists who died, for each pre-crash action. The line, again, represents the 95% confidence interval, A longer line means that that pre-crash action has less data (fewer deaths), and shorter lines have more data. If I used the a filter of 666 to filter only for the pre-crash actions with the most deaths, Going Straight Ahead is, as expected, the top pre-crash action and its line is much shorter compared to the other pre-crash actions, except for Making a Left Turn. However, if I use 300 as the filter value, Going Straight Ahead drops down to the second highest pre-crash action, at a very close second. But even if there was no filter and just by looking at the tails on the graph, one can kind of see that any other pre-crash actions that are placed higher than Going Straight Ahead has much longer tails, just like the CI plot above this one. These actions with fewer deaths have larger confidence intervals that can capture more possible values.</p>
 <p>^ 185 words</p>
-<section id="section" class="level90">
-<p class="heading"></p>
-</section>
-</section>
-<section id="point-of-impact-analyses" class="level1">
-<h1>Point of Impact Analyses</h1>
+<section id="point-of-impact-analyses" class="level2">
+<h2 class="anchored" data-anchor-id="point-of-impact-analyses">Point of Impact Analyses</h2>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
@@ -3406,23 +3403,23 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb14-49"><a href="#cb14-49" aria-hidden="true" tabindex="-1"></a>impact_table</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
-<div id="xcgurnebtz" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#xcgurnebtz table {
+<div id="nmoupuwgyk" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#nmoupuwgyk table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#xcgurnebtz thead, #xcgurnebtz tbody, #xcgurnebtz tfoot, #xcgurnebtz tr, #xcgurnebtz td, #xcgurnebtz th {
+#nmoupuwgyk thead, #nmoupuwgyk tbody, #nmoupuwgyk tfoot, #nmoupuwgyk tr, #nmoupuwgyk td, #nmoupuwgyk th {
   border-style: none;
 }
 
-#xcgurnebtz p {
+#nmoupuwgyk p {
   margin: 0;
   padding: 0;
 }
 
-#xcgurnebtz .gt_table {
+#nmoupuwgyk .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -3448,12 +3445,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-left-color: #D3D3D3;
 }
 
-#xcgurnebtz .gt_caption {
+#nmoupuwgyk .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#xcgurnebtz .gt_title {
+#nmoupuwgyk .gt_title {
   color: #333333;
   font-size: 18px;
   font-weight: initial;
@@ -3465,7 +3462,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-bottom-width: 0;
 }
 
-#xcgurnebtz .gt_subtitle {
+#nmoupuwgyk .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -3477,7 +3474,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-top-width: 0;
 }
 
-#xcgurnebtz .gt_heading {
+#nmoupuwgyk .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -3489,13 +3486,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-right-color: #D3D3D3;
 }
 
-#xcgurnebtz .gt_bottom_border {
+#nmoupuwgyk .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#xcgurnebtz .gt_col_headings {
+#nmoupuwgyk .gt_col_headings {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -3510,7 +3507,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-right-color: #D3D3D3;
 }
 
-#xcgurnebtz .gt_col_heading {
+#nmoupuwgyk .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -3530,7 +3527,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   overflow-x: hidden;
 }
 
-#xcgurnebtz .gt_column_spanner_outer {
+#nmoupuwgyk .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -3542,15 +3539,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   padding-right: 4px;
 }
 
-#xcgurnebtz .gt_column_spanner_outer:first-child {
+#nmoupuwgyk .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#xcgurnebtz .gt_column_spanner_outer:last-child {
+#nmoupuwgyk .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#xcgurnebtz .gt_column_spanner {
+#nmoupuwgyk .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
@@ -3562,11 +3559,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   width: 100%;
 }
 
-#xcgurnebtz .gt_spanner_row {
+#nmoupuwgyk .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#xcgurnebtz .gt_group_heading {
+#nmoupuwgyk .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -3592,7 +3589,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   text-align: left;
 }
 
-#xcgurnebtz .gt_empty_group_heading {
+#nmoupuwgyk .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -3607,15 +3604,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   vertical-align: middle;
 }
 
-#xcgurnebtz .gt_from_md > :first-child {
+#nmoupuwgyk .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#xcgurnebtz .gt_from_md > :last-child {
+#nmoupuwgyk .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#xcgurnebtz .gt_row {
+#nmoupuwgyk .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -3634,7 +3631,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   overflow-x: hidden;
 }
 
-#xcgurnebtz .gt_stub {
+#nmoupuwgyk .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -3647,7 +3644,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   padding-right: 5px;
 }
 
-#xcgurnebtz .gt_stub_row_group {
+#nmoupuwgyk .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -3661,15 +3658,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   vertical-align: top;
 }
 
-#xcgurnebtz .gt_row_group_first td {
+#nmoupuwgyk .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#xcgurnebtz .gt_row_group_first th {
+#nmoupuwgyk .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#xcgurnebtz .gt_summary_row {
+#nmoupuwgyk .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -3679,16 +3676,16 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   padding-right: 5px;
 }
 
-#xcgurnebtz .gt_first_summary_row {
+#nmoupuwgyk .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#xcgurnebtz .gt_first_summary_row.thick {
+#nmoupuwgyk .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#xcgurnebtz .gt_last_summary_row {
+#nmoupuwgyk .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -3698,7 +3695,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-bottom-color: #D3D3D3;
 }
 
-#xcgurnebtz .gt_grand_summary_row {
+#nmoupuwgyk .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -3708,7 +3705,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   padding-right: 5px;
 }
 
-#xcgurnebtz .gt_first_grand_summary_row {
+#nmoupuwgyk .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -3718,7 +3715,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-top-color: #D3D3D3;
 }
 
-#xcgurnebtz .gt_last_grand_summary_row_top {
+#nmoupuwgyk .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -3728,11 +3725,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-bottom-color: #D3D3D3;
 }
 
-#xcgurnebtz .gt_striped {
+#nmoupuwgyk .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#xcgurnebtz .gt_table_body {
+#nmoupuwgyk .gt_table_body {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -3741,7 +3738,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-bottom-color: #D3D3D3;
 }
 
-#xcgurnebtz .gt_footnotes {
+#nmoupuwgyk .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -3755,7 +3752,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-right-color: #D3D3D3;
 }
 
-#xcgurnebtz .gt_footnote {
+#nmoupuwgyk .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -3764,7 +3761,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   padding-right: 5px;
 }
 
-#xcgurnebtz .gt_sourcenotes {
+#nmoupuwgyk .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -3778,7 +3775,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-right-color: #D3D3D3;
 }
 
-#xcgurnebtz .gt_sourcenote {
+#nmoupuwgyk .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -3786,72 +3783,72 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   padding-right: 5px;
 }
 
-#xcgurnebtz .gt_left {
+#nmoupuwgyk .gt_left {
   text-align: left;
 }
 
-#xcgurnebtz .gt_center {
+#nmoupuwgyk .gt_center {
   text-align: center;
 }
 
-#xcgurnebtz .gt_right {
+#nmoupuwgyk .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#xcgurnebtz .gt_font_normal {
+#nmoupuwgyk .gt_font_normal {
   font-weight: normal;
 }
 
-#xcgurnebtz .gt_font_bold {
+#nmoupuwgyk .gt_font_bold {
   font-weight: bold;
 }
 
-#xcgurnebtz .gt_font_italic {
+#nmoupuwgyk .gt_font_italic {
   font-style: italic;
 }
 
-#xcgurnebtz .gt_super {
+#nmoupuwgyk .gt_super {
   font-size: 65%;
 }
 
-#xcgurnebtz .gt_footnote_marks {
+#nmoupuwgyk .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#xcgurnebtz .gt_asterisk {
+#nmoupuwgyk .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#xcgurnebtz .gt_indent_1 {
+#nmoupuwgyk .gt_indent_1 {
   text-indent: 5px;
 }
 
-#xcgurnebtz .gt_indent_2 {
+#nmoupuwgyk .gt_indent_2 {
   text-indent: 10px;
 }
 
-#xcgurnebtz .gt_indent_3 {
+#nmoupuwgyk .gt_indent_3 {
   text-indent: 15px;
 }
 
-#xcgurnebtz .gt_indent_4 {
+#nmoupuwgyk .gt_indent_4 {
   text-indent: 20px;
 }
 
-#xcgurnebtz .gt_indent_5 {
+#nmoupuwgyk .gt_indent_5 {
   text-indent: 25px;
 }
 
-#xcgurnebtz .katex-display {
+#nmoupuwgyk .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#xcgurnebtz div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#nmoupuwgyk div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 </style>
@@ -4009,8 +4006,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb15-18"><a href="#cb15-18" aria-hidden="true" tabindex="-1"></a>                      <span class="fu">opts_hover_inv</span>(<span class="at">css =</span> <span class="st">"opacity:0.4;"</span>)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
-<div class="girafe html-widget html-fill-item" id="htmlwidget-9b395d5ee1859e8764ca" style="width:100%;height:464px;"></div>
-<script type="application/json" data-for="htmlwidget-9b395d5ee1859e8764ca">{"x":{"html":"<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' class='ggiraph-svg' role='graphics-document' id='svg_5d5ee1859e8764ca' viewBox='0 0 504 360'>\n <defs id='svg_5d5ee1859e8764ca_defs'>\n  <clipPath id='svg_5d5ee1859e8764ca_c1'>\n   <rect x='0' y='0' width='504' height='360'/>\n  <\/clipPath>\n  <clipPath id='svg_5d5ee1859e8764ca_c2'>\n   <rect x='111.19' y='38.1' width='387.33' height='291.02'/>\n  <\/clipPath>\n <\/defs>\n <g id='svg_5d5ee1859e8764ca_rootg' class='ggiraph-svg-rootg'>\n  <g clip-path='url(#svg_5d5ee1859e8764ca_c1)'>\n   <rect x='0' y='0' width='504' height='360' fill='#FFFFFF' fill-opacity='1' stroke='#FFFFFF' stroke-opacity='1' stroke-width='0.75' stroke-linejoin='round' stroke-linecap='round' class='ggiraph-svg-bg'/>\n   <rect x='0' y='0' width='504' height='360' fill='#FFFFFF' fill-opacity='1' stroke='none'/>\n  <\/g>\n  <g clip-path='url(#svg_5d5ee1859e8764ca_c2)'>\n   <polyline points='184.25,329.12 184.25,38.10' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='0.53' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='295.17,329.12 295.17,38.10' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='0.53' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='406.09,329.12 406.09,38.10' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='0.53' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='111.19,307.82 498.52,307.82' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='111.19,272.33 498.52,272.33' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='111.19,236.84 498.52,236.84' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='111.19,201.35 498.52,201.35' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='111.19,165.86 498.52,165.86' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='111.19,130.37 498.52,130.37' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='111.19,94.88 498.52,94.88' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='111.19,59.39 498.52,59.39' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='128.80,329.12 128.80,38.10' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='239.71,329.12 239.71,38.10' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='350.63,329.12 350.63,38.10' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='461.55,329.12 461.55,38.10' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <rect id='svg_5d5ee1859e8764ca_e1' x='128.8' y='256.36' width='121.7' height='31.94' fill='#FF8C00' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Center Back End&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;0.55% killed&amp;lt;br&amp;gt;2,552 people, 14 killed' data-id='Center Back End'/>\n   <rect id='svg_5d5ee1859e8764ca_e2' x='128.8' y='43.42' width='352.12' height='31.94' fill='#FF8C00' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Center Front End&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;1.59% killed&amp;lt;br&amp;gt;20,790 people, 330 killed' data-id='Center Front End'/>\n   <rect id='svg_5d5ee1859e8764ca_e3' x='128.8' y='114.4' width='274.45' height='31.94' fill='#FF8C00' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Left Front Bumper&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;1.24% killed&amp;lt;br&amp;gt;9,942 people, 123 killed' data-id='Left Front Bumper'/>\n   <rect id='svg_5d5ee1859e8764ca_e4' x='128.8' y='185.38' width='132.57' height='31.94' fill='#FF8C00' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Left Front Quarter Panel&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;0.6% killed&amp;lt;br&amp;gt;2,008 people, 12 killed' data-id='Left Front Quarter Panel'/>\n   <rect id='svg_5d5ee1859e8764ca_e5' x='128.8' y='220.87' width='129.73' height='31.94' fill='#FF8C00' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Left Side Doors&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;0.58% killed&amp;lt;br&amp;gt;684 people, 4 killed' data-id='Left Side Doors'/>\n   <rect id='svg_5d5ee1859e8764ca_e6' x='128.8' y='78.91' width='343.36' height='31.94' fill='#FF8C00' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Right Front Bumper&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;1.55% killed&amp;lt;br&amp;gt;7,882 people, 122 killed' data-id='Right Front Bumper'/>\n   <rect id='svg_5d5ee1859e8764ca_e7' x='128.8' y='291.85' width='110.66' height='31.94' fill='#FF8C00' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Right Front Quarter Panel&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;0.5% killed&amp;lt;br&amp;gt;2,606 people, 13 killed' data-id='Right Front Quarter Panel'/>\n   <rect id='svg_5d5ee1859e8764ca_e8' x='128.8' y='149.89' width='178.69' height='31.94' fill='#FF8C00' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Right Side Doors&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;0.81% killed&amp;lt;br&amp;gt;869 people, 7 killed' data-id='Right Side Doors'/>\n  <\/g>\n  <g clip-path='url(#svg_5d5ee1859e8764ca_c1)'>\n   <text x='5.48' y='310.85' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Right Front Quarter Panel<\/text>\n   <text x='39.72' y='275.36' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Center Back End<\/text>\n   <text x='45.59' y='239.87' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Left Side Doors<\/text>\n   <text x='11.33' y='204.38' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Left Front Quarter Panel<\/text>\n   <text x='39.74' y='168.89' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Right Side Doors<\/text>\n   <text x='35.32' y='133.4' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Left Front Bumper<\/text>\n   <text x='29.46' y='97.91' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Right Front Bumper<\/text>\n   <text x='38.74' y='62.42' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Center Front End<\/text>\n   <text x='122.68' y='340.1' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>0.0<\/text>\n   <text x='233.59' y='340.1' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>0.5<\/text>\n   <text x='344.51' y='340.1' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>1.0<\/text>\n   <text x='455.43' y='340.1' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>1.5<\/text>\n   <text x='225.36' y='352.24' font-size='8.25pt' font-family='Liberation Sans'>% killed (among injured or killed)<\/text>\n   <text x='111.19' y='30.33' font-size='8.25pt' font-family='Liberation Sans'>Hover over a bar for details<\/text>\n   <text x='111.19' y='14.55' font-size='9.9pt' font-family='Liberation Sans'>Share killed by point of impact<\/text>\n  <\/g>\n <\/g>\n<\/svg>","js":null,"uid":"svg_5d5ee1859e8764ca","ratio":1.4,"settings":{"tooltip":{"css":".tooltip_SVGID_ { padding:5px;background:black;color:white;border-radius:2px;text-align:left; ; position:absolute;pointer-events:none;z-index:9999;}","placement":"doc","opacity":0.9,"offx":10,"offy":10,"use_cursor_pos":true,"use_fill":false,"use_stroke":false,"delay_over":200,"delay_out":500},"hover":{"css":".hover_data_SVGID_ { fill:steelblue; }","reactive":true,"nearest_distance":null,"linked":false},"hover_inv":{"css":".hover_inv_SVGID_ { opacity:0.4; }"},"hover_key":{"css":".hover_key_SVGID_ { fill:orange;stroke:black;cursor:pointer; }\ntext.hover_key_SVGID_ { stroke:none;fill:orange; }\ncircle.hover_key_SVGID_ { fill:orange;stroke:black; }\nline.hover_key_SVGID_, polyline.hover_key_SVGID_ { fill:none;stroke:orange; }\nrect.hover_key_SVGID_, polygon.hover_key_SVGID_, path.hover_key_SVGID_ { fill:orange;stroke:none; }\nimage.hover_key_SVGID_ { stroke:orange; }","reactive":true},"hover_theme":{"css":".hover_theme_SVGID_ { fill:orange;stroke:black;cursor:pointer; }\ntext.hover_theme_SVGID_ { stroke:none;fill:orange; }\ncircle.hover_theme_SVGID_ { fill:orange;stroke:black; }\nline.hover_theme_SVGID_, polyline.hover_theme_SVGID_ { fill:none;stroke:orange; }\nrect.hover_theme_SVGID_, polygon.hover_theme_SVGID_, path.hover_theme_SVGID_ { fill:orange;stroke:none; }\nimage.hover_theme_SVGID_ { stroke:orange; }","reactive":true},"select":{"css":".select_data_SVGID_ { fill:red;stroke:black;cursor:pointer; }\ntext.select_data_SVGID_ { stroke:none;fill:red; }\ncircle.select_data_SVGID_ { fill:red;stroke:black; }\nline.select_data_SVGID_, polyline.select_data_SVGID_ { fill:none;stroke:red; }\nrect.select_data_SVGID_, polygon.select_data_SVGID_, path.select_data_SVGID_ { fill:red;stroke:none; }\nimage.select_data_SVGID_ { stroke:red; }","type":"multiple","only_shiny":true,"selected":[],"linked":false},"select_inv":{"css":""},"select_key":{"css":".select_key_SVGID_ { fill:red;stroke:black;cursor:pointer; }\ntext.select_key_SVGID_ { stroke:none;fill:red; }\ncircle.select_key_SVGID_ { fill:red;stroke:black; }\nline.select_key_SVGID_, polyline.select_key_SVGID_ { fill:none;stroke:red; }\nrect.select_key_SVGID_, polygon.select_key_SVGID_, path.select_key_SVGID_ { fill:red;stroke:none; }\nimage.select_key_SVGID_ { stroke:red; }","type":"single","only_shiny":true,"selected":[]},"select_theme":{"css":".select_theme_SVGID_ { fill:red;stroke:black;cursor:pointer; }\ntext.select_theme_SVGID_ { stroke:none;fill:red; }\ncircle.select_theme_SVGID_ { fill:red;stroke:black; }\nline.select_theme_SVGID_, polyline.select_theme_SVGID_ { fill:none;stroke:red; }\nrect.select_theme_SVGID_, polygon.select_theme_SVGID_, path.select_theme_SVGID_ { fill:red;stroke:none; }\nimage.select_theme_SVGID_ { stroke:red; }","type":"single","only_shiny":true,"selected":[]},"zoom":{"min":1,"max":1,"duration":300,"default_on":false},"toolbar":{"position":"topright","pngname":"diagram","tooltips":null,"fixed":false,"hidden":[],"delay_over":200,"delay_out":500},"sizing":{"rescale":true,"width":1}}},"evals":[],"jsHooks":[]}</script>
+<div class="girafe html-widget html-fill-item" id="htmlwidget-4a51cabe90e51ce46329" style="width:100%;height:464px;"></div>
+<script type="application/json" data-for="htmlwidget-4a51cabe90e51ce46329">{"x":{"html":"<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' class='ggiraph-svg' role='graphics-document' id='svg_51cabe90e51ce463' viewBox='0 0 504 360'>\n <defs id='svg_51cabe90e51ce463_defs'>\n  <clipPath id='svg_51cabe90e51ce463_c1'>\n   <rect x='0' y='0' width='504' height='360'/>\n  <\/clipPath>\n  <clipPath id='svg_51cabe90e51ce463_c2'>\n   <rect x='111.19' y='38.1' width='387.33' height='291.02'/>\n  <\/clipPath>\n <\/defs>\n <g id='svg_51cabe90e51ce463_rootg' class='ggiraph-svg-rootg'>\n  <g clip-path='url(#svg_51cabe90e51ce463_c1)'>\n   <rect x='0' y='0' width='504' height='360' fill='#FFFFFF' fill-opacity='1' stroke='#FFFFFF' stroke-opacity='1' stroke-width='0.75' stroke-linejoin='round' stroke-linecap='round' class='ggiraph-svg-bg'/>\n   <rect x='0' y='0' width='504' height='360' fill='#FFFFFF' fill-opacity='1' stroke='none'/>\n  <\/g>\n  <g clip-path='url(#svg_51cabe90e51ce463_c2)'>\n   <polyline points='184.25,329.12 184.25,38.10' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='0.53' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='295.17,329.12 295.17,38.10' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='0.53' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='406.09,329.12 406.09,38.10' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='0.53' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='111.19,307.82 498.52,307.82' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='111.19,272.33 498.52,272.33' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='111.19,236.84 498.52,236.84' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='111.19,201.35 498.52,201.35' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='111.19,165.86 498.52,165.86' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='111.19,130.37 498.52,130.37' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='111.19,94.88 498.52,94.88' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='111.19,59.39 498.52,59.39' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='128.80,329.12 128.80,38.10' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='239.71,329.12 239.71,38.10' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='350.63,329.12 350.63,38.10' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='461.55,329.12 461.55,38.10' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <rect id='svg_51cabe90e51ce463_e1' x='128.8' y='256.36' width='121.7' height='31.94' fill='#FF8C00' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Center Back End&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;0.55% killed&amp;lt;br&amp;gt;2,552 people, 14 killed' data-id='Center Back End'/>\n   <rect id='svg_51cabe90e51ce463_e2' x='128.8' y='43.42' width='352.12' height='31.94' fill='#FF8C00' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Center Front End&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;1.59% killed&amp;lt;br&amp;gt;20,790 people, 330 killed' data-id='Center Front End'/>\n   <rect id='svg_51cabe90e51ce463_e3' x='128.8' y='114.4' width='274.45' height='31.94' fill='#FF8C00' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Left Front Bumper&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;1.24% killed&amp;lt;br&amp;gt;9,942 people, 123 killed' data-id='Left Front Bumper'/>\n   <rect id='svg_51cabe90e51ce463_e4' x='128.8' y='185.38' width='132.57' height='31.94' fill='#FF8C00' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Left Front Quarter Panel&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;0.6% killed&amp;lt;br&amp;gt;2,008 people, 12 killed' data-id='Left Front Quarter Panel'/>\n   <rect id='svg_51cabe90e51ce463_e5' x='128.8' y='220.87' width='129.73' height='31.94' fill='#FF8C00' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Left Side Doors&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;0.58% killed&amp;lt;br&amp;gt;684 people, 4 killed' data-id='Left Side Doors'/>\n   <rect id='svg_51cabe90e51ce463_e6' x='128.8' y='78.91' width='343.36' height='31.94' fill='#FF8C00' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Right Front Bumper&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;1.55% killed&amp;lt;br&amp;gt;7,882 people, 122 killed' data-id='Right Front Bumper'/>\n   <rect id='svg_51cabe90e51ce463_e7' x='128.8' y='291.85' width='110.66' height='31.94' fill='#FF8C00' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Right Front Quarter Panel&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;0.5% killed&amp;lt;br&amp;gt;2,606 people, 13 killed' data-id='Right Front Quarter Panel'/>\n   <rect id='svg_51cabe90e51ce463_e8' x='128.8' y='149.89' width='178.69' height='31.94' fill='#FF8C00' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Right Side Doors&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;0.81% killed&amp;lt;br&amp;gt;869 people, 7 killed' data-id='Right Side Doors'/>\n  <\/g>\n  <g clip-path='url(#svg_51cabe90e51ce463_c1)'>\n   <text x='5.48' y='310.85' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Right Front Quarter Panel<\/text>\n   <text x='39.72' y='275.36' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Center Back End<\/text>\n   <text x='45.59' y='239.87' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Left Side Doors<\/text>\n   <text x='11.33' y='204.38' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Left Front Quarter Panel<\/text>\n   <text x='39.74' y='168.89' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Right Side Doors<\/text>\n   <text x='35.32' y='133.4' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Left Front Bumper<\/text>\n   <text x='29.46' y='97.91' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Right Front Bumper<\/text>\n   <text x='38.74' y='62.42' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Center Front End<\/text>\n   <text x='122.68' y='340.1' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>0.0<\/text>\n   <text x='233.59' y='340.1' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>0.5<\/text>\n   <text x='344.51' y='340.1' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>1.0<\/text>\n   <text x='455.43' y='340.1' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>1.5<\/text>\n   <text x='225.36' y='352.24' font-size='8.25pt' font-family='Liberation Sans'>% killed (among injured or killed)<\/text>\n   <text x='111.19' y='30.33' font-size='8.25pt' font-family='Liberation Sans'>Hover over a bar for details<\/text>\n   <text x='111.19' y='14.55' font-size='9.9pt' font-family='Liberation Sans'>Share killed by point of impact<\/text>\n  <\/g>\n <\/g>\n<\/svg>","js":null,"uid":"svg_51cabe90e51ce463","ratio":1.4,"settings":{"tooltip":{"css":".tooltip_SVGID_ { padding:5px;background:black;color:white;border-radius:2px;text-align:left; ; position:absolute;pointer-events:none;z-index:9999;}","placement":"doc","opacity":0.9,"offx":10,"offy":10,"use_cursor_pos":true,"use_fill":false,"use_stroke":false,"delay_over":200,"delay_out":500},"hover":{"css":".hover_data_SVGID_ { fill:steelblue; }","reactive":true,"nearest_distance":null,"linked":false},"hover_inv":{"css":".hover_inv_SVGID_ { opacity:0.4; }"},"hover_key":{"css":".hover_key_SVGID_ { fill:orange;stroke:black;cursor:pointer; }\ntext.hover_key_SVGID_ { stroke:none;fill:orange; }\ncircle.hover_key_SVGID_ { fill:orange;stroke:black; }\nline.hover_key_SVGID_, polyline.hover_key_SVGID_ { fill:none;stroke:orange; }\nrect.hover_key_SVGID_, polygon.hover_key_SVGID_, path.hover_key_SVGID_ { fill:orange;stroke:none; }\nimage.hover_key_SVGID_ { stroke:orange; }","reactive":true},"hover_theme":{"css":".hover_theme_SVGID_ { fill:orange;stroke:black;cursor:pointer; }\ntext.hover_theme_SVGID_ { stroke:none;fill:orange; }\ncircle.hover_theme_SVGID_ { fill:orange;stroke:black; }\nline.hover_theme_SVGID_, polyline.hover_theme_SVGID_ { fill:none;stroke:orange; }\nrect.hover_theme_SVGID_, polygon.hover_theme_SVGID_, path.hover_theme_SVGID_ { fill:orange;stroke:none; }\nimage.hover_theme_SVGID_ { stroke:orange; }","reactive":true},"select":{"css":".select_data_SVGID_ { fill:red;stroke:black;cursor:pointer; }\ntext.select_data_SVGID_ { stroke:none;fill:red; }\ncircle.select_data_SVGID_ { fill:red;stroke:black; }\nline.select_data_SVGID_, polyline.select_data_SVGID_ { fill:none;stroke:red; }\nrect.select_data_SVGID_, polygon.select_data_SVGID_, path.select_data_SVGID_ { fill:red;stroke:none; }\nimage.select_data_SVGID_ { stroke:red; }","type":"multiple","only_shiny":true,"selected":[],"linked":false},"select_inv":{"css":""},"select_key":{"css":".select_key_SVGID_ { fill:red;stroke:black;cursor:pointer; }\ntext.select_key_SVGID_ { stroke:none;fill:red; }\ncircle.select_key_SVGID_ { fill:red;stroke:black; }\nline.select_key_SVGID_, polyline.select_key_SVGID_ { fill:none;stroke:red; }\nrect.select_key_SVGID_, polygon.select_key_SVGID_, path.select_key_SVGID_ { fill:red;stroke:none; }\nimage.select_key_SVGID_ { stroke:red; }","type":"single","only_shiny":true,"selected":[]},"select_theme":{"css":".select_theme_SVGID_ { fill:red;stroke:black;cursor:pointer; }\ntext.select_theme_SVGID_ { stroke:none;fill:red; }\ncircle.select_theme_SVGID_ { fill:red;stroke:black; }\nline.select_theme_SVGID_, polyline.select_theme_SVGID_ { fill:none;stroke:red; }\nrect.select_theme_SVGID_, polygon.select_theme_SVGID_, path.select_theme_SVGID_ { fill:red;stroke:none; }\nimage.select_theme_SVGID_ { stroke:red; }","type":"single","only_shiny":true,"selected":[]},"zoom":{"min":1,"max":1,"duration":300,"default_on":false},"toolbar":{"position":"topright","pngname":"diagram","tooltips":null,"fixed":false,"hidden":[],"delay_over":200,"delay_out":500},"sizing":{"rescale":true,"width":1}}},"evals":[],"jsHooks":[]}</script>
 </div>
 <details class="code-fold">
 <summary>Code</summary>
@@ -4103,44 +4100,44 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>I filtered the value of n (number of injured and killed pedestrians and cyclists) to 100 as any number lower than that would make smaller pre-crash action-point of impact combinations appear as if it has a higher share in fatality, even if it doesn’t. Because of the filter, there are several more squares that are not plotted on this heatmap. The intersections on the heatmap that do not have a square are the combinations that either have less than 100 people (these have already been filtered out), or have no people at all (ex. If going straight ahead, the point of impact would less likely be the left rear bumper. See the uppermost right corner of the heatmap.)</p>
 <p>Looking at the heatmap, it is no surprise that the brightest boxes are the ones with the pre-crash action Going Straight Ahead, with front end or front bumper as points of impacts.</p>
 <p>^ 250 words</p>
-<section id="odds-ratios-conclusion" class="level2">
-<h2 class="anchored" data-anchor-id="odds-ratios-conclusion">Odds Ratios &amp; Conclusion</h2>
+</section>
+<section id="odds-ratios" class="level2">
+<h2 class="anchored" data-anchor-id="odds-ratios">Odds Ratios</h2>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
-<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(broom)</span>
-<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> analysis <span class="sc">|&gt;</span></span>
-<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(injured_or_killed) <span class="sc">|&gt;</span></span>
-<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(pre_crash) <span class="sc">|&gt;</span> </span>
-<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">n</span>() <span class="sc">&gt;=</span> pre_crash_min) <span class="sc">|&gt;</span> </span>
-<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>() <span class="sc">|&gt;</span>   </span>
-<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a>  </span>
-<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(point_of_impact) <span class="sc">|&gt;</span> </span>
-<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">n</span>() <span class="sc">&gt;=</span> impact_point_min, <span class="sc">!</span>point_of_impact <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"Other"</span>, <span class="st">"No Damage"</span>)) <span class="sc">|&gt;</span> </span>
-<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>() <span class="sc">|&gt;</span></span>
-<span id="cb19-13"><a href="#cb19-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">pre_crash =</span> <span class="fu">fct_relevel</span>(pre_crash, <span class="st">"Going Straight Ahead"</span>),</span>
-<span id="cb19-14"><a href="#cb19-14" aria-hidden="true" tabindex="-1"></a>         <span class="at">point_of_impact =</span> <span class="fu">fct_relevel</span>(point_of_impact, <span class="st">"Center Front End"</span>))</span>
-<span id="cb19-15"><a href="#cb19-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-16"><a href="#cb19-16" aria-hidden="true" tabindex="-1"></a>m <span class="ot">&lt;-</span> <span class="fu">glm</span>(killed <span class="sc">~</span> person_type <span class="sc">+</span> pre_crash <span class="sc">+</span> point_of_impact,</span>
-<span id="cb19-17"><a href="#cb19-17" aria-hidden="true" tabindex="-1"></a>         <span class="at">data =</span> d, <span class="at">family =</span> binomial)</span>
-<span id="cb19-18"><a href="#cb19-18" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-19"><a href="#cb19-19" aria-hidden="true" tabindex="-1"></a>or_data <span class="ot">&lt;-</span> <span class="fu">tidy</span>(m, <span class="at">conf.int =</span> <span class="cn">TRUE</span>, <span class="at">exponentiate =</span> <span class="cn">TRUE</span>) <span class="sc">|&gt;</span></span>
-<span id="cb19-20"><a href="#cb19-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">str_detect</span>(term, <span class="st">"^pre_crash|^point_of_impact"</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb19-21"><a href="#cb19-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">variable =</span> <span class="fu">if_else</span>(<span class="fu">str_detect</span>(term, <span class="st">"^pre_crash"</span>),</span>
-<span id="cb19-22"><a href="#cb19-22" aria-hidden="true" tabindex="-1"></a>                            <span class="st">"Pre-crash action"</span>, <span class="st">"Point of impact"</span>),</span>
-<span id="cb19-23"><a href="#cb19-23" aria-hidden="true" tabindex="-1"></a>         <span class="at">term =</span> <span class="fu">str_remove</span>(term, <span class="st">"^pre_crash|^point_of_impact"</span>))</span>
-<span id="cb19-24"><a href="#cb19-24" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-25"><a href="#cb19-25" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(or_data, <span class="fu">aes</span>(estimate, <span class="fu">reorder</span>(term, estimate))) <span class="sc">+</span></span>
-<span id="cb19-26"><a href="#cb19-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="dv">1</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>) <span class="sc">+</span></span>
-<span id="cb19-27"><a href="#cb19-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_pointrange</span>(<span class="fu">aes</span>(<span class="at">xmin =</span> conf.low, <span class="at">xmax =</span> conf.high)) <span class="sc">+</span></span>
-<span id="cb19-28"><a href="#cb19-28" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span> variable, <span class="at">scales =</span> <span class="st">"free_y"</span>, <span class="at">ncol =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
-<span id="cb19-29"><a href="#cb19-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_log10</span>() <span class="sc">+</span></span>
-<span id="cb19-30"><a href="#cb19-30" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Odds of being killed, relative to Going Straight / Center Front End"</span>,</span>
-<span id="cb19-31"><a href="#cb19-31" aria-hidden="true" tabindex="-1"></a>       <span class="at">subtitle =</span> <span class="st">"Adjusted for person type and each other; 95% CIs"</span>,</span>
-<span id="cb19-32"><a href="#cb19-32" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"Odds ratio (log scale)"</span>, <span class="at">y =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
-<span id="cb19-33"><a href="#cb19-33" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(broom)</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> analysis <span class="sc">|&gt;</span></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(injured_or_killed) <span class="sc">|&gt;</span></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(pre_crash) <span class="sc">|&gt;</span> </span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">n</span>() <span class="sc">&gt;=</span> pre_crash_min) <span class="sc">|&gt;</span> </span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>() <span class="sc">|&gt;</span>   </span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(point_of_impact) <span class="sc">|&gt;</span> </span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">n</span>() <span class="sc">&gt;=</span> impact_point_min, <span class="sc">!</span>point_of_impact <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"Other"</span>, <span class="st">"No Damage"</span>)) <span class="sc">|&gt;</span> </span>
+<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>() <span class="sc">|&gt;</span></span>
+<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">pre_crash =</span> <span class="fu">fct_relevel</span>(pre_crash, <span class="st">"Going Straight Ahead"</span>),</span>
+<span id="cb19-13"><a href="#cb19-13" aria-hidden="true" tabindex="-1"></a>         <span class="at">point_of_impact =</span> <span class="fu">fct_relevel</span>(point_of_impact, <span class="st">"Center Front End"</span>))</span>
+<span id="cb19-14"><a href="#cb19-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-15"><a href="#cb19-15" aria-hidden="true" tabindex="-1"></a>m <span class="ot">&lt;-</span> <span class="fu">glm</span>(killed <span class="sc">~</span> person_type <span class="sc">+</span> pre_crash <span class="sc">+</span> point_of_impact,</span>
+<span id="cb19-16"><a href="#cb19-16" aria-hidden="true" tabindex="-1"></a>         <span class="at">data =</span> d, <span class="at">family =</span> binomial)</span>
+<span id="cb19-17"><a href="#cb19-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-18"><a href="#cb19-18" aria-hidden="true" tabindex="-1"></a>or_data <span class="ot">&lt;-</span> <span class="fu">tidy</span>(m, <span class="at">conf.int =</span> <span class="cn">TRUE</span>, <span class="at">exponentiate =</span> <span class="cn">TRUE</span>) <span class="sc">|&gt;</span></span>
+<span id="cb19-19"><a href="#cb19-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">str_detect</span>(term, <span class="st">"^pre_crash|^point_of_impact"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb19-20"><a href="#cb19-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">variable =</span> <span class="fu">if_else</span>(<span class="fu">str_detect</span>(term, <span class="st">"^pre_crash"</span>),</span>
+<span id="cb19-21"><a href="#cb19-21" aria-hidden="true" tabindex="-1"></a>                            <span class="st">"Pre-crash action"</span>, <span class="st">"Point of impact"</span>),</span>
+<span id="cb19-22"><a href="#cb19-22" aria-hidden="true" tabindex="-1"></a>         <span class="at">term =</span> <span class="fu">str_remove</span>(term, <span class="st">"^pre_crash|^point_of_impact"</span>))</span>
+<span id="cb19-23"><a href="#cb19-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-24"><a href="#cb19-24" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(or_data, <span class="fu">aes</span>(estimate, <span class="fu">reorder</span>(term, estimate))) <span class="sc">+</span></span>
+<span id="cb19-25"><a href="#cb19-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="dv">1</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>) <span class="sc">+</span></span>
+<span id="cb19-26"><a href="#cb19-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_pointrange</span>(<span class="fu">aes</span>(<span class="at">xmin =</span> conf.low, <span class="at">xmax =</span> conf.high)) <span class="sc">+</span></span>
+<span id="cb19-27"><a href="#cb19-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span> variable, <span class="at">scales =</span> <span class="st">"free_y"</span>, <span class="at">ncol =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb19-28"><a href="#cb19-28" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_log10</span>() <span class="sc">+</span></span>
+<span id="cb19-29"><a href="#cb19-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Odds of being killed, relative to Going Straight / Center Front End"</span>,</span>
+<span id="cb19-30"><a href="#cb19-30" aria-hidden="true" tabindex="-1"></a>       <span class="at">subtitle =</span> <span class="st">"Adjusted for person type and each other; 95% CIs"</span>,</span>
+<span id="cb19-31"><a href="#cb19-31" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"Odds ratio (log scale)"</span>, <span class="at">y =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
+<span id="cb19-32"><a href="#cb19-32" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
 <div>
@@ -4154,7 +4151,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>In addition to the position of the confidence intervals, the length of them are important too, as the length indicates certainty. A longer line has fewer deaths associated with the that action or impact point, thus a longer line shows an uncertain estimate.</p>
 <p>After filtering for the top pre-crash actions (only actions that had deaths over 600), the odds ratio plot filtered down to four actions. Looking at this odds ratio plot for pre-crash action, all of the top actions besides backing have their dots AND confidence intervals completely to the left of the reference (going straight). This means that the odds of death for these specific pre-crash actions were lower than the reference and that the difference between each of these actions and the reference are large enough that it’s unlikely that the difference to due to chance. Meanwhile, backing has long intervals that cross 1.0 both to the left and right. The exceptionally long intervals mean that the estimate is uncertain, since there are fewer deaths associated with backing.</p>
 <p>After filtering out points of impacts with less than 666 deaths and taking out “Other” and “No Damage” from the impact points, The odds ratio plot for point of impact shows different results. right front bumper stands out the most, as it almost completely cross 1.0, with only a small bit of the left confidence interval remaining to the left of 1.0.</p>
-<p>Overall, pre-crash action predicts severity better than point of impact. After adjusting point of impact, left and right turns have less odds of dying as both of these actions are too far left from 1. On the other hand, the confidence intervals of both right and left front bumper impacts cross 1.0 but both lines are quite short, and they overlap each other so it seems that they are indistinguishable from each other. The rest of the points of impact are associated with not enough deaths so it would be hard to conclude anything from those.</p>
+<p>Pre-crash action seems to predict severity better than point of impact. After adjusting point of impact, left and right turns have less odds of dying as both of these actions are too far left from 1. On the other hand, the confidence intervals of both right and left front bumper impacts cross 1.0 but both lines are quite short, and they overlap each other so it seems that they are indistinguishable from each other. The rest of the points of impact are associated with not enough deaths so it would be hard to conclude anything from those.</p>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+<p>Overall, judging by the odds ratio plot and the confidence interval plots, I think pre-crash action makes a good predictor for injury severity. Going straight ahead in particular seems to be the action that is associated with most injuries and deaths. Going by my memory and a quick search, a 95% confidence interval attempts to capture the true value of a population parameter. The confidence interval for going straight is much shorter than the other actions, meaning that there is a smaller range of possible values and that the true value of percent of injured/killed pedestrians that were killed for going straight is close enough to the pct_killed value. Furthermore, going by the odds ratio plot, turning right and turning left are lower than 1, so these actions have lower odds of death than going straight. Backing and parked slightly cross over 1, so those are more ambiguous and harder to tell.</p>
 </section>
 <section id="ai-usage-statement" class="level2">
 <h2 class="anchored" data-anchor-id="ai-usage-statement">AI Usage Statement</h2>

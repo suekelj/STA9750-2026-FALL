@@ -349,7 +349,7 @@ This finding confirmed my original personal hypothesis: that driving straight wo
 
 
 
-# pre-crash plot
+# Pre-Crash Action Plot
 ```{r}
 pre_crash_min <- 600
 impact_point_min <- 666
@@ -449,10 +449,7 @@ This is another confidence interval plot, using a different method but with pret
 
 
 
-
-##########################################################################################
-
-# Point of Impact Analyses
+## Point of Impact Analyses
 
 ``` {r}
 # table
@@ -626,10 +623,10 @@ Looking at the heatmap, it is no surprise that the brightest boxes are the ones 
 
 
 
-## Odds Ratios & Conclusion
+## Odds Ratios 
 
 ```{r}
-library(tidyverse)
+
 library(broom)
 
 d <- analysis |>
@@ -672,10 +669,12 @@ After filtering for the top pre-crash actions (only actions that had deaths over
 
 After filtering out points of impacts with less than `{r} impact_point_min` deaths and taking out "Other" and "No Damage" from the impact points, The odds ratio plot for point of impact shows different results. right front bumper stands out the most, as it almost completely cross 1.0, with only a small bit of the left confidence interval remaining to the left of 1.0.
 
-Overall, pre-crash action predicts severity better than point of impact. After adjusting point of impact, left and right turns have less odds of dying as both of these actions are too far left from 1. On the other hand, the confidence intervals of both right and left front bumper impacts cross 1.0 but both lines are quite short, and they overlap each other so it seems that they are indistinguishable from each other. The rest of the points of impact are associated with not enough deaths so it would be hard to conclude anything from those.
+Pre-crash action seems to predict severity better than point of impact. After adjusting point of impact, left and right turns have less odds of dying as both of these actions are too far left from 1. On the other hand, the confidence intervals of both right and left front bumper impacts cross 1.0 but both lines are quite short, and they overlap each other so it seems that they are indistinguishable from each other. The rest of the points of impact are associated with not enough deaths so it would be hard to conclude anything from those.
 
 
+## Conclusion 
 
+Overall, judging by the odds ratio plot and the confidence interval plots, I think pre-crash action makes a good predictor for injury severity. Going straight ahead in particular seems to be the action that is associated with most injuries and deaths. Going by my memory and a quick search, a 95% confidence interval attempts to capture the true value of a population parameter. The confidence interval for going straight is much shorter than the other actions, meaning that there is a smaller range of possible values and that the true value of percent of injured/killed pedestrians that were killed for going straight is close enough to the pct_killed value. Furthermore, going by the odds ratio plot, turning right and turning left are lower than 1, so these actions have lower odds of death than going straight. Backing and parked slightly cross over 1, so those are more ambiguous and harder to tell.
 
 
 
