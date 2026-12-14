@@ -214,6 +214,9 @@ We note other limitations in our findings.
 ## Specific Questions - total 1010 words
 
 # SQ1
+```{r}
+
+```
 For SQ1, We used a binary logistic regression to predict a fatal outcome (vs. non-fatal injury) for pedestrians and cyclists (n = 75,935) from the primary driver contributing factor, controlling for borough. We also tested interactions between contributing factor and victim type.
 
 **1. Does the contributing factor predict severity? Yes. Relative to failure to yield:**
@@ -331,7 +334,13 @@ Overall, going straight and front impacts overlap heavily, so they aren't indepe
 
 
 
+
+
 # SQ3
+```{r}
+
+```
+
 For Specific Question 3, I joined the 2019 to 2025 Person table (who was injured and how severely) with the Vehicle table (body type and model year). The two tables use incompatible vehicle IDs, so in multi-vehicle crashes I couldn't tell which vehicle struck which victim. I therefore restricted the analysis to victims struck by a single identifiable vehicle, which kept 103,897 of 112,072 pedestrian and cyclist victims (93%). The data also lack vehicle weight and hood height, so body type is only a rough proxy for size, and about 11% of vehicle records are coded "Unknown" and were excluded from the chart.
 
 The chart shows the share of pedestrians and cyclists killed or seriously injured, by striking vehicle type. Larger commercial vehicles are much worse. For pedestrians (orange bars), trucks and vans led to death or serious injury 18.6% of the time, buses 12.9%, and pickups 11.6%, compared with 8.1% for SUVs and 7.9% for sedans. Cyclists (green bars) follow a similar pattern at lower rates. Model year barely mattered: 8.2% for cars built before 2010 versus 7.8% for 2020 and newer.
@@ -340,6 +349,11 @@ Limitation: these are raw percentages, so they show where severe injuries concen
 
 
 # SQ4
+```{r}
+
+
+```
+
 For question four, I asked whether age and sex relate to severity, and whether that changes with vehicle type. I looked at pedestrians and cyclists reported injured or killed from 2019 through 2025, with severe outcomes defined as deaths or serious injuries like fractures, internal injuries, and concussions. So these charts show that severe-outcome proportions rose with age for both pedestrians and cyclists. 
 
 Trucks had the highest proportions at every age; for pedestrians 65 and older, 21.6% of truck-involved outcomes were severe, compared with 12.9% for SUVs and 12.4% for sedans. 
@@ -348,13 +362,19 @@ Men fared worse: 11.4% of male pedestrians had severe outcomes versus 9.0% of wo
 
 
 # SQ5
+```{r}
+
+```
+
 For question five: does where a crash happens change how badly someone is hurt? I looked at the neighborhood, meaning income and density, and at the road itself. On the chart, anything right of the dashed line means a worse injury is more likely.
 The neighborhood part surprised me: income and density made basically no difference, with an odds ratio of 1.00. The road mattered a lot. About 28% of people hit on highways or ramps were seriously hurt versus 10% on regular streets, and nearly 14% were killed versus under 1%. After controlling for other factors, that's about three times the odds of serious injury and eleven times the odds of death. Higher speed limits and wider roads also raised the odds of death.
 
 Caveats: income describes the area, not the person. Only 634 people were hit on highways, so 'eleven times' could be anywhere from about 7 to 17. And we have no counts of how many people walk or bike in each area.
 
 # SQ6
+```{r}
 
+```
 For question six, we asked whether the time of a crash and the weather affect how badly a pedestrian or cyclist is hurt. I used about 98,000 injured pedestrians and cyclists from 2019 to 2025, matched to hourly Central Park weather, including whether it was actually dark, since 6 pm is light in June but dark in December. 
 
 A logistic regression controlled for road user, time period, and borough. Each dot is one condition, and dots right of the dashed line mean a serious injury is more likely.
@@ -397,6 +417,8 @@ In the end, we can't say which single factor matters **most**, because we tested
 
 
 ## Sources
+::: {.callout-note title="Prior Art Sources" collapse="true"}
+
 Hou, K., Zhang, L., Xu, X., Yang, F., Chen, B., & Hu, W. (2022). Ambient temperatures associated with increased risk of motor vehicle crashes in New York and Chicago. Science of the Total Environment, 830, 154731. https://doi.org/10.1016/j.scitotenv.2022.154731
 
 Lefler, D. E., & Gabler, H. C. (2004). The fatality and injury risk of light truck impacts with pedestrians in the United States. Accident Analysis & Prevention, 36(2), 295–304. https://doi.org/10.1016/S0001-4575(03)00007-1 [volume and pages are from memory; confirm]
@@ -413,4 +435,14 @@ Tyndall, J. (2024). The effect of front-end vehicle height on pedestrian death r
 
 Viola, R., Hostetter, S., Chen, C., & Leighton, R. (2025). New York City driver behavior study: The rise in reckless driving, 2020–2023. New York City Department of Transportation. https://www.nyc.gov/html/dot/downloads/pdf/nyc-driver-behavior-study.pdf
 
+
+:::
+
+
+## AI Usage Statement
+::: {.callout-note title="AI Usage Statement" collapse="true"}
+
+Claude was used to download and import data from NYC OpenData, clean the tables, converted the bar graphs into interactive plots, generate the heatmap, odds ratio plot, and confidence interval plots.
+
+:::
 
