@@ -350,8 +350,87 @@ Limitation: these are raw percentages, so they show where severe injuries concen
 
 # SQ4
 ```{r}
+victims_all <- persons |>
+  mutate(
+    age = suppressWarnings(as.numeric(person_age)),
+    crash_day = as.Date(substr(crash_date, 1, 10)),
+    person_type = str_squish(person_type),
+    person_injury = str_squish(person_injury),
+    person_sex = str_to_upper(str_squish(person_sex)),
+    complaint = str_squish(complaint)
+  ) |>
+  filter(crash_day >= as.Date("2019-01-01"),
+         crash_day < as.Date("2026-01-01"),
+         person_type %in% c("Pedestrian", "Bicyclist"),
+         person_injury %in% c("Injured", "Killed"))
 
 
+severe_complaints <- c(
+  "Fracture - Distorted - Dislocation", "Fracture - Dislocation",
+  "Internal", "Concussion", "Severe Bleeding", "Severe Lacerations",
+  "Crush Injuries", "Amputation", "Severe Burn", "Paralysis"
+)
+
+
+mahisa_severity <- victims_all |>
+  filter(!is.na(age), age >= 0, age <= 100) |>
+  mutate(
+    age_group = cut(age, breaks = c(-1, 17, 34, 49, 64, 100),
+                    labels = c("0-17", "18-34", "35-49", "50-64", "65+")),
+    severe = as.integer(person_injury == "Killed" |
+                        (!is.na(complaint) & complaint %in% severe_complaints)),
+    fatal = as.integer(person_injury == "Killed")
+  )
+
+
+vehicle_counts <- vehicles |>
+  group_by(collision_id) |>
+  summarise(n_vehicles = n_distinct(vehicle_id), .groups = "drop")
+
+
+single_vehicles <- vehicles |>
+  semi_join(vehicle_counts |> filter(n_vehicles == 1), by = "collision_id") |>
+  group_by(collision_id) |>
+  filter(n() == 1, !is.na(vehicle_id), vehicle_id != "") |>
+  ungroup() |>
+  select(collision_id, vehicle_type)
+
+mahisa_vehicle_severe <- mahisa_severity |>
+  inner_join(single_vehicles, by = "collision_id", relationship = "many-to-one") |>
+  mutate(vehicle_group = case_when(
+    vehicle_type == "Sedan" ~ "Sedan",
+    vehicle_type == "Station Wagon/Sport Utility Vehicle" ~ "SUV",
+    vehicle_type %in% c("Pick-up Truck", "Box Truck", "Tractor Truck Diesel") ~ "Truck",
+    TRUE ~ "Other"
+  ))
+
+
+
+vehicle_severe_results <- mahisa_vehicle_severe |>
+  filter(person_type == "Pedestrian",
+         vehicle_group %in% c("Sedan", "SUV", "Truck")) |>
+  group_by(age_group, vehicle_group) |>
+  summarise(n = n(), severe_cases = sum(severe),
+            severe_pct = 100 * mean(severe), .groups = "drop")
+print(vehicle_severe_results, n = Inf)
+#write_csv(vehicle_severe_results, fs::path(OUT_DIR, "vehicle_age_severe.csv"))
+
+
+
+g_vehicle <- ggplot(vehicle_severe_results,
+                    aes(x = age_group, y = severe_pct,
+                        color = vehicle_group, group = vehicle_group)) +
+  geom_line(linewidth = 1.1) +
+  geom_point(size = 2.6) +
+  labs(title = "Severe injury by age and vehicle type",
+       subtitle = "NYC pedestrians in single-recorded-vehicle crashes, 2019–2025",
+       x = "Age group", y = "Severe among recorded injured/killed (%)",
+       color = "Vehicle type",
+       caption = "Severe = killed or selected serious-injury complaint; descriptive, not adjusted.") +
+  theme_minimal(base_size = 12)
+print(g_vehicle)
+#ggsave(fs::path(OUT_DIR, "vehicle_age_severe.png"),
+ #      g_vehicle, width = 9, height = 5.5, dpi = 300)
 ```
 
 For question four, I asked whether age and sex relate to severity, and whether that changes with vehicle type. I looked at pedestrians and cyclists reported injured or killed from 2019 through 2025, with severe outcomes defined as deaths or serious injuries like fractures, internal injuries, and concussions. So these charts show that severe-outcome proportions rose with age for both pedestrians and cyclists. 
