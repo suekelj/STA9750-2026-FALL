@@ -1,0 +1,416 @@
+---
+title: "summary report"
+author: "Collide-oscope: Nuzat Chowdhury, Mahisa Alam, Omar Melendez, Wijdane Kouri, Kelly Suen, Akshan Rai"
+editor:
+    mode: source
+format:
+    html:
+        toc: true
+        code-fold: true
+execute: 
+    warning: false
+---
+
+## 1800-2200 words
+
+
+```{r}
+library(httr2)
+library(tidyverse)
+library(fs)
+library(gt)
+library(scales)
+library(ggiraph)
+library(ggplot2)
+
+DATA_DIR <- fs::path("data", "collisions")
+fs::dir_create(DATA_DIR, recurse = TRUE)
+
+load_nyc_collisions <- function(dataset_id, name,
+                                start = "2019-01-01", end = "2026-01-01",
+                                select_cols = NULL, page_size = 50000) {
+  
+  csv_file <- fs::path(DATA_DIR, paste0(name, ".csv"))
+  
+  # 1. Use the cached copy if it exists
+  if (!fs::file_exists(csv_file)) {
+    
+    base_url <- paste0("https://data.cityofnewyork.us/resource/", dataset_id, ".csv")
+    
+    # Server-side date filter: start <= crash_date < end
+    where_clause <- sprintf(
+      "crash_date >= '%sT00:00:00' AND crash_date < '%sT00:00:00'", start, end
+    )
+    
+    pages  <- list()
+    offset <- 0
+    
+    # 2. Page through the API
+    repeat {
+      req <- request(base_url) |>
+        req_url_query(
+          `$where`  = where_clause,
+          `$order`  = ":id",        # stable ordering so pages don't overlap or skip rows
+          `$limit`  = page_size,
+          `$offset` = offset
+        )
+      
+      # Optionally download only some columns
+      if (!is.null(select_cols)) {
+        req <- req |> req_url_query(`$select` = paste(select_cols, collapse = ","))
+      }
+      
+      page <- req |>
+        req_timeout(180) |>
+        req_retry(max_tries = 3) |>
+        req_perform() |>
+        resp_body_string() |>
+        read_csv(col_types = cols(.default = col_character()))
+      
+      pages[[length(pages) + 1]] <- page
+      message(sprintf("%s: downloaded %s rows", name,
+                      format(offset + nrow(page), big.mark = ",")))
+      
+      if (nrow(page) < page_size) break     # short page = end of data
+      offset <- offset + page_size
+      Sys.sleep(0.5)                        # be polite to the server
+    }
+    
+    # 3. Combine and save
+    bind_rows(pages) |> write_csv(csv_file)
+  }
+  
+  read_csv(csv_file, show_col_types = FALSE)
+}
+
+crashes  <- load_nyc_collisions("h9gi-nx95", "crashes")
+vehicles <- load_nyc_collisions("bm4k-52h4", "vehicles")
+persons  <- load_nyc_collisions("f55k-p6yu", "persons")
+
+
+
+
+
+
+# download persons dataset
+DATA_DIR <- fs::path("data", "collisions")
+fs::dir_create(DATA_DIR, recurse = TRUE)
+
+load_nyc_collisions_chunked <- function(dataset_id, name,
+                                        start = "2019-01-01", end = "2026-01-01",
+                                        select_cols = NULL, page_size = 50000) {
+  
+  final_file <- fs::path(DATA_DIR, paste0(name, ".csv"))
+  
+  if (!fs::file_exists(final_file)) {
+    
+    chunk_dir <- fs::path(DATA_DIR, paste0(name, "_chunks"))
+    fs::dir_create(chunk_dir)
+    
+    base_url <- paste0("https://data.cityofnewyork.us/resource/", dataset_id, ".csv")
+    
+    # Month boundaries: each chunk is [month_start, next_month_start)
+    bounds <- seq(as.Date(start), as.Date(end), by = "month")
+    if (tail(bounds, 1) < as.Date(end)) bounds <- c(bounds, as.Date(end))
+    
+    for (i in seq_len(length(bounds) - 1)) {
+      
+      chunk_file <- fs::path(chunk_dir, paste0(name, "_", format(bounds[i], "%Y-%m"), ".csv"))
+      if (fs::file_exists(chunk_file)) next          # already downloaded: skip
+      
+      where_clause <- sprintf(
+        "crash_date >= '%sT00:00:00' AND crash_date < '%sT00:00:00'",
+        bounds[i], bounds[i + 1]
+      )
+      
+      pages  <- list()
+      offset <- 0
+      
+      repeat {
+        req <- request(base_url) |>
+          req_url_query(
+            `$where`  = where_clause,
+            `$order`  = ":id",
+            `$limit`  = page_size,
+            `$offset` = offset
+          )
+        
+        if (!is.null(select_cols)) {
+          req <- req |> req_url_query(`$select` = paste(select_cols, collapse = ","))
+        }
+        
+        page <- req |>
+          req_timeout(120) |>
+          req_retry(max_tries = 5, retry_on_failure = TRUE, backoff = \(n) 2^n) |>
+          req_perform() |>
+          resp_body_string() |>
+          read_csv(col_types = cols(.default = col_character()))
+        
+        pages[[length(pages) + 1]] <- page
+        if (nrow(page) < page_size) break
+        offset <- offset + page_size
+        Sys.sleep(0.3)
+      }
+      
+      bind_rows(pages) |> write_csv(chunk_file)      # save this month before moving on
+      message(sprintf("%s: finished %s", name, format(bounds[i], "%Y-%m")))
+      Sys.sleep(0.3)
+    }
+    
+    # Combine all monthly chunks into the final cached file
+    fs::dir_ls(chunk_dir, glob = "*.csv") |>
+      map(\(f) read_csv(f, col_types = cols(.default = col_character()))) |>
+      bind_rows() |>
+      write_csv(final_file)
+  }
+  
+  read_csv(final_file, show_col_types = FALSE)
+}
+
+persons <- load_nyc_collisions_chunked("f55k-p6yu", "persons")
+
+```
+
+
+## Introduction: Motivations and Importance of the Analysis - 350 words
+Traffic collisions are an unavoidable reality in a dense, crowded city like New York. Pedestrians and cyclists lack the protective shell of a vehicle, so every collision can be a matter of life and death. Our central question: **what factors predict injury severity in NYC pedestrian and bicycle collisions?**
+
+By identifying the driver behaviors and conditions that lead to severe injuries, city planners can target interventions like speed cameras, redesigned intersections, and better lighting where they are needed most. Knowing when and where severe crashes happen can also help emergency crews respond faster. Our goal is to move beyond raw collision counts and understand the mechanisms of harm, so the findings can inform policy and save lives.
+
+Although a collision is instantaneous, its severity reflects an interplay of human behavior, vehicle physics, environment, and infrastructure. Our team, Collide-oscope, split the overarching question into six specific questions, each grounded in prior research:
+**SQ1, Driver behavior:** Do contributing factors (inattention, failure to yield, speeding, impairment) predict severity, and does this differ for pedestrians and cyclists? Motivated by Tefft (2013), who found that higher impact speeds cause more severe injuries.
+**SQ2, Pre-crash action and point of impact:** Do the striking vehicle's action (turning, backing, going straight) and point of impact predict severity? Motivated by an NYC DOT report identifying turning vehicles as a known hazard.
+**SQ3, Vehicle characteristics:** Do the striking vehicle's body type and model year predict severity? Motivated by Roudsari's finding that light trucks cause more severe injuries.
+**SQ4, Victim characteristics:** Does the effect of age differ by vehicle type and victim type, and does sex matter? Motivated by Nicaj (2006), who found that people over 65 face the highest fatality rates.
+**SQ5, Neighborhood:** Do median income, density, and road type predict severity after controlling for crash-level factors? Motivated by a DOT report finding that street redesigns reduced deaths in lower-income neighborhoods.
+**SQ6, Time and weather:** Do time of day, day of week, season, and weather predict severity? Motivated by the city's "Dusk and Darkness" campaign.
+
+Together, these questions give a data-driven picture of what drives crash severity in NYC.
+
+
+
+## Datasets - 218
+We used five sources for our analyses. The core is the three NYC Open Data tables built from NYPD crash reports: 
+- the Vehicle table (one row per vehicle in a crash)
+- the Crash table (one row per crash) 
+- the Person table (one row per person involved: driver, occupant, pedestrian, or cyclist) 
+
+They are the only public source that records injury outcome along with driver, vehicle, victim, and place for every police-reported crash. We added hourly weather from Open-Meteo for Central Park, and neighborhood income from NYC's Neighborhood Financial Health tool and US Census data.
+
+Challenges: 
+- Size and cleaning: The tables were large. We renamed columns with spaces and removed unspecified and missing values. We also dropped motorists and analyzed pedestrians and cyclists only.
+- Vehicle data: No vehicle weight or height, so we used body type instead.
+- Weather: One station represents all five boroughs.
+- Income: measured for the neighborhood, not the victim.
+- Daylight: Time of sunset changes throughout the year; 6:05 pm is brighter in June than in December.
+
+Uncertainties:
+- Minor crashes may go unreported.
+- Busy areas may have more pedestrians, so they look riskier just because more people are exposed. 
+
+We note other limitations in our findings.
+
+
+## Specific Questions - total 1010 words
+
+# SQ1
+For SQ1, We used a binary logistic regression to predict a fatal outcome (vs. non-fatal injury) for pedestrians and cyclists (n = 75,935) from the primary driver contributing factor, controlling for borough. We also tested interactions between contributing factor and victim type.
+
+**1. Does the contributing factor predict severity? Yes. Relative to failure to yield:**
+- Impairment: OR = 8.56 (p < 0.001), meaning about 8.5 times the odds of a fatality.
+- Speeding: OR = 4.50 (p < 0.01).
+- Inattention: OR = 0.84 (p = 0.64), not significant, so it was no more lethal than failure to yield.
+
+***2. Does the effect differ for pedestrians and cyclists?**
+No significant difference was found. None of the interaction terms were significant (impairment p = 0.297, speeding p = 0.533, inattention p = 0.868). Pedestrians were more likely to die than cyclists overall (OR = 3.21), but the added danger of impairment and speeding was similar for both groups.
+
+
+# SQ2
+```{r}
+# single-vehicle crashes only, so the striking vehicle is unambiguous
+single_veh <- vehicles |>
+  filter(crash_date >= "2019-01-01", crash_date < "2026-01-01") |>
+  add_count(collision_id, name = "n_veh") |>
+  filter(n_veh == 1)
+#single_veh
+
+
+analysis <- single_veh |>
+  inner_join(
+    persons |> filter(person_type %in% c("Pedestrian", "Bicyclist")),
+    by = "collision_id"
+  ) |>
+  filter(!is.na(pre_crash), !pre_crash %in% c("Other", "Unspecified"),
+         !is.na(point_of_impact), point_of_impact != "Unspecified") |>
+  mutate(killed = person_injury == "Killed",
+         injured_or_killed = person_injury %in% c("Injured", "Killed"))
+analysis <- analysis |> filter_out(pre_crash == "Other*")
+
+
+pre_crash_min <- 600
+impact_point_min <- 666
+impact_point_min2 <- 300
+
+
+pre_crash_summary <- analysis |>
+  filter(injured_or_killed) |>
+  group_by(pre_crash) |>
+  summarize(n = n(),
+            deaths = sum(killed),
+            pct_killed = mean(killed) * 100,
+            .groups = "drop") |>
+  filter_out(pre_crash %in% c("Other*", "Other", "Unknown"))
+
+
+d <- pre_crash_summary |>
+  filter(n >= pre_crash_min) |>
+  mutate(tip = paste0("<b>", pre_crash, "</b><br>",
+                      round(pct_killed, 2), "% killed<br>",
+                      comma(n), " people, ", deaths, " killed"))
+
+p_bar <- ggplot(d, aes(pct_killed, reorder(pre_crash, pct_killed))) +
+  geom_col_interactive(aes(tooltip = tip, data_id = pre_crash),
+                       fill = "forestgreen") +
+  labs(title = "Share killed by vehicle pre-crash action",
+       x = "% killed (among injured or killed)", y = NULL) +
+  theme_minimal()
+
+girafe(ggobj = p_bar,
+       options = list(opts_hover(css = "fill:orange;"),
+                      opts_hover_inv(css = "opacity:0.4;")))
+
+
+
+
+
+
+
+impact_summary <- analysis |>
+  filter(injured_or_killed) |>
+  filter_out(point_of_impact %in% c("No Damage", "Other")) |>
+  group_by(point_of_impact) |>
+  summarize(injured_or_killed = n(),
+            deaths = sum(killed),
+            pct_killed = mean(killed) * 100,
+            .groups = "drop")
+
+write_csv(impact_summary, "impact_summary.csv") # write into csv for interactive plot use
+
+
+
+
+# plot
+d_impact <- impact_summary |>
+  filter(injured_or_killed >= impact_point_min) |>
+  mutate(tip = paste0("<b>", point_of_impact, "</b><br>",
+                      round(pct_killed, 2), "% killed<br>",
+                      comma(injured_or_killed), " people, ", deaths, " killed"))
+
+p_impact <- ggplot(d_impact, aes(pct_killed, reorder(point_of_impact, pct_killed))) +
+  geom_bar_interactive(aes(tooltip = tip, data_id = point_of_impact),
+                       stat = "identity", fill = "darkorange") +
+  labs(title = "Share killed by point of impact",
+       subtitle = "Hover over a bar for details",
+       x = "% killed (among injured or killed)", y = NULL) +
+  theme_minimal()
+
+girafe(ggobj = p_impact,
+       options = list(opts_hover(css = "fill:steelblue;"),
+                      opts_hover_inv(css = "opacity:0.4;")))
+
+```
+
+For question two, we asked whether what the striking vehicle was doing, and where it hit, predicts severity. These charts show the share of injured or killed pedestrians and cyclists who died, first by pre-crash action, then by point of impact.
+Going Straight Ahead is associated with the most casualties, 24,342 people injured or killed, and 1.75% of them died. That's roughly double the rate for left turns, right turns, and backing, all under 1%. Left turns cause many injuries, but a smaller share are fatal.
+
+For point of impact, Center Front End is the largest category, with 20,917 people and 1.59% killed. Other front impacts are similar, and rear impacts are lower, around half a percent.
+
+One thing to keep in mind: for this specific question analysis, only actions with more than 600 injured or killed people are shown. Rarer actions, like *starting in traffic*, have higher rates but rest on fewer than 10 deaths. 
+
+Overall, going straight and front impacts overlap heavily, so they aren't independent evidence. This fits the idea that faster, head-on collisions are more dangerous, though we don’t have the speed data.
+
+
+
+# SQ3
+For Specific Question 3, I joined the 2019 to 2025 Person table (who was injured and how severely) with the Vehicle table (body type and model year). The two tables use incompatible vehicle IDs, so in multi-vehicle crashes I couldn't tell which vehicle struck which victim. I therefore restricted the analysis to victims struck by a single identifiable vehicle, which kept 103,897 of 112,072 pedestrian and cyclist victims (93%). The data also lack vehicle weight and hood height, so body type is only a rough proxy for size, and about 11% of vehicle records are coded "Unknown" and were excluded from the chart.
+
+The chart shows the share of pedestrians and cyclists killed or seriously injured, by striking vehicle type. Larger commercial vehicles are much worse. For pedestrians (orange bars), trucks and vans led to death or serious injury 18.6% of the time, buses 12.9%, and pickups 11.6%, compared with 8.1% for SUVs and 7.9% for sedans. Cyclists (green bars) follow a similar pattern at lower rates. Model year barely mattered: 8.2% for cars built before 2010 versus 7.8% for 2020 and newer.
+
+Limitation: these are raw percentages, so they show where severe injuries concentrate but can't separate a vehicle's physical impact from where and when it typically operates.
+
+
+# SQ4
+For question four, I asked whether age and sex relate to severity, and whether that changes with vehicle type. I looked at pedestrians and cyclists reported injured or killed from 2019 through 2025, with severe outcomes defined as deaths or serious injuries like fractures, internal injuries, and concussions. So these charts show that severe-outcome proportions rose with age for both pedestrians and cyclists. 
+
+Trucks had the highest proportions at every age; for pedestrians 65 and older, 21.6% of truck-involved outcomes were severe, compared with 12.9% for SUVs and 12.4% for sedans. 
+
+Men fared worse: 11.4% of male pedestrians had severe outcomes versus 9.0% of women, and 8.8% versus 7.5% for cyclists. The limitation is that these are descriptive and don't account for other crash factors, and the vehicle comparison covers single-vehicle crashes only
+
+
+# SQ5
+For question five: does where a crash happens change how badly someone is hurt? I looked at the neighborhood, meaning income and density, and at the road itself. On the chart, anything right of the dashed line means a worse injury is more likely.
+The neighborhood part surprised me: income and density made basically no difference, with an odds ratio of 1.00. The road mattered a lot. About 28% of people hit on highways or ramps were seriously hurt versus 10% on regular streets, and nearly 14% were killed versus under 1%. After controlling for other factors, that's about three times the odds of serious injury and eleven times the odds of death. Higher speed limits and wider roads also raised the odds of death.
+
+Caveats: income describes the area, not the person. Only 634 people were hit on highways, so 'eleven times' could be anywhere from about 7 to 17. And we have no counts of how many people walk or bike in each area.
+
+# SQ6
+
+For question six, we asked whether the time of a crash and the weather affect how badly a pedestrian or cyclist is hurt. I used about 98,000 injured pedestrians and cyclists from 2019 to 2025, matched to hourly Central Park weather, including whether it was actually dark, since 6 pm is light in June but dark in December. 
+
+A logistic regression controlled for road user, time period, and borough. Each dot is one condition, and dots right of the dashed line mean a serious injury is more likely.
+
+Late night is the most dangerous: between midnight and 6 am, the odds of a serious injury were almost twice those at midday. 
+Rain was a surprise: heavy rain was linked to about 28% lower odds, possibly because drivers slow down, though we can't test that. And late night is not equally risky across boroughs. 
+
+Limitations: one weather station for the whole city, about a fifth of crashes missing a borough, and these are relationships, not causes
+
+
+
+
+## Prior Work - 258
+**Driver behavior**: The NYC DOT Driver Behavior Study reported a rise in reckless driving after 2020. Fatalities caused by hit-and-runs, speeding, signal violations, or drunk driving rose 42%, even though driving declined, This is linked to lack of enforcement: violations issued fell by about half, enforcement units shrank, and courts held only nine jury trials in 2020 compared with about 800 the year before. Speed also drives severity, as reported by a study be Tefft that found that a struck pedestrian's average risk of death rises from 10% at about 24 mph to 50% at about 41 mph.
+
+**Environmental**: A study conducted in New York and Chicago (Hou, 2022) found that abnormally high or low temperatures significantly increased the risk of crashes.
+
+**Vehicles and victims characteristics**: In a 2004 study, Roudsari found that pedestrians struck by light truck vehicles died 25% of the time, compared with 12% for passenger vehicles, even after adjusting for age and impact speed. Lefler and Gabler (2004) found that light trucks and vans were two to three times as likely to kill a pedestrian as cars. Meanwhile, Tyndall (2024) found that each additional 10 cm of front-end height raised fatality risk by 22%. Our NYC data match this: pickups (11.6%) and trucks and vans (18.6%) had higher severe-injury rates, but SUVs (8.1%) and sedans (7.9%) were nearly identical, possibly because of lower city speed limits (though we can't test this). On the victim side, a study by Nicaj found that older adults make up a majority of pedestrian deaths in New York City.
+
+
+
+## Potential Next Steps - 143 words:
+
+We identified several variables related to injury severity, but four additions would strengthen the analysis:
+
+Hospital records: Linking NYPD crash data with hospital injury data, where legally and ethically permissible, would give a more accurate measure of severity than police reports and capture injuries that are not fully documented.
+Vehicle speed: We analyzed speeding as a cause but had no speed data at the point of collision. Adding it would let us examine how speed and vehicle size relate to injury severity.
+Road design: Data on crossings, cycle paths, and road width would show whether particular designs are linked to less severe injuries.
+Weather: Using multiple weather stations instead of only Central Park would improve our measure of environmental conditions.
+
+Together, these steps would take us beyond recognizing trends toward identifying changes that could make NYC safer for people who walk and cycle.
+
+
+## Conclusion  - 139
+In general, speeding and impaired driving, late-night crashes, older victims, highways, and larger vehicles are the top factors associated with pedestrian and cyclist injury severity and death. Together, our questions on vehicle size, time, victim age, location, and cause of crash tell a story about where severe outcomes come from, despite missing data and other limitations in our datasets.
+
+In the end, we can't say which single factor matters **most**, because we tested each factor separately and have no speed data. Each factor is *associated* with severity, but we can't say for sure which factor counts most. A future analysis that combines all factors in one model could address this. For now, our results suggest that a combination of speeding and impaired driving, late nights, older victims, highways, and larger vehicles make good predictors for injury severity and death.
+
+
+
+
+## Sources
+Hou, K., Zhang, L., Xu, X., Yang, F., Chen, B., & Hu, W. (2022). Ambient temperatures associated with increased risk of motor vehicle crashes in New York and Chicago. Science of the Total Environment, 830, 154731. https://doi.org/10.1016/j.scitotenv.2022.154731
+
+Lefler, D. E., & Gabler, H. C. (2004). The fatality and injury risk of light truck impacts with pedestrians in the United States. Accident Analysis & Prevention, 36(2), 295–304. https://doi.org/10.1016/S0001-4575(03)00007-1 [volume and pages are from memory; confirm]
+
+New York City Department of Transportation. (2016, August). Don't cut corners: Left turn pedestrian & bicyclist crash study. https://www.nyc.gov/html/dot/downloads/pdf/left-turn-pedestrian-and-bicycle-crash-study.pdf
+
+Nicaj, L., Wilt, S., & Henning, K. (2006). Motor vehicle crash pedestrian deaths in New York City: The plight of the older pedestrian. Injury Prevention, [volume(issue), pages]. https://pubmed.ncbi.nlm.nih.gov/17170193/ (PubMed's "Cite" button will give you the missing details.)
+
+Roudsari, B., Mock, C., Kaufman, R., Grossman, D., Henary, B., & Crandall, J. (2004). Pedestrian crashes: Higher injury severity and mortality rate for light truck vehicles compared with passenger vehicles. Injury Prevention, 10(3), 154–158. https://doi.org/10.1136/ip.2003.003814
+
+Tefft, B. C. (2013). Impact speed and a pedestrian's risk of severe injury or death. Accident Analysis & Prevention, 50, 871–878. https://doi.org/10.1016/j.aap.2012.07.022
+
+Tyndall, J. (2024). The effect of front-end vehicle height on pedestrian death risk. Economics of Transportation, 37, 100342. https://doi.org/10.1016/j.ecotra.2024.100342
+
+Viola, R., Hostetter, S., Chen, C., & Leighton, R. (2025). New York City driver behavior study: The rise in reckless driving, 2020–2023. New York City Department of Transportation. https://www.nyc.gov/html/dot/downloads/pdf/nyc-driver-behavior-study.pdf
+
+
