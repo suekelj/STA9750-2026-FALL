@@ -215,8 +215,134 @@ We note other limitations in our findings.
 
 ## SQ1
 ```{r}
+#| label: setup-sq1
+#| message: false
+#| warning: false
+
+library(tidyverse)
+library(broom)
+```
+
+```{r}
+#| label: fig-fatality-rates
+#| fig-cap: "Share of pedestrians and cyclists killed, by driver contributing factor"
+#| warning: false
+
+
+# Clean contributing factors into four categories
+clean_factor <- function(x) {
+  x <- str_to_lower(x)
+  dplyr::case_when(
+    str_detect(x, "inattention|distract|cell ?phone|texting|fatigue|drowsy") ~ "Inattention",
+    str_detect(x, "yield|right of way")                                      ~ "Failure to Yield",
+    str_detect(x, "speed|too fast")                                          ~ "Speeding",
+    str_detect(x, "alcohol|drug|impair|intoxicat")                           ~ "Impairment",
+    TRUE ~ "Other/None"
+  )
+}
+
+
+crash_clean <- crashes |>
+  dplyr::select(collision_id, crash_date, borough, contributing_factor_vehicle_1) |>
+  dplyr::mutate(driver_factor = clean_factor(contributing_factor_vehicle_1)) |>
+  dplyr::select(-contributing_factor_vehicle_1)
+
+victims <- persons |>
+  dplyr::filter(person_type %in% c("Pedestrian", "Bicyclist")) |>
+  dplyr::filter(person_injury %in% c("Injured", "Killed")) |>
+  dplyr::mutate(
+    is_fatal = if_else(person_injury == "Killed", 1, 0),
+    person_type = if_else(person_type == "Bicyclist", "Cyclist", "Pedestrian")
+  )
+
+model_data <- victims |>
+  dplyr::inner_join(crash_clean, by = "collision_id") |>
+  dplyr::mutate(
+    is_fatal = factor(is_fatal, levels = c(0, 1), labels = c("Injured", "Killed")),
+    driver_factor = factor(driver_factor),
+    person_type = factor(person_type)
+  )
+
+fit <- glm(is_fatal ~ driver_factor * person_type + borough,
+           data = model_data,
+           family = binomial)
+
+#cat("model_data rows:", nrow(model_data), "\n")
+
+
+# Summary statistics using the analytic sample (listwise-deleted n = 75,935)
+factor_summary <- model_data |>
+  filter(!is.na(is_fatal), !is.na(driver_factor), !is.na(person_type)) |>
+  group_by(driver_factor, person_type) |>
+  summarize(
+    n = n(),
+    killed = sum(is_fatal == "Killed"),
+    pct_killed = (killed / n) * 100,
+    .groups = "drop"
+  ) |>
+  filter(driver_factor != "Other/None")
 
 ```
+
+```{r}
+#| label: fig-interaction-forest
+#| fig-cap: "Interaction terms: does the effect of driver factor differ for pedestrians vs. cyclists?"
+#| warning: false
+
+# Interaction terms from the logistic regression:
+# fit <- glm(is_fatal ~ driver_factor * person_type + borough,
+#            data = model_data, family = binomial)
+
+interaction_terms <- broom::tidy(fit) |>
+  filter(str_detect(term, ":")) |>
+  mutate(
+    term = str_remove(term, "driver_factor"),
+    term = str_remove(term, ":person_typePedestrian"),
+    term = paste0(term, "\neffect on Pedestrians\n(vs. Cyclists)")
+  )
+
+ggplot(interaction_terms,
+       aes(x = estimate, y = reorder(term, estimate))) +
+  geom_vline(xintercept = 0, linetype = "dashed", color = "gray50") +
+  geom_errorbarh(
+    aes(xmin = estimate - 1.96 * std.error,
+        xmax = estimate + 1.96 * std.error),
+    height = 0.2, color = "#d62728"
+  ) +
+  geom_point(size = 4, color = "#d62728") +
+  labs(
+    title = "Does the effect differ for Pedestrians vs. Cyclists?",
+    subtitle = "Interaction terms (Log-Odds). Crosses zero = NO significant difference.",
+    x = "Log-Odds Estimate",
+    y = NULL
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(face = "bold", size = 13),
+    plot.subtitle = element_text(size = 10),
+    panel.grid.major.y = element_blank()
+  )
+```
+
+```{r}
+#| label: tbl-model-or
+#| tbl-cap: "Logistic regression odds ratios (pedestrians & cyclists, n = 75,935)"
+#| warning: false
+
+# Odds-ratio table for the report
+broom::tidy(fit, exponentiate = TRUE, conf.int = TRUE) |>
+  select(term, estimate, conf.low, conf.high, p.value) |>
+  mutate(across(where(is.numeric), ~ round(.x, 3))) |>
+  rename(
+    Predictor        = term,
+    `Odds Ratio`     = estimate,
+    `95% CI (Low)`   = conf.low,
+    `95% CI (High)`  = conf.high,
+    `p-value`        = p.value
+  ) |>
+  knitr::kable()
+```
+
 For SQ1, We used a binary logistic regression to predict a fatal outcome (vs. non-fatal injury) for pedestrians and cyclists (n = 75,935) from the primary driver contributing factor, controlling for borough. We also tested interactions between contributing factor and victim type.
 
 **1. Does the contributing factor predict severity? Yes. Relative to failure to yield:**
@@ -494,6 +620,8 @@ Trucks had the highest proportions at every age; for pedestrians 65 and older, 2
 Men fared worse: 11.4% of male pedestrians had severe outcomes versus 9.0% of women, and 8.8% versus 7.5% for cyclists. The limitation is that these are descriptive and don't account for other crash factors, and the vehicle comparison covers single-vehicle crashes only
 
 
+
+
 ## SQ5
 ```{r}
 
@@ -575,7 +703,7 @@ Viola, R., Hostetter, S., Chen, C., & Leighton, R. (2025). New York City driver 
 # AI Usage Statement
 ::: {.callout-note title="AI Usage Statement" collapse="true"}
 
-
+Claude was used to clean code, find errors in code, and create some plots.
 
 :::
 
