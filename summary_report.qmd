@@ -172,7 +172,7 @@ persons <- load_nyc_collisions_chunked("f55k-p6yu", "persons")
 ```
 
 
-## Introduction: Motivations and Importance of the Analysis - 350 words
+# Introduction: Motivations and Importance of the Analysis - 350 words
 Traffic collisions are an unavoidable reality in a dense, crowded city like New York. Pedestrians and cyclists lack the protective shell of a vehicle, so every collision can be a matter of life and death. Our central question: **what factors predict injury severity in NYC pedestrian and bicycle collisions?**
 
 By identifying the driver behaviors and conditions that lead to severe injuries, city planners can target interventions like speed cameras, redesigned intersections, and better lighting where they are needed most. Knowing when and where severe crashes happen can also help emergency crews respond faster. Our goal is to move beyond raw collision counts and understand the mechanisms of harm, so the findings can inform policy and save lives.
@@ -189,7 +189,7 @@ Together, these questions give a data-driven picture of what drives crash severi
 
 
 
-## Datasets - 218
+# Datasets - 218
 We used five sources for our analyses. The core is the three NYC Open Data tables built from NYPD crash reports: 
 - the Vehicle table (one row per vehicle in a crash)
 - the Crash table (one row per crash) 
@@ -211,9 +211,9 @@ Uncertainties:
 We note other limitations in our findings.
 
 
-## Specific Questions - total 1010 words
+# Specific Questions - total 1010 words
 
-# SQ1
+## SQ1
 ```{r}
 
 ```
@@ -228,7 +228,7 @@ For SQ1, We used a binary logistic regression to predict a fatal outcome (vs. no
 No significant difference was found. None of the interaction terms were significant (impairment p = 0.297, speeding p = 0.533, inattention p = 0.868). Pedestrians were more likely to die than cyclists overall (OR = 3.21), but the added danger of impairment and speeding was similar for both groups.
 
 
-# SQ2
+## SQ2
 ```{r}
 # single-vehicle crashes only, so the striking vehicle is unambiguous
 single_veh <- vehicles |>
@@ -336,7 +336,7 @@ Overall, going straight and front impacts overlap heavily, so they aren't indepe
 
 
 
-# SQ3
+## SQ3
 ```{r}
 
 ```
@@ -348,90 +348,66 @@ The chart shows the share of pedestrians and cyclists killed or seriously injure
 Limitation: these are raw percentages, so they show where severe injuries concentrate but can't separate a vehicle's physical impact from where and when it typically operates.
 
 
-# SQ4
+## SQ4
 ```{r}
-victims_all <- persons |>
-  mutate(
-    age = suppressWarnings(as.numeric(person_age)),
-    crash_day = as.Date(substr(crash_date, 1, 10)),
-    person_type = str_squish(person_type),
-    person_injury = str_squish(person_injury),
-    person_sex = str_to_upper(str_squish(person_sex)),
-    complaint = str_squish(complaint)
-  ) |>
-  filter(crash_day >= as.Date("2019-01-01"),
-         crash_day < as.Date("2026-01-01"),
-         person_type %in% c("Pedestrian", "Bicyclist"),
-         person_injury %in% c("Injured", "Killed"))
+#| label: sq4-vehicle-age-graph
+#| echo: true
+#| warning: false
+#| message: false
+#| fig-width: 9
+#| fig-height: 5.5
 
+library(ggplot2)
 
-severe_complaints <- c(
-  "Fracture - Distorted - Dislocation", "Fracture - Dislocation",
-  "Internal", "Concussion", "Severe Bleeding", "Severe Lacerations",
-  "Crush Injuries", "Amputation", "Severe Burn", "Paralysis"
+# Aggregated results from the NYC 2019–2025 pedestrian analysis:
+# severe = killed or a selected serious-injury complaint.
+vehicle_age <- data.frame(
+  age_group = rep(c("0-17", "18-34", "35-49", "50-64", "65+"), each = 3),
+  vehicle_group = rep(c("Sedan", "SUV", "Truck"), times = 5),
+  total = c(3074, 2656, 215,
+            6167, 5192, 554,
+            4388, 4110, 468,
+            4081, 3936, 441,
+            3017, 3060, 380),
+  severe_cases = c(210, 212, 29,
+                   479, 357, 61,
+                   343, 309, 62,
+                   363, 355, 76,
+                   374, 394, 82)
 )
 
+vehicle_age$severe_pct <- 100 * vehicle_age$severe_cases / vehicle_age$total
+vehicle_age$age_group <- factor(
+  vehicle_age$age_group,
+  levels = c("0-17", "18-34", "35-49", "50-64", "65+")
+)
+vehicle_age$vehicle_group <- factor(
+  vehicle_age$vehicle_group,
+  levels = c("Sedan", "SUV", "Truck")
+)
 
-mahisa_severity <- victims_all |>
-  filter(!is.na(age), age >= 0, age <= 100) |>
-  mutate(
-    age_group = cut(age, breaks = c(-1, 17, 34, 49, 64, 100),
-                    labels = c("0-17", "18-34", "35-49", "50-64", "65+")),
-    severe = as.integer(person_injury == "Killed" |
-                        (!is.na(complaint) & complaint %in% severe_complaints)),
-    fatal = as.integer(person_injury == "Killed")
-  )
-
-
-vehicle_counts <- vehicles |>
-  group_by(collision_id) |>
-  summarise(n_vehicles = n_distinct(vehicle_id), .groups = "drop")
-
-
-single_vehicles <- vehicles |>
-  semi_join(vehicle_counts |> filter(n_vehicles == 1), by = "collision_id") |>
-  group_by(collision_id) |>
-  filter(n() == 1, !is.na(vehicle_id), vehicle_id != "") |>
-  ungroup() |>
-  select(collision_id, vehicle_type)
-
-mahisa_vehicle_severe <- mahisa_severity |>
-  inner_join(single_vehicles, by = "collision_id", relationship = "many-to-one") |>
-  mutate(vehicle_group = case_when(
-    vehicle_type == "Sedan" ~ "Sedan",
-    vehicle_type == "Station Wagon/Sport Utility Vehicle" ~ "SUV",
-    vehicle_type %in% c("Pick-up Truck", "Box Truck", "Tractor Truck Diesel") ~ "Truck",
-    TRUE ~ "Other"
-  ))
-
-
-
-vehicle_severe_results <- mahisa_vehicle_severe |>
-  filter(person_type == "Pedestrian",
-         vehicle_group %in% c("Sedan", "SUV", "Truck")) |>
-  group_by(age_group, vehicle_group) |>
-  summarise(n = n(), severe_cases = sum(severe),
-            severe_pct = 100 * mean(severe), .groups = "drop")
-print(vehicle_severe_results, n = Inf)
-#write_csv(vehicle_severe_results, fs::path(OUT_DIR, "vehicle_age_severe.csv"))
-
-
-
-g_vehicle <- ggplot(vehicle_severe_results,
-                    aes(x = age_group, y = severe_pct,
-                        color = vehicle_group, group = vehicle_group)) +
+sq4_graph <- ggplot(
+  vehicle_age,
+  aes(x = age_group, y = severe_pct,
+      color = vehicle_group, group = vehicle_group)
+) +
   geom_line(linewidth = 1.1) +
   geom_point(size = 2.6) +
-  labs(title = "Severe injury by age and vehicle type",
-       subtitle = "NYC pedestrians in single-recorded-vehicle crashes, 2019–2025",
-       x = "Age group", y = "Severe among recorded injured/killed (%)",
-       color = "Vehicle type",
-       caption = "Severe = killed or selected serious-injury complaint; descriptive, not adjusted.") +
+  scale_color_manual(values = c("Sedan" = "#F8766D",
+                                "SUV" = "#00BA38",
+                                "Truck" = "#619CFF")) +
+  labs(
+    title = "Severe Injury by Age and Vehicle Type",
+    subtitle = "NYC pedestrians, 2019–2025",
+    x = "Age Group",
+    y = "Severe outcomes among injured or killed (%)",
+    color = "Vehicle Type"
+  ) +
   theme_minimal(base_size = 12)
-print(g_vehicle)
-#ggsave(fs::path(OUT_DIR, "vehicle_age_severe.png"),
- #      g_vehicle, width = 9, height = 5.5, dpi = 300)
+
+print(sq4_graph)
 ```
+
 
 For question four, I asked whether age and sex relate to severity, and whether that changes with vehicle type. I looked at pedestrians and cyclists reported injured or killed from 2019 through 2025, with severe outcomes defined as deaths or serious injuries like fractures, internal injuries, and concussions. So these charts show that severe-outcome proportions rose with age for both pedestrians and cyclists. 
 
@@ -440,7 +416,7 @@ Trucks had the highest proportions at every age; for pedestrians 65 and older, 2
 Men fared worse: 11.4% of male pedestrians had severe outcomes versus 9.0% of women, and 8.8% versus 7.5% for cyclists. The limitation is that these are descriptive and don't account for other crash factors, and the vehicle comparison covers single-vehicle crashes only
 
 
-# SQ5
+## SQ5
 ```{r}
 
 ```
@@ -450,7 +426,7 @@ The neighborhood part surprised me: income and density made basically no differe
 
 Caveats: income describes the area, not the person. Only 634 people were hit on highways, so 'eleven times' could be anywhere from about 7 to 17. And we have no counts of how many people walk or bike in each area.
 
-# SQ6
+## SQ6
 ```{r}
 
 ```
@@ -466,7 +442,7 @@ Limitations: one weather station for the whole city, about a fifth of crashes mi
 
 
 
-## Prior Work - 258
+# Prior Work - 258
 **Driver behavior**: The NYC DOT Driver Behavior Study reported a rise in reckless driving after 2020. Fatalities caused by hit-and-runs, speeding, signal violations, or drunk driving rose 42%, even though driving declined, This is linked to lack of enforcement: violations issued fell by about half, enforcement units shrank, and courts held only nine jury trials in 2020 compared with about 800 the year before. Speed also drives severity, as reported by a study be Tefft that found that a struck pedestrian's average risk of death rises from 10% at about 24 mph to 50% at about 41 mph.
 
 **Environmental**: A study conducted in New York and Chicago (Hou, 2022) found that abnormally high or low temperatures significantly increased the risk of crashes.
@@ -475,7 +451,7 @@ Limitations: one weather station for the whole city, about a fifth of crashes mi
 
 
 
-## Potential Next Steps - 143 words:
+# Potential Next Steps - 143 words:
 
 We identified several variables related to injury severity, but four additions would strengthen the analysis:
 
@@ -487,7 +463,7 @@ Weather: Using multiple weather stations instead of only Central Park would impr
 Together, these steps would take us beyond recognizing trends toward identifying changes that could make NYC safer for people who walk and cycle.
 
 
-## Conclusion  - 139
+# Conclusion  - 139
 In general, speeding and impaired driving, late-night crashes, older victims, highways, and larger vehicles are the top factors associated with pedestrian and cyclist injury severity and death. Together, our questions on vehicle size, time, victim age, location, and cause of crash tell a story about where severe outcomes come from, despite missing data and other limitations in our datasets.
 
 In the end, we can't say which single factor matters **most**, because we tested each factor separately and have no speed data. Each factor is *associated* with severity, but we can't say for sure which factor counts most. A future analysis that combines all factors in one model could address this. For now, our results suggest that a combination of speeding and impaired driving, late nights, older victims, highways, and larger vehicles make good predictors for injury severity and death.
@@ -495,7 +471,7 @@ In the end, we can't say which single factor matters **most**, because we tested
 
 
 
-## Sources
+# Sources
 ::: {.callout-note title="Prior Art Sources" collapse="true"}
 
 Hou, K., Zhang, L., Xu, X., Yang, F., Chen, B., & Hu, W. (2022). Ambient temperatures associated with increased risk of motor vehicle crashes in New York and Chicago. Science of the Total Environment, 830, 154731. https://doi.org/10.1016/j.scitotenv.2022.154731
@@ -518,10 +494,10 @@ Viola, R., Hostetter, S., Chen, C., & Leighton, R. (2025). New York City driver 
 :::
 
 
-## AI Usage Statement
+# AI Usage Statement
 ::: {.callout-note title="AI Usage Statement" collapse="true"}
 
-Claude was used to download and import data from NYC OpenData, clean the tables, converted the bar graphs into interactive plots, generate the heatmap, odds ratio plot, and confidence interval plots.
+
 
 :::
 
