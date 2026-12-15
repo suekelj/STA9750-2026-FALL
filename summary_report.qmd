@@ -338,7 +338,85 @@ Overall, going straight and front impacts overlap heavily, so they aren't indepe
 
 ## SQ3
 ```{r}
+#| label: sq3-vehicle-severity
+#| message: false
+#| warning: false
+#| fig-width: 10
+#| fig-height: 6
+# SQ3 (Omar): severe-injury share by striking vehicle type.
+# Uses the team's load_nyc_collisions() function defined at the top of this file.
+# All objects start with sq3_ so they don't overwrite other SQs' data.
 
+# Collapse ~2,450 raw vehicle_type spellings into 11 classes
+sq3_vehicles <- vehicles |>
+  mutate(
+    vt = str_to_lower(vehicle_type),
+    vehicle_class = case_when(
+      is.na(vt)                                              ~ "Unknown",
+      str_detect(vt, "e-bike|e-scooter|moped|motor|scooter") ~ "Motorized 2-wheeler",
+      str_detect(vt, "bike|bicycle")                         ~ "Bicycle",
+      str_detect(vt, "sedan|convertible|door|coupe")         ~ "Sedan",
+      str_detect(vt, "sport utility|suv|subn|wagon")         ~ "SUV",
+      str_detect(vt, "pick|^pk")                             ~ "Pickup truck",
+      str_detect(vt, "taxi|limo|livery")                     ~ "Taxi/livery",
+      str_detect(vt, "bus")                                  ~ "Bus",
+      str_detect(vt, "truck|van|dump|flat|garbage|refuse|tractor|tanker|tow|mixer|carry|chassis") ~ "Truck/van",
+      str_detect(vt, "ambul|fire")                           ~ "Emergency",
+      TRUE                                                   ~ "Other"
+    )
+  )
+
+sq3_serious <- c("Fracture - Distorted - Dislocation", "Fracture - Dislocation",
+                 "Internal", "Severe Bleeding", "Concussion",
+                 "Severe Lacerations", "Crush Injuries", "Amputation",
+                 "Moderate Burn", "Severe Burn", "Paralysis")
+sq3_two_wheel <- c("Bicycle", "Motorized 2-wheeler")
+
+# Pedestrian and cyclist victims
+sq3_victims <- persons |>
+  filter(person_type %in% c("Pedestrian", "Bicyclist")) |>
+  mutate(victim_id = row_number(),
+         severe    = person_injury == "Killed" | complaint %in% sq3_serious) |>
+  select(victim_id, collision_id, person_type, severe)
+
+# Keep victims struck by exactly one vehicle (a cyclist's own bike is set aside first)
+sq3_striking <- sq3_victims |>
+  inner_join(sq3_vehicles |> select(collision_id, vehicle_class),
+             by = "collision_id", relationship = "many-to-many") |>
+  group_by(victim_id) |>
+  mutate(own_bike = person_type == "Bicyclist" &
+                    vehicle_class %in% sq3_two_wheel &
+                    cumsum(vehicle_class %in% sq3_two_wheel) == 1) |>
+  filter(!own_bike) |>
+  filter(n() == 1) |>
+  ungroup()
+
+# Share severe by vehicle class and victim type
+sq3_severity <- sq3_striking |>
+  filter(!vehicle_class %in% c("Unknown", "Other")) |>
+  group_by(vehicle_class, person_type) |>
+  summarize(n_victims = n(), pct_severe = mean(severe), .groups = "drop") |>
+  filter(n_victims >= 50)
+
+sq3_severity |>
+  mutate(vehicle_class = fct_reorder(vehicle_class, pct_severe)) |>
+  ggplot(aes(x = pct_severe, y = vehicle_class, fill = person_type)) +
+  geom_col(position = "dodge") +
+  scale_x_continuous(labels = scales::label_percent()) +
+  scale_fill_manual(values = c("Bicyclist" = "#1b9e77", "Pedestrian" = "#d95f02")) +
+  labs(
+    title    = "Larger Vehicles Lead in Pedestrian Crash Severity",
+    subtitle = "Share of struck pedestrians and cyclists killed or seriously injured, NYC 2019-2025",
+    x        = "Share of victims killed or seriously injured",
+    y        = NULL,
+    fill     = "Victim",
+    caption  = "Source: NYPD Motor Vehicle Collisions (NYC Open Data). Victims struck by a single identifiable vehicle."
+  ) +
+  theme_minimal(base_size = 13) +
+  theme(plot.title.position   = "plot",
+        plot.caption.position = "plot",
+        legend.position       = "top",
+        legend.justification  = "left")
 ```
 
 For Specific Question 3, I joined the 2019 to 2025 Person table (who was injured and how severely) with the Vehicle table (body type and model year). The two tables use incompatible vehicle IDs, so in multi-vehicle crashes I couldn't tell which vehicle struck which victim. I therefore restricted the analysis to victims struck by a single identifiable vehicle, which kept 103,897 of 112,072 pedestrian and cyclist victims (93%). The data also lack vehicle weight and hood height, so body type is only a rough proxy for size, and about 11% of vehicle records are coded "Unknown" and were excluded from the chart.
