@@ -847,8 +847,11 @@ Limitations: one weather station for the whole city, about a fifth of crashes mi
 We identified several variables related to injury severity, but four additions would strengthen the analysis:
 
 Hospital records: Linking NYPD crash data with hospital injury data, where legally and ethically permissible, would give a more accurate measure of severity than police reports and capture injuries that are not fully documented.
+
 Vehicle speed: We analyzed speeding as a cause but had no speed data at the point of collision. Adding it would let us examine how speed and vehicle size relate to injury severity.
+
 Road design: Data on crossings, cycle paths, and road width would show whether particular designs are linked to less severe injuries.
+
 Weather: Using multiple weather stations instead of only Central Park would improve our measure of environmental conditions.
 
 Together, these steps would take us beyond recognizing trends toward identifying changes that could make NYC safer for people who walk and cycle.
