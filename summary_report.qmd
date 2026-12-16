@@ -448,7 +448,7 @@ One thing to keep in mind: for this specific question analysis, only actions wit
 
 Overall, going straight and front impacts overlap heavily, so they aren't independent evidence. This fits the idea that faster, head-on collisions are more dangerous, though we don’t have the speed data.
 
-
+[SQ2 analysis continued here](https://suekelj.github.io/STA9750-2026-FALL/individual_report.html)
 
 
 
@@ -605,8 +605,9 @@ For question four, I asked whether age and sex relate to severity, and whether t
 
 Trucks had the highest proportions at every age; for pedestrians 65 and older, 21.6% of truck-involved outcomes were severe, compared with 12.9% for SUVs and 12.4% for sedans. 
 
-Men fared worse: 11.4% of male pedestrians had severe outcomes versus 9.0% of women, and 8.8% versus 7.5% for cyclists. The limitation is that these are descriptive and don't account for other crash factors, and the vehicle comparison covers single-vehicle crashes only
+Men fared worse: 11.4% of male pedestrians had severe outcomes versus 9.0% of women, and 8.8% versus 7.5% for cyclists. The limitation is that these are descriptive and don't account for other crash factors, and the vehicle comparison covers single-vehicle crashes only.
 
+[SQ4 analysis continued here](https://mahisaalam2003-byte.github.io/STA9750-2026-FALL/individual_report.html)
 
 
 
@@ -826,6 +827,7 @@ Rain was a surprise: heavy rain was linked to about 28% lower odds, possibly bec
 
 Limitations: one weather station for the whole city, about a fifth of crashes missing a borough, and these are relationships, not causes
 
+[SQ6 analysis continued here](https://wijdane123-code.github.io/STA9750-2026-FALL/individual_report.html)
 
 
 
