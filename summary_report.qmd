@@ -11,8 +11,6 @@ execute:
     warning: false
 ---
 
-## 1800-2200 words
-
 
 ```{r}
 library(httr2)
@@ -172,24 +170,24 @@ persons <- load_nyc_collisions_chunked("f55k-p6yu", "persons")
 ```
 
 
-# Introduction: Motivations and Importance of the Analysis - 350 words
+# Introduction: Motivations and Importance of the Analysis
 Traffic collisions are an unavoidable reality in a dense, crowded city like New York. Pedestrians and cyclists lack the protective shell of a vehicle, so every collision can be a matter of life and death. Our central question: **what factors predict injury severity in NYC pedestrian and bicycle collisions?**
 
 By identifying the driver behaviors and conditions that lead to severe injuries, city planners can target interventions like speed cameras, redesigned intersections, and better lighting where they are needed most. Knowing when and where severe crashes happen can also help emergency crews respond faster. Our goal is to move beyond raw collision counts and understand the mechanisms of harm, so the findings can inform policy and save lives.
 
 Although a collision is instantaneous, its severity reflects an interplay of human behavior, vehicle physics, environment, and infrastructure. Our team, Collide-oscope, split the overarching question into six specific questions, each grounded in prior research:
-**SQ1, Driver behavior:** Do contributing factors (inattention, failure to yield, speeding, impairment) predict severity, and does this differ for pedestrians and cyclists? Motivated by Tefft (2013), who found that higher impact speeds cause more severe injuries.
-**SQ2, Pre-crash action and point of impact:** Do the striking vehicle's action (turning, backing, going straight) and point of impact predict severity? Motivated by an NYC DOT report identifying turning vehicles as a known hazard.
-**SQ3, Vehicle characteristics:** Do the striking vehicle's body type and model year predict severity? Motivated by Roudsari's finding that light trucks cause more severe injuries.
-**SQ4, Victim characteristics:** Does the effect of age differ by vehicle type and victim type, and does sex matter? Motivated by Nicaj (2006), who found that people over 65 face the highest fatality rates.
-**SQ5, Neighborhood:** Do median income, density, and road type predict severity after controlling for crash-level factors? Motivated by a DOT report finding that street redesigns reduced deaths in lower-income neighborhoods.
-**SQ6, Time and weather:** Do time of day, day of week, season, and weather predict severity? Motivated by the city's "Dusk and Darkness" campaign.
+- **SQ1, Driver behavior:** Do contributing factors (inattention, failure to yield, speeding, impairment) predict severity, and does this differ for pedestrians and cyclists? Motivated by Tefft (2013), who found that higher impact speeds cause more severe injuries.
+- **SQ2, Pre-crash action and point of impact:** Do the striking vehicle's action (turning, backing, going straight) and point of impact predict severity? Motivated by an NYC DOT report identifying turning vehicles as a known hazard.
+- **SQ3, Vehicle characteristics:** Do the striking vehicle's body type and model year predict severity? Motivated by Roudsari's finding that light trucks cause more severe injuries.
+- **SQ4, Victim characteristics:** Does the effect of age differ by vehicle type and victim type, and does sex matter? Motivated by Nicaj (2006), who found that people over 65 face the highest fatality rates.
+- **SQ5, Neighborhood:** Do median income, density, and road type predict severity after controlling for crash-level factors? Motivated by a DOT report finding that street redesigns reduced deaths in lower-income neighborhoods.
+- **SQ6, Time and weather:** Do time of day, day of week, season, and weather predict severity? Motivated by the city's "Dusk and Darkness" campaign.
 
 Together, these questions give a data-driven picture of what drives crash severity in NYC.
 
 
 
-# Datasets - 218
+# Datasets
 We used five sources for our analyses. The core is the three NYC Open Data tables built from NYPD crash reports: 
 - the Vehicle table (one row per vehicle in a crash)
 - the Crash table (one row per crash) 
@@ -211,9 +209,9 @@ Uncertainties:
 We note other limitations in our findings.
 
 
-# Specific Questions - total 1010 words
+# Specific Questions
 
-## SQ1
+## SQ1 - Does the reported contributing factor predict severity, and does the effect differ for pedestrians vs. cyclists?
 ```{r}
 #| label: setup-sq1
 #| message: false
@@ -353,7 +351,7 @@ For SQ1, We used a binary logistic regression to predict a fatal outcome (vs. no
 No significant difference was found. None of the interaction terms were significant (impairment p = 0.297, speeding p = 0.533, inattention p = 0.868). Pedestrians were more likely to die than cyclists overall (OR = 3.21), but the added danger of impairment and speeding was similar for both groups.
 
 
-## SQ2
+## SQ2 - Do the striking vehicle’s pre-crash action and point of impact predict severity?
 ```{r}
 # single-vehicle crashes only, so the striking vehicle is unambiguous
 single_veh <- vehicles |>
@@ -454,7 +452,7 @@ Overall, going straight and front impacts overlap heavily, so they aren't indepe
 
 
 
-## SQ3
+## SQ3 - Do striking-vehicle body type and model year predict severity, controlling for the other vehicle variables? 
 ```{r}
 #| label: sq3-vehicle-severity
 #| message: false
@@ -544,7 +542,7 @@ The chart shows the share of pedestrians and cyclists killed or seriously injure
 Limitation: these are raw percentages, so they show where severe injuries concentrate but can't separate a vehicle's physical impact from where and when it typically operates.
 
 
-## SQ4
+## SQ4 - Does the effect of age on severity differ by vehicle type, and by pedestrian vs. cyclist? Does sex matter?
 ```{r}
 #| label: sq4-vehicle-age-graph
 #| echo: true
@@ -612,7 +610,7 @@ Men fared worse: 11.4% of male pedestrians had severe outcomes versus 9.0% of wo
 
 
 
-## SQ5
+## SQ5 - Do neighborhood characteristics predict severity after controlling for crash-level factors?
 ```{r}
 #| label: sq5-setup
 #| include: false
@@ -681,7 +679,7 @@ The neighborhood part surprised me: income and density made basically no differe
 
 Caveats: income describes the area, not the person. Only 634 people were hit on highways, so 'eleven times' could be anywhere from about 7 to 17. And we have no counts of how many people walk or bike in each area.
 
-## SQ6
+## SQ6 - Do time of day, day of week, season, and weather predict severity, and is there a time × place interaction?
 ```{r}
 #| label: sq6-time-weather-severity
 #| message: false
@@ -831,7 +829,7 @@ Limitations: one weather station for the whole city, about a fifth of crashes mi
 
 
 
-# Prior Work - 258
+# Prior Work
 **Driver behavior**: The NYC DOT Driver Behavior Study reported a rise in reckless driving after 2020. Fatalities caused by hit-and-runs, speeding, signal violations, or drunk driving rose 42%, even though driving declined, This is linked to lack of enforcement: violations issued fell by about half, enforcement units shrank, and courts held only nine jury trials in 2020 compared with about 800 the year before. Speed also drives severity, as reported by a study be Tefft that found that a struck pedestrian's average risk of death rises from 10% at about 24 mph to 50% at about 41 mph.
 
 **Environmental**: A study conducted in New York and Chicago (Hou, 2022) found that abnormally high or low temperatures significantly increased the risk of crashes.
@@ -840,7 +838,7 @@ Limitations: one weather station for the whole city, about a fifth of crashes mi
 
 
 
-# Potential Next Steps - 143 words:
+# Potential Next Steps
 
 We identified several variables related to injury severity, but four additions would strengthen the analysis:
 
@@ -852,7 +850,7 @@ Weather: Using multiple weather stations instead of only Central Park would impr
 Together, these steps would take us beyond recognizing trends toward identifying changes that could make NYC safer for people who walk and cycle.
 
 
-# Conclusion  - 139
+# Conclusion
 In general, speeding and impaired driving, late-night crashes, older victims, highways, and larger vehicles are the top factors associated with pedestrian and cyclist injury severity and death. Together, our questions on vehicle size, time, victim age, location, and cause of crash tell a story about where severe outcomes come from, despite missing data and other limitations in our datasets.
 
 In the end, we can't say which single factor matters **most**, because we tested each factor separately and have no speed data. Each factor is *associated* with severity, but we can't say for sure which factor counts most. A future analysis that combines all factors in one model could address this. For now, our results suggest that a combination of speeding and impaired driving, late nights, older victims, highways, and larger vehicles make good predictors for injury severity and death.
