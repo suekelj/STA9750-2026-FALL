@@ -219,7 +219,6 @@ We note other limitations in our findings.
 #| message: false
 #| warning: false
 
-library(tidyverse)
 library(broom)
 ```
 
@@ -408,11 +407,7 @@ girafe(ggobj = p_bar,
        options = list(opts_hover(css = "fill:orange;"),
                       opts_hover_inv(css = "opacity:0.4;")))
 
-
-
-
-
-
+#####
 
 impact_summary <- analysis |>
   filter(injured_or_killed) |>
@@ -424,9 +419,6 @@ impact_summary <- analysis |>
             .groups = "drop")
 
 write_csv(impact_summary, "impact_summary.csv") # write into csv for interactive plot use
-
-
-
 
 # plot
 d_impact <- impact_summary |>
@@ -561,8 +553,6 @@ Limitation: these are raw percentages, so they show where severe injuries concen
 #| fig-width: 9
 #| fig-height: 5.5
 
-library(ggplot2)
-
 # Aggregated results from the NYC 2019–2025 pedestrian analysis:
 # severe = killed or a selected serious-injury complaint.
 vehicle_age <- data.frame(
@@ -624,7 +614,66 @@ Men fared worse: 11.4% of male pedestrians had severe outcomes versus 9.0% of wo
 
 ## SQ5
 ```{r}
+#| label: sq5-setup
+#| include: false
 
+library(sf)
+
+SQ5_DIR <- "sq5_for_group_report"
+
+or_df    <- read_csv(file.path(SQ5_DIR, "sq5_odds_ratios.csv"), show_col_types = FALSE)
+samples  <- read_csv(file.path(SQ5_DIR, "sq5_sample_sizes.csv"), show_col_types = FALSE)
+income_q <- read_csv(file.path(SQ5_DIR, "sq5_income_quintiles.csv"), show_col_types = FALSE)
+road_sp  <- read_csv(file.path(SQ5_DIR, "sq5_road_speed.csv"), show_col_types = FALSE)
+zip_cnt  <- read_csv(file.path(SQ5_DIR, "sq5_modzcta_counts.csv"),
+                     col_types = cols(modzcta = col_character()))
+modzcta  <- st_read(file.path(SQ5_DIR, "modzcta.gpkg"), quiet = TRUE)
+
+n_model <- samples$n[samples$sample == "model sample"]
+
+```
+
+```{r}
+
+
+#| label: sq5-odds-ratios
+#| fig-width: 8
+#| fig-height: 5.5
+labels <- c(
+  income_10k                = "Median income (+$10k)",
+  density_10k               = "Population density (+10k / sq mi)",
+  `road_classHighway/ramp`  = "Highway / ramp",
+  `road_classBridge/tunnel` = "Bridge / tunnel",
+  `speed_cat30+ mph`        = "Posted speed 30+ mph",
+  lanes_cat2                = "2 travel lanes",
+  `lanes_cat3-4`            = "3-4 travel lanes",
+  `lanes_cat5+`             = "5+ travel lanes",
+  truck_route               = "Truck route"
+)
+
+or_df |>
+  mutate(
+    label   = factor(labels[term], levels = rev(labels)),
+    group   = if_else(term %in% c("income_10k", "density_10k"), "Neighborhood", "Road"),
+    outcome = if_else(model == "m3", "Severe or killed", "Killed")
+  ) |>
+  ggplot(aes(x = odds_ratio, y = label, colour = outcome)) +
+  geom_vline(xintercept = 1, linetype = "dashed", colour = "grey50") +
+  geom_pointrange(aes(xmin = conf.low, xmax = conf.high),
+                  position = position_dodge(width = 0.6)) +
+  facet_grid(group ~ ., scales = "free_y", space = "free_y") +
+  scale_x_log10(breaks = c(0.5, 1, 2, 5, 10, 20)) +
+  scale_colour_manual(values = c("Severe or killed" = "#1F2A44", "Killed" = "#E07B3C")) +
+  labs(
+    title    = "Neighborhood and road characteristics vs. injury severity",
+    subtitle = "Odds ratios with 95% CI, logistic regression",
+    x = "Odds ratio (log scale; >1 = more likely severe)", y = NULL, colour = NULL,
+    caption = paste0("n = ", scales::comma(n_model),
+                     " injured/killed pedestrians & cyclists, NYC 2019-2025.\n",
+                     "Reference: street, <=25 mph, 1 lane, not a truck route.")
+  ) +
+  theme_minimal() +
+  theme(legend.position = "top", plot.caption = element_text(hjust = 0))
 ```
 
 For question five: does where a crash happens change how badly someone is hurt? I looked at the neighborhood, meaning income and density, and at the road itself. On the chart, anything right of the dashed line means a worse injury is more likely.
@@ -634,8 +683,142 @@ Caveats: income describes the area, not the person. Only 634 people were hit on 
 
 ## SQ6
 ```{r}
+#| label: sq6-time-weather-severity
+#| message: false
+#| warning: false
+#| fig-width: 10
+#| fig-height: 6.5
+# SQ6 (Wijdane): do time of day, day of week, season and weather predict severity?
+# Uses the team's load_nyc_collisions() function defined at the top of this file.
 
+# Hourly Central Park weather from the Open-Meteo archive API (cached).
+# Unix times are converted to New York time ourselves so daylight saving is correct.
+sq6_weather_file <- fs::path(DATA_DIR, "weather_hourly_central_park.csv")
+if (!fs::file_exists(sq6_weather_file)) {
+  sq6_w <- request("https://archive-api.open-meteo.com/v1/archive") |>
+    req_url_query(latitude = 40.7812, longitude = -73.9665,
+                  start_date = "2019-01-01", end_date = "2025-12-31",
+                  hourly = "temperature_2m,precipitation,snowfall,is_day",
+                  timeformat = "unixtime", timezone = "GMT") |>
+    req_timeout(180) |>
+    req_retry(max_tries = 3) |>
+    req_perform() |>
+    resp_body_json(simplifyVector = TRUE)
+  tibble(time_utc  = as_datetime(sq6_w$hourly$time, tz = "UTC"),
+         temp_c    = sq6_w$hourly$temperature_2m,
+         precip_mm = sq6_w$hourly$precipitation,
+         snow_cm   = sq6_w$hourly$snowfall,
+         is_day    = sq6_w$hourly$is_day) |>
+    write_csv(sq6_weather_file)
+}
+sq6_weather <- read_csv(sq6_weather_file, show_col_types = FALSE) |>
+  mutate(time_utc = as_datetime(time_utc, tz = "UTC"))
+
+# Severe = killed, a serious injury complaint, or unconscious
+sq6_serious <- regex(
+  "fracture|amputation|internal|severe bleeding|crush|severe burn|paralysis|concussion|severe lacerations",
+  ignore_case = TRUE
+)
+
+sq6_place <- crashes |>
+  transmute(collision_id,
+            borough = if_else(is.na(borough) | borough == "", "Unknown", str_to_title(borough))) |>
+  distinct(collision_id, .keep_all = TRUE)
+
+# Injured / killed pedestrians and cyclists, matched to borough and weather
+sq6_victims <- persons |>
+  filter(person_type %in% c("Pedestrian", "Bicyclist"),
+         person_injury %in% c("Injured", "Killed")) |>
+  mutate(
+    crash_day  = as.Date(substr(as.character(crash_date), 1, 10)),
+    crash_time_local = parse_date_time(
+      paste(crash_day, str_extract(as.character(crash_time), "^\\d{1,2}:\\d{2}")),
+      orders = "Ymd HM", tz = "America/New_York", quiet = TRUE),
+    severe = person_injury == "Killed" |
+      str_detect(coalesce(complaint, ""), sq6_serious) |
+      str_to_lower(coalesce(emotional_status, "")) %in% c("unconscious", "semiconscious"),
+    victim = if_else(person_type == "Pedestrian", "Pedestrian", "Cyclist"),
+    # precipitation covers the preceding hour, so a 13:45 crash uses the 14:00 row
+    weather_key = with_tz(floor_date(crash_time_local, "hour") + hours(1), "UTC")
+  ) |>
+  filter(crash_day >= as.Date("2019-01-01"), crash_day <= as.Date("2025-12-31")) |>
+  left_join(sq6_place, by = "collision_id") |>
+  left_join(sq6_weather, by = c("weather_key" = "time_utc")) |>
+  mutate(
+    hour = hour(crash_time_local),
+    time_of_day = case_when(hour %in% 0:5   ~ "Late night (12-6am)",
+                            hour %in% 6:9   ~ "Morning (6-10am)",
+                            hour %in% 10:15 ~ "Midday (10am-4pm)",
+                            hour %in% 16:19 ~ "Evening (4-8pm)",
+                            hour %in% 20:23 ~ "Night (8pm-12am)") |>
+      fct_relevel("Midday (10am-4pm)"),
+    dark      = fct_relevel(if_else(is_day == 0, "Dark", "Daylight"), "Daylight"),
+    day_type  = fct_relevel(if_else(wday(crash_day, week_start = 1) >= 6, "Weekend", "Weekday"), "Weekday"),
+    season    = case_when(month(crash_day) %in% c(12, 1, 2) ~ "Winter",
+                          month(crash_day) %in% 3:5         ~ "Spring",
+                          month(crash_day) %in% 6:8         ~ "Summer",
+                          TRUE                              ~ "Fall") |>
+      fct_relevel("Spring"),
+    temp_band = cut(temp_c, breaks = c(-Inf, 0, 10, 20, 28, Inf), right = FALSE,
+                    labels = c("Freezing (<0C)", "Cold (0-10C)", "Mild (10-20C)",
+                               "Warm (20-28C)", "Hot (>28C)")) |>
+      fct_relevel("Mild (10-20C)"),
+    precip    = case_when(precip_mm == 0 ~ "Dry", precip_mm < 2.5 ~ "Light rain",
+                          TRUE ~ "Heavy rain") |> fct_relevel("Dry"),
+    snowing   = fct_relevel(if_else(snow_cm > 0, "Snowing", "No snow"), "No snow"),
+    era       = case_when(year(crash_day) == 2019        ~ "2019 pre-COVID",
+                          year(crash_day) %in% 2020:2021 ~ "2020-21 COVID",
+                          TRUE                           ~ "2022-25 post-COVID"),
+    borough   = fct_relevel(coalesce(borough, "Unknown"), "Manhattan")
+  ) |>
+  drop_na(time_of_day, dark, temp_band, precip, snowing)
+
+# Logistic regression, adjusted for road user, era and borough
+sq6_fit <- glm(severe ~ time_of_day + dark + day_type + season + temp_band + precip +
+                 snowing + victim + era + borough,
+               family = binomial, data = sq6_victims)
+
+# Odds ratios with 95% CIs for the time and weather terms
+sq6_terms <- broom::tidy(sq6_fit) |>
+  filter(str_detect(term, "time_of_day|dark|day_type|season|temp_band|precip|snowing")) |>
+  mutate(odds_ratio = exp(estimate),
+         ci_low     = exp(estimate - 1.96 * std.error),
+         ci_high    = exp(estimate + 1.96 * std.error),
+         group = case_when(str_detect(term, "time_of_day|dark") ~ "Time of day & light",
+                           str_detect(term, "day_type|season")  ~ "Day & season",
+                           TRUE                                 ~ "Weather"),
+         label = str_remove(term, "^(time_of_day|dark|day_type|season|temp_band|precip|snowing)") |>
+           fct_reorder(exp(estimate)))
+
+sq6_terms |>
+  ggplot(aes(x = odds_ratio, y = label, colour = group)) +
+  geom_vline(xintercept = 1, linetype = "dashed", colour = "grey50") +
+  geom_errorbar(aes(xmin = ci_low, xmax = ci_high), width = 0.25, orientation = "y") +
+  geom_point(size = 2.8) +
+  facet_grid(group ~ ., scales = "free_y", space = "free_y") +
+  scale_x_log10() +
+  scale_colour_manual(values = c("Time of day & light" = "#2B3A67",
+                                 "Day & season"        = "#2E8B57",
+                                 "Weather"             = "#4A90C2"),
+                      guide = "none") +
+  labs(
+    title    = "What Raises the Odds That an Injury Is Severe?",
+    subtitle = paste("Injured pedestrians and cyclists, NYC 2019-2025",
+                     "Odds ratios with 95% CI, adjusted for road user, era and borough",
+                     sep = "\n"),
+    x        = "Odds ratio (log scale; >1 = more likely severe)",
+    y        = NULL,
+    caption  = paste("Source: NYPD Motor Vehicle Collisions (NYC Open Data); Open-Meteo hourly weather, Central Park.",
+                     "Reference levels: midday, daylight, weekday, spring, mild 10-20C, dry, no snow.",
+                     sep = "\n")
+  ) +
+  theme_minimal(base_size = 13) +
+  theme(plot.title.position   = "plot",
+        plot.caption.position = "plot",
+        plot.title            = element_text(face = "bold"),
+        strip.text.y          = element_text(angle = 0, face = "bold"))
 ```
+
 For question six, we asked whether the time of a crash and the weather affect how badly a pedestrian or cyclist is hurt. I used about 98,000 injured pedestrians and cyclists from 2019 to 2025, matched to hourly Central Park weather, including whether it was actually dark, since 6 pm is light in June but dark in December. 
 
 A logistic regression controlled for road user, time period, and borough. Each dot is one condition, and dots right of the dashed line mean a serious injury is more likely.
