@@ -541,6 +541,8 @@ The chart shows the share of pedestrians and cyclists killed or seriously injure
 
 Limitation: these are raw percentages, so they show where severe injuries concentrate but can't separate a vehicle's physical impact from where and when it typically operates.
 
+[SQ3 analysis continued here](https://omarmelendez0903-alt.github.io/STA9750-2026-FALL/individual_report.html)
+
 
 ## SQ4 - Does the effect of age on severity differ by vehicle type, and by pedestrian vs. cyclist? Does sex matter?
 ```{r}
