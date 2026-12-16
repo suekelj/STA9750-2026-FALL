@@ -154,15 +154,16 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#to-2500-words" id="toc-to-2500-words" class="nav-link active" data-scroll-target="#to-2500-words">2000 to 2500 words</a></li>
-  <li><a href="#summarizing-work-on-the-individual-specific-questions" id="toc-summarizing-work-on-the-individual-specific-questions" class="nav-link" data-scroll-target="#summarizing-work-on-the-individual-specific-questions">summarizing work on the individual specific question(s)</a></li>
+  <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction">Introduction</a></li>
   <li><a href="#load-datasets" id="toc-load-datasets" class="nav-link" data-scroll-target="#load-datasets">Load Datasets</a></li>
   <li><a href="#preliminary-exploration" id="toc-preliminary-exploration" class="nav-link" data-scroll-target="#preliminary-exploration">Preliminary exploration</a></li>
-  <li><a href="#pre-crash-analysis" id="toc-pre-crash-analysis" class="nav-link" data-scroll-target="#pre-crash-analysis">Pre-crash Analysis</a></li>
-  <li><a href="#pre-crash-action-plot" id="toc-pre-crash-action-plot" class="nav-link" data-scroll-target="#pre-crash-action-plot">Pre-Crash Action Plot</a></li>
-  <li><a href="#confidence-intervals---pre-crash-actions" id="toc-confidence-intervals---pre-crash-actions" class="nav-link" data-scroll-target="#confidence-intervals---pre-crash-actions">Confidence Intervals - Pre-Crash Actions</a>
+  <li><a href="#pre-crash-analysis" id="toc-pre-crash-analysis" class="nav-link" data-scroll-target="#pre-crash-analysis">Pre-crash Analysis</a>
   <ul class="collapse">
-  <li><a href="#point-of-impact-analyses" id="toc-point-of-impact-analyses" class="nav-link" data-scroll-target="#point-of-impact-analyses">Point of Impact Analyses</a></li>
+  <li><a href="#pre-crash-action-plot" id="toc-pre-crash-action-plot" class="nav-link" data-scroll-target="#pre-crash-action-plot">Pre-Crash Action Plot</a></li>
+  <li><a href="#confidence-intervals---pre-crash-actions" id="toc-confidence-intervals---pre-crash-actions" class="nav-link" data-scroll-target="#confidence-intervals---pre-crash-actions">Confidence Intervals - Pre-Crash Actions</a></li>
+  </ul></li>
+  <li><a href="#point-of-impact-analyses" id="toc-point-of-impact-analyses" class="nav-link" data-scroll-target="#point-of-impact-analyses">Point of Impact Analyses</a>
+  <ul class="collapse">
   <li><a href="#odds-ratios" id="toc-odds-ratios" class="nav-link" data-scroll-target="#odds-ratios">Odds Ratios</a></li>
   <li><a href="#conclusion" id="toc-conclusion" class="nav-link" data-scroll-target="#conclusion">Conclusion</a></li>
   <li><a href="#ai-usage-statement" id="toc-ai-usage-statement" class="nav-link" data-scroll-target="#ai-usage-statement">AI Usage Statement</a></li>
@@ -198,14 +199,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<section id="to-2500-words" class="level2">
-<h2 class="anchored" data-anchor-id="to-2500-words">2000 to 2500 words</h2>
+<section id="introduction" class="level1">
+<h1>Introduction</h1>
+<p>For this specific question, I wanted to know whether the striking vehicle’s pre-crash action (turning, backing, going straight) and point of impact predict pedestrian and cyclist injury severity and chance of death?</p>
 </section>
-<section id="summarizing-work-on-the-individual-specific-questions" class="level2">
-<h2 class="anchored" data-anchor-id="summarizing-work-on-the-individual-specific-questions">summarizing work on the individual specific question(s)</h2>
-</section>
-<section id="load-datasets" class="level2">
-<h2 class="anchored" data-anchor-id="load-datasets">Load Datasets</h2>
+<section id="load-datasets" class="level1">
+<h1>Load Datasets</h1>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
@@ -377,10 +376,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </details>
 </div>
 <p>Because of how large these datasets are, we had to filter the date first, and then the initial downloading of these three datasets had to be split into two parts: the first chunk of code downloads the vehicles and crashes, and the second chunk is only used for downloading the persons dataset by month. The first chunk of code is able to download crashes and vehicles to completion 100% of the time, but there were errors when downloading the persons table, as that table has 2965445 rows. The second chunk of code downloads the persons dataset separately by month and then they’re all combined into a .csv file (starts downloading from January 2019 and goes month by month until December 2025).</p>
-<p>^ 120 words</p>
 </section>
-<section id="preliminary-exploration" class="level2">
-<h2 class="anchored" data-anchor-id="preliminary-exploration">Preliminary exploration</h2>
+<section id="preliminary-exploration" class="level1">
+<h1>Preliminary exploration</h1>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
@@ -408,23 +406,23 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>            <span class="st">"Vehicle pre-crash actions"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
-<div id="mybqclqolw" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#mybqclqolw table {
+<div id="uvjmkzhaqn" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#uvjmkzhaqn table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#mybqclqolw thead, #mybqclqolw tbody, #mybqclqolw tfoot, #mybqclqolw tr, #mybqclqolw td, #mybqclqolw th {
+#uvjmkzhaqn thead, #uvjmkzhaqn tbody, #uvjmkzhaqn tfoot, #uvjmkzhaqn tr, #uvjmkzhaqn td, #uvjmkzhaqn th {
   border-style: none;
 }
 
-#mybqclqolw p {
+#uvjmkzhaqn p {
   margin: 0;
   padding: 0;
 }
 
-#mybqclqolw .gt_table {
+#uvjmkzhaqn .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -450,12 +448,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-left-color: #D3D3D3;
 }
 
-#mybqclqolw .gt_caption {
+#uvjmkzhaqn .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#mybqclqolw .gt_title {
+#uvjmkzhaqn .gt_title {
   color: #333333;
   font-size: 16px;
   font-weight: initial;
@@ -467,7 +465,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-bottom-width: 0;
 }
 
-#mybqclqolw .gt_subtitle {
+#uvjmkzhaqn .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -479,7 +477,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-top-width: 0;
 }
 
-#mybqclqolw .gt_heading {
+#uvjmkzhaqn .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -491,13 +489,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-right-color: #D3D3D3;
 }
 
-#mybqclqolw .gt_bottom_border {
+#uvjmkzhaqn .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#mybqclqolw .gt_col_headings {
+#uvjmkzhaqn .gt_col_headings {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -512,7 +510,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-right-color: #D3D3D3;
 }
 
-#mybqclqolw .gt_col_heading {
+#uvjmkzhaqn .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -532,7 +530,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   overflow-x: hidden;
 }
 
-#mybqclqolw .gt_column_spanner_outer {
+#uvjmkzhaqn .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -544,15 +542,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   padding-right: 4px;
 }
 
-#mybqclqolw .gt_column_spanner_outer:first-child {
+#uvjmkzhaqn .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#mybqclqolw .gt_column_spanner_outer:last-child {
+#uvjmkzhaqn .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#mybqclqolw .gt_column_spanner {
+#uvjmkzhaqn .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
@@ -564,11 +562,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   width: 100%;
 }
 
-#mybqclqolw .gt_spanner_row {
+#uvjmkzhaqn .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#mybqclqolw .gt_group_heading {
+#uvjmkzhaqn .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -594,7 +592,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   text-align: left;
 }
 
-#mybqclqolw .gt_empty_group_heading {
+#uvjmkzhaqn .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -609,15 +607,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   vertical-align: middle;
 }
 
-#mybqclqolw .gt_from_md > :first-child {
+#uvjmkzhaqn .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#mybqclqolw .gt_from_md > :last-child {
+#uvjmkzhaqn .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#mybqclqolw .gt_row {
+#uvjmkzhaqn .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -636,7 +634,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   overflow-x: hidden;
 }
 
-#mybqclqolw .gt_stub {
+#uvjmkzhaqn .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -649,7 +647,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   padding-right: 5px;
 }
 
-#mybqclqolw .gt_stub_row_group {
+#uvjmkzhaqn .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -663,15 +661,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   vertical-align: top;
 }
 
-#mybqclqolw .gt_row_group_first td {
+#uvjmkzhaqn .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#mybqclqolw .gt_row_group_first th {
+#uvjmkzhaqn .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#mybqclqolw .gt_summary_row {
+#uvjmkzhaqn .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -681,16 +679,16 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   padding-right: 5px;
 }
 
-#mybqclqolw .gt_first_summary_row {
+#uvjmkzhaqn .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#mybqclqolw .gt_first_summary_row.thick {
+#uvjmkzhaqn .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#mybqclqolw .gt_last_summary_row {
+#uvjmkzhaqn .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -700,7 +698,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-bottom-color: #D3D3D3;
 }
 
-#mybqclqolw .gt_grand_summary_row {
+#uvjmkzhaqn .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -710,7 +708,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   padding-right: 5px;
 }
 
-#mybqclqolw .gt_first_grand_summary_row {
+#uvjmkzhaqn .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -720,7 +718,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-top-color: #D3D3D3;
 }
 
-#mybqclqolw .gt_last_grand_summary_row_top {
+#uvjmkzhaqn .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -730,11 +728,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-bottom-color: #D3D3D3;
 }
 
-#mybqclqolw .gt_striped {
+#uvjmkzhaqn .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#mybqclqolw .gt_table_body {
+#uvjmkzhaqn .gt_table_body {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -743,7 +741,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-bottom-color: #D3D3D3;
 }
 
-#mybqclqolw .gt_footnotes {
+#uvjmkzhaqn .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -757,7 +755,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-right-color: #D3D3D3;
 }
 
-#mybqclqolw .gt_footnote {
+#uvjmkzhaqn .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -766,7 +764,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   padding-right: 5px;
 }
 
-#mybqclqolw .gt_sourcenotes {
+#uvjmkzhaqn .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -780,7 +778,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-right-color: #D3D3D3;
 }
 
-#mybqclqolw .gt_sourcenote {
+#uvjmkzhaqn .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -788,72 +786,72 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   padding-right: 5px;
 }
 
-#mybqclqolw .gt_left {
+#uvjmkzhaqn .gt_left {
   text-align: left;
 }
 
-#mybqclqolw .gt_center {
+#uvjmkzhaqn .gt_center {
   text-align: center;
 }
 
-#mybqclqolw .gt_right {
+#uvjmkzhaqn .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#mybqclqolw .gt_font_normal {
+#uvjmkzhaqn .gt_font_normal {
   font-weight: normal;
 }
 
-#mybqclqolw .gt_font_bold {
+#uvjmkzhaqn .gt_font_bold {
   font-weight: bold;
 }
 
-#mybqclqolw .gt_font_italic {
+#uvjmkzhaqn .gt_font_italic {
   font-style: italic;
 }
 
-#mybqclqolw .gt_super {
+#uvjmkzhaqn .gt_super {
   font-size: 65%;
 }
 
-#mybqclqolw .gt_footnote_marks {
+#uvjmkzhaqn .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#mybqclqolw .gt_asterisk {
+#uvjmkzhaqn .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#mybqclqolw .gt_indent_1 {
+#uvjmkzhaqn .gt_indent_1 {
   text-indent: 5px;
 }
 
-#mybqclqolw .gt_indent_2 {
+#uvjmkzhaqn .gt_indent_2 {
   text-indent: 10px;
 }
 
-#mybqclqolw .gt_indent_3 {
+#uvjmkzhaqn .gt_indent_3 {
   text-indent: 15px;
 }
 
-#mybqclqolw .gt_indent_4 {
+#uvjmkzhaqn .gt_indent_4 {
   text-indent: 20px;
 }
 
-#mybqclqolw .gt_indent_5 {
+#uvjmkzhaqn .gt_indent_5 {
   text-indent: 25px;
 }
 
-#mybqclqolw .katex-display {
+#uvjmkzhaqn .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#mybqclqolw div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#uvjmkzhaqn div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 </style>
@@ -997,23 +995,23 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>            <span class="st">"Vehicle points of impact"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
-<div id="kuwnlhofat" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#kuwnlhofat table {
+<div id="evnexcspht" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#evnexcspht table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#kuwnlhofat thead, #kuwnlhofat tbody, #kuwnlhofat tfoot, #kuwnlhofat tr, #kuwnlhofat td, #kuwnlhofat th {
+#evnexcspht thead, #evnexcspht tbody, #evnexcspht tfoot, #evnexcspht tr, #evnexcspht td, #evnexcspht th {
   border-style: none;
 }
 
-#kuwnlhofat p {
+#evnexcspht p {
   margin: 0;
   padding: 0;
 }
 
-#kuwnlhofat .gt_table {
+#evnexcspht .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -1039,12 +1037,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-left-color: #D3D3D3;
 }
 
-#kuwnlhofat .gt_caption {
+#evnexcspht .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#kuwnlhofat .gt_title {
+#evnexcspht .gt_title {
   color: #333333;
   font-size: 16px;
   font-weight: initial;
@@ -1056,7 +1054,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-bottom-width: 0;
 }
 
-#kuwnlhofat .gt_subtitle {
+#evnexcspht .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -1068,7 +1066,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-top-width: 0;
 }
 
-#kuwnlhofat .gt_heading {
+#evnexcspht .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -1080,13 +1078,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-right-color: #D3D3D3;
 }
 
-#kuwnlhofat .gt_bottom_border {
+#evnexcspht .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#kuwnlhofat .gt_col_headings {
+#evnexcspht .gt_col_headings {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -1101,7 +1099,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-right-color: #D3D3D3;
 }
 
-#kuwnlhofat .gt_col_heading {
+#evnexcspht .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1121,7 +1119,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   overflow-x: hidden;
 }
 
-#kuwnlhofat .gt_column_spanner_outer {
+#evnexcspht .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1133,15 +1131,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   padding-right: 4px;
 }
 
-#kuwnlhofat .gt_column_spanner_outer:first-child {
+#evnexcspht .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#kuwnlhofat .gt_column_spanner_outer:last-child {
+#evnexcspht .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#kuwnlhofat .gt_column_spanner {
+#evnexcspht .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
@@ -1153,11 +1151,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   width: 100%;
 }
 
-#kuwnlhofat .gt_spanner_row {
+#evnexcspht .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#kuwnlhofat .gt_group_heading {
+#evnexcspht .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1183,7 +1181,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   text-align: left;
 }
 
-#kuwnlhofat .gt_empty_group_heading {
+#evnexcspht .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -1198,15 +1196,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   vertical-align: middle;
 }
 
-#kuwnlhofat .gt_from_md > :first-child {
+#evnexcspht .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#kuwnlhofat .gt_from_md > :last-child {
+#evnexcspht .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#kuwnlhofat .gt_row {
+#evnexcspht .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1225,7 +1223,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   overflow-x: hidden;
 }
 
-#kuwnlhofat .gt_stub {
+#evnexcspht .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1238,7 +1236,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   padding-right: 5px;
 }
 
-#kuwnlhofat .gt_stub_row_group {
+#evnexcspht .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1252,15 +1250,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   vertical-align: top;
 }
 
-#kuwnlhofat .gt_row_group_first td {
+#evnexcspht .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#kuwnlhofat .gt_row_group_first th {
+#evnexcspht .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#kuwnlhofat .gt_summary_row {
+#evnexcspht .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1270,16 +1268,16 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   padding-right: 5px;
 }
 
-#kuwnlhofat .gt_first_summary_row {
+#evnexcspht .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#kuwnlhofat .gt_first_summary_row.thick {
+#evnexcspht .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#kuwnlhofat .gt_last_summary_row {
+#evnexcspht .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1289,7 +1287,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-bottom-color: #D3D3D3;
 }
 
-#kuwnlhofat .gt_grand_summary_row {
+#evnexcspht .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1299,7 +1297,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   padding-right: 5px;
 }
 
-#kuwnlhofat .gt_first_grand_summary_row {
+#evnexcspht .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1309,7 +1307,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-top-color: #D3D3D3;
 }
 
-#kuwnlhofat .gt_last_grand_summary_row_top {
+#evnexcspht .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1319,11 +1317,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-bottom-color: #D3D3D3;
 }
 
-#kuwnlhofat .gt_striped {
+#evnexcspht .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#kuwnlhofat .gt_table_body {
+#evnexcspht .gt_table_body {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -1332,7 +1330,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-bottom-color: #D3D3D3;
 }
 
-#kuwnlhofat .gt_footnotes {
+#evnexcspht .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1346,7 +1344,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-right-color: #D3D3D3;
 }
 
-#kuwnlhofat .gt_footnote {
+#evnexcspht .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -1355,7 +1353,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   padding-right: 5px;
 }
 
-#kuwnlhofat .gt_sourcenotes {
+#evnexcspht .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1369,7 +1367,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-right-color: #D3D3D3;
 }
 
-#kuwnlhofat .gt_sourcenote {
+#evnexcspht .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -1377,72 +1375,72 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   padding-right: 5px;
 }
 
-#kuwnlhofat .gt_left {
+#evnexcspht .gt_left {
   text-align: left;
 }
 
-#kuwnlhofat .gt_center {
+#evnexcspht .gt_center {
   text-align: center;
 }
 
-#kuwnlhofat .gt_right {
+#evnexcspht .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#kuwnlhofat .gt_font_normal {
+#evnexcspht .gt_font_normal {
   font-weight: normal;
 }
 
-#kuwnlhofat .gt_font_bold {
+#evnexcspht .gt_font_bold {
   font-weight: bold;
 }
 
-#kuwnlhofat .gt_font_italic {
+#evnexcspht .gt_font_italic {
   font-style: italic;
 }
 
-#kuwnlhofat .gt_super {
+#evnexcspht .gt_super {
   font-size: 65%;
 }
 
-#kuwnlhofat .gt_footnote_marks {
+#evnexcspht .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#kuwnlhofat .gt_asterisk {
+#evnexcspht .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#kuwnlhofat .gt_indent_1 {
+#evnexcspht .gt_indent_1 {
   text-indent: 5px;
 }
 
-#kuwnlhofat .gt_indent_2 {
+#evnexcspht .gt_indent_2 {
   text-indent: 10px;
 }
 
-#kuwnlhofat .gt_indent_3 {
+#evnexcspht .gt_indent_3 {
   text-indent: 15px;
 }
 
-#kuwnlhofat .gt_indent_4 {
+#evnexcspht .gt_indent_4 {
   text-indent: 20px;
 }
 
-#kuwnlhofat .gt_indent_5 {
+#evnexcspht .gt_indent_5 {
   text-indent: 25px;
 }
 
-#kuwnlhofat .katex-display {
+#evnexcspht .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#kuwnlhofat div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#evnexcspht div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 </style>
@@ -1576,23 +1574,23 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>            <span class="st">"Person injury outcomes"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
-<div id="jylabmdncw" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#jylabmdncw table {
+<div id="htmvospugv" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#htmvospugv table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#jylabmdncw thead, #jylabmdncw tbody, #jylabmdncw tfoot, #jylabmdncw tr, #jylabmdncw td, #jylabmdncw th {
+#htmvospugv thead, #htmvospugv tbody, #htmvospugv tfoot, #htmvospugv tr, #htmvospugv td, #htmvospugv th {
   border-style: none;
 }
 
-#jylabmdncw p {
+#htmvospugv p {
   margin: 0;
   padding: 0;
 }
 
-#jylabmdncw .gt_table {
+#htmvospugv .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -1618,12 +1616,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-left-color: #D3D3D3;
 }
 
-#jylabmdncw .gt_caption {
+#htmvospugv .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#jylabmdncw .gt_title {
+#htmvospugv .gt_title {
   color: #333333;
   font-size: 16px;
   font-weight: initial;
@@ -1635,7 +1633,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-bottom-width: 0;
 }
 
-#jylabmdncw .gt_subtitle {
+#htmvospugv .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -1647,7 +1645,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-top-width: 0;
 }
 
-#jylabmdncw .gt_heading {
+#htmvospugv .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -1659,13 +1657,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-right-color: #D3D3D3;
 }
 
-#jylabmdncw .gt_bottom_border {
+#htmvospugv .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#jylabmdncw .gt_col_headings {
+#htmvospugv .gt_col_headings {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -1680,7 +1678,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-right-color: #D3D3D3;
 }
 
-#jylabmdncw .gt_col_heading {
+#htmvospugv .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1700,7 +1698,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   overflow-x: hidden;
 }
 
-#jylabmdncw .gt_column_spanner_outer {
+#htmvospugv .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1712,15 +1710,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   padding-right: 4px;
 }
 
-#jylabmdncw .gt_column_spanner_outer:first-child {
+#htmvospugv .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#jylabmdncw .gt_column_spanner_outer:last-child {
+#htmvospugv .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#jylabmdncw .gt_column_spanner {
+#htmvospugv .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
@@ -1732,11 +1730,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   width: 100%;
 }
 
-#jylabmdncw .gt_spanner_row {
+#htmvospugv .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#jylabmdncw .gt_group_heading {
+#htmvospugv .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1762,7 +1760,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   text-align: left;
 }
 
-#jylabmdncw .gt_empty_group_heading {
+#htmvospugv .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -1777,15 +1775,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   vertical-align: middle;
 }
 
-#jylabmdncw .gt_from_md > :first-child {
+#htmvospugv .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#jylabmdncw .gt_from_md > :last-child {
+#htmvospugv .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#jylabmdncw .gt_row {
+#htmvospugv .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1804,7 +1802,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   overflow-x: hidden;
 }
 
-#jylabmdncw .gt_stub {
+#htmvospugv .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1817,7 +1815,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   padding-right: 5px;
 }
 
-#jylabmdncw .gt_stub_row_group {
+#htmvospugv .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1831,15 +1829,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   vertical-align: top;
 }
 
-#jylabmdncw .gt_row_group_first td {
+#htmvospugv .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#jylabmdncw .gt_row_group_first th {
+#htmvospugv .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#jylabmdncw .gt_summary_row {
+#htmvospugv .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1849,16 +1847,16 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   padding-right: 5px;
 }
 
-#jylabmdncw .gt_first_summary_row {
+#htmvospugv .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#jylabmdncw .gt_first_summary_row.thick {
+#htmvospugv .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#jylabmdncw .gt_last_summary_row {
+#htmvospugv .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1868,7 +1866,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-bottom-color: #D3D3D3;
 }
 
-#jylabmdncw .gt_grand_summary_row {
+#htmvospugv .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1878,7 +1876,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   padding-right: 5px;
 }
 
-#jylabmdncw .gt_first_grand_summary_row {
+#htmvospugv .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1888,7 +1886,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-top-color: #D3D3D3;
 }
 
-#jylabmdncw .gt_last_grand_summary_row_top {
+#htmvospugv .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1898,11 +1896,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-bottom-color: #D3D3D3;
 }
 
-#jylabmdncw .gt_striped {
+#htmvospugv .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#jylabmdncw .gt_table_body {
+#htmvospugv .gt_table_body {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -1911,7 +1909,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-bottom-color: #D3D3D3;
 }
 
-#jylabmdncw .gt_footnotes {
+#htmvospugv .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1925,7 +1923,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-right-color: #D3D3D3;
 }
 
-#jylabmdncw .gt_footnote {
+#htmvospugv .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -1934,7 +1932,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   padding-right: 5px;
 }
 
-#jylabmdncw .gt_sourcenotes {
+#htmvospugv .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1948,7 +1946,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-right-color: #D3D3D3;
 }
 
-#jylabmdncw .gt_sourcenote {
+#htmvospugv .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -1956,72 +1954,72 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   padding-right: 5px;
 }
 
-#jylabmdncw .gt_left {
+#htmvospugv .gt_left {
   text-align: left;
 }
 
-#jylabmdncw .gt_center {
+#htmvospugv .gt_center {
   text-align: center;
 }
 
-#jylabmdncw .gt_right {
+#htmvospugv .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#jylabmdncw .gt_font_normal {
+#htmvospugv .gt_font_normal {
   font-weight: normal;
 }
 
-#jylabmdncw .gt_font_bold {
+#htmvospugv .gt_font_bold {
   font-weight: bold;
 }
 
-#jylabmdncw .gt_font_italic {
+#htmvospugv .gt_font_italic {
   font-style: italic;
 }
 
-#jylabmdncw .gt_super {
+#htmvospugv .gt_super {
   font-size: 65%;
 }
 
-#jylabmdncw .gt_footnote_marks {
+#htmvospugv .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#jylabmdncw .gt_asterisk {
+#htmvospugv .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#jylabmdncw .gt_indent_1 {
+#htmvospugv .gt_indent_1 {
   text-indent: 5px;
 }
 
-#jylabmdncw .gt_indent_2 {
+#htmvospugv .gt_indent_2 {
   text-indent: 10px;
 }
 
-#jylabmdncw .gt_indent_3 {
+#htmvospugv .gt_indent_3 {
   text-indent: 15px;
 }
 
-#jylabmdncw .gt_indent_4 {
+#htmvospugv .gt_indent_4 {
   text-indent: 20px;
 }
 
-#jylabmdncw .gt_indent_5 {
+#htmvospugv .gt_indent_5 {
   text-indent: 25px;
 }
 
-#jylabmdncw .katex-display {
+#htmvospugv .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#jylabmdncw div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#htmvospugv div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 </style>
@@ -2070,23 +2068,23 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>            <span class="st">"Person types"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
-<div id="cdbanyojmb" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#cdbanyojmb table {
+<div id="suorrvrnzf" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#suorrvrnzf table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#cdbanyojmb thead, #cdbanyojmb tbody, #cdbanyojmb tfoot, #cdbanyojmb tr, #cdbanyojmb td, #cdbanyojmb th {
+#suorrvrnzf thead, #suorrvrnzf tbody, #suorrvrnzf tfoot, #suorrvrnzf tr, #suorrvrnzf td, #suorrvrnzf th {
   border-style: none;
 }
 
-#cdbanyojmb p {
+#suorrvrnzf p {
   margin: 0;
   padding: 0;
 }
 
-#cdbanyojmb .gt_table {
+#suorrvrnzf .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -2112,12 +2110,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-left-color: #D3D3D3;
 }
 
-#cdbanyojmb .gt_caption {
+#suorrvrnzf .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#cdbanyojmb .gt_title {
+#suorrvrnzf .gt_title {
   color: #333333;
   font-size: 16px;
   font-weight: initial;
@@ -2129,7 +2127,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-bottom-width: 0;
 }
 
-#cdbanyojmb .gt_subtitle {
+#suorrvrnzf .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -2141,7 +2139,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-top-width: 0;
 }
 
-#cdbanyojmb .gt_heading {
+#suorrvrnzf .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -2153,13 +2151,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-right-color: #D3D3D3;
 }
 
-#cdbanyojmb .gt_bottom_border {
+#suorrvrnzf .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#cdbanyojmb .gt_col_headings {
+#suorrvrnzf .gt_col_headings {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -2174,7 +2172,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-right-color: #D3D3D3;
 }
 
-#cdbanyojmb .gt_col_heading {
+#suorrvrnzf .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -2194,7 +2192,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   overflow-x: hidden;
 }
 
-#cdbanyojmb .gt_column_spanner_outer {
+#suorrvrnzf .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -2206,15 +2204,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   padding-right: 4px;
 }
 
-#cdbanyojmb .gt_column_spanner_outer:first-child {
+#suorrvrnzf .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#cdbanyojmb .gt_column_spanner_outer:last-child {
+#suorrvrnzf .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#cdbanyojmb .gt_column_spanner {
+#suorrvrnzf .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
@@ -2226,11 +2224,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   width: 100%;
 }
 
-#cdbanyojmb .gt_spanner_row {
+#suorrvrnzf .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#cdbanyojmb .gt_group_heading {
+#suorrvrnzf .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -2256,7 +2254,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   text-align: left;
 }
 
-#cdbanyojmb .gt_empty_group_heading {
+#suorrvrnzf .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -2271,15 +2269,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   vertical-align: middle;
 }
 
-#cdbanyojmb .gt_from_md > :first-child {
+#suorrvrnzf .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#cdbanyojmb .gt_from_md > :last-child {
+#suorrvrnzf .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#cdbanyojmb .gt_row {
+#suorrvrnzf .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -2298,7 +2296,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   overflow-x: hidden;
 }
 
-#cdbanyojmb .gt_stub {
+#suorrvrnzf .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -2311,7 +2309,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   padding-right: 5px;
 }
 
-#cdbanyojmb .gt_stub_row_group {
+#suorrvrnzf .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -2325,15 +2323,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   vertical-align: top;
 }
 
-#cdbanyojmb .gt_row_group_first td {
+#suorrvrnzf .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#cdbanyojmb .gt_row_group_first th {
+#suorrvrnzf .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#cdbanyojmb .gt_summary_row {
+#suorrvrnzf .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -2343,16 +2341,16 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   padding-right: 5px;
 }
 
-#cdbanyojmb .gt_first_summary_row {
+#suorrvrnzf .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#cdbanyojmb .gt_first_summary_row.thick {
+#suorrvrnzf .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#cdbanyojmb .gt_last_summary_row {
+#suorrvrnzf .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -2362,7 +2360,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-bottom-color: #D3D3D3;
 }
 
-#cdbanyojmb .gt_grand_summary_row {
+#suorrvrnzf .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -2372,7 +2370,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   padding-right: 5px;
 }
 
-#cdbanyojmb .gt_first_grand_summary_row {
+#suorrvrnzf .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -2382,7 +2380,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-top-color: #D3D3D3;
 }
 
-#cdbanyojmb .gt_last_grand_summary_row_top {
+#suorrvrnzf .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -2392,11 +2390,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-bottom-color: #D3D3D3;
 }
 
-#cdbanyojmb .gt_striped {
+#suorrvrnzf .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#cdbanyojmb .gt_table_body {
+#suorrvrnzf .gt_table_body {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -2405,7 +2403,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-bottom-color: #D3D3D3;
 }
 
-#cdbanyojmb .gt_footnotes {
+#suorrvrnzf .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -2419,7 +2417,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-right-color: #D3D3D3;
 }
 
-#cdbanyojmb .gt_footnote {
+#suorrvrnzf .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -2428,7 +2426,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   padding-right: 5px;
 }
 
-#cdbanyojmb .gt_sourcenotes {
+#suorrvrnzf .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -2442,7 +2440,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-right-color: #D3D3D3;
 }
 
-#cdbanyojmb .gt_sourcenote {
+#suorrvrnzf .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -2450,72 +2448,72 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   padding-right: 5px;
 }
 
-#cdbanyojmb .gt_left {
+#suorrvrnzf .gt_left {
   text-align: left;
 }
 
-#cdbanyojmb .gt_center {
+#suorrvrnzf .gt_center {
   text-align: center;
 }
 
-#cdbanyojmb .gt_right {
+#suorrvrnzf .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#cdbanyojmb .gt_font_normal {
+#suorrvrnzf .gt_font_normal {
   font-weight: normal;
 }
 
-#cdbanyojmb .gt_font_bold {
+#suorrvrnzf .gt_font_bold {
   font-weight: bold;
 }
 
-#cdbanyojmb .gt_font_italic {
+#suorrvrnzf .gt_font_italic {
   font-style: italic;
 }
 
-#cdbanyojmb .gt_super {
+#suorrvrnzf .gt_super {
   font-size: 65%;
 }
 
-#cdbanyojmb .gt_footnote_marks {
+#suorrvrnzf .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#cdbanyojmb .gt_asterisk {
+#suorrvrnzf .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#cdbanyojmb .gt_indent_1 {
+#suorrvrnzf .gt_indent_1 {
   text-indent: 5px;
 }
 
-#cdbanyojmb .gt_indent_2 {
+#suorrvrnzf .gt_indent_2 {
   text-indent: 10px;
 }
 
-#cdbanyojmb .gt_indent_3 {
+#suorrvrnzf .gt_indent_3 {
   text-indent: 15px;
 }
 
-#cdbanyojmb .gt_indent_4 {
+#suorrvrnzf .gt_indent_4 {
   text-indent: 20px;
 }
 
-#cdbanyojmb .gt_indent_5 {
+#suorrvrnzf .gt_indent_5 {
   text-indent: 25px;
 }
 
-#cdbanyojmb .katex-display {
+#suorrvrnzf .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#cdbanyojmb div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#suorrvrnzf div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 </style>
@@ -2577,7 +2575,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </details>
 </div>
 <p>Although not necessary to the analysis, I created these tables as a personal reference just to get an idea of the data that I would be using and explore the data (specifically the columns) that was needed for my analysis. These tables are the preliminary check to see what the possible pre-crash actions, possible points of impact, injuries, and persons types were. Despite the unnecessary tables, it was still helpful to determine what values had to be filtered out and what data set / data column peculiarities I had to be particularly mindful about. As the tables show, there are multiple NA, Others, and Unknown values across the pre-crash, point of impact, person injury, and person type columns. Because these values are of no use for me and might actually skew my analysis, I made sure to filter them out when I started my analysis (in the sections below). The persons data set where the person_type column can be found has data on all the persons involved in a crash, which includes the motorists and occupants of a vehicle, as well as pedestrians and bicyclists. Since I am only interested in injured and killed persons (more specifically Pedestrians and Bicyclists), I filtered out person types that were neither pedestrian nor bicyclist.</p>
-<p>^ 200 words</p>
 </section>
 <section id="pre-crash-analysis" class="level1">
 <h1>Pre-crash Analysis</h1>
@@ -2682,23 +2679,23 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb9-34"><a href="#cb9-34" aria-hidden="true" tabindex="-1"></a>killed_analysis_table</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
-<div id="gyrswubwtv" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#gyrswubwtv table {
+<div id="qslwubgfmn" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#qslwubgfmn table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#gyrswubwtv thead, #gyrswubwtv tbody, #gyrswubwtv tfoot, #gyrswubwtv tr, #gyrswubwtv td, #gyrswubwtv th {
+#qslwubgfmn thead, #qslwubgfmn tbody, #qslwubgfmn tfoot, #qslwubgfmn tr, #qslwubgfmn td, #qslwubgfmn th {
   border-style: none;
 }
 
-#gyrswubwtv p {
+#qslwubgfmn p {
   margin: 0;
   padding: 0;
 }
 
-#gyrswubwtv .gt_table {
+#qslwubgfmn .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -2724,12 +2721,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-left-color: #D3D3D3;
 }
 
-#gyrswubwtv .gt_caption {
+#qslwubgfmn .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#gyrswubwtv .gt_title {
+#qslwubgfmn .gt_title {
   color: #333333;
   font-size: 18px;
   font-weight: initial;
@@ -2741,7 +2738,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-bottom-width: 0;
 }
 
-#gyrswubwtv .gt_subtitle {
+#qslwubgfmn .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -2753,7 +2750,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-top-width: 0;
 }
 
-#gyrswubwtv .gt_heading {
+#qslwubgfmn .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -2765,13 +2762,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-right-color: #D3D3D3;
 }
 
-#gyrswubwtv .gt_bottom_border {
+#qslwubgfmn .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#gyrswubwtv .gt_col_headings {
+#qslwubgfmn .gt_col_headings {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -2786,7 +2783,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-right-color: #D3D3D3;
 }
 
-#gyrswubwtv .gt_col_heading {
+#qslwubgfmn .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -2806,7 +2803,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   overflow-x: hidden;
 }
 
-#gyrswubwtv .gt_column_spanner_outer {
+#qslwubgfmn .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -2818,15 +2815,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   padding-right: 4px;
 }
 
-#gyrswubwtv .gt_column_spanner_outer:first-child {
+#qslwubgfmn .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#gyrswubwtv .gt_column_spanner_outer:last-child {
+#qslwubgfmn .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#gyrswubwtv .gt_column_spanner {
+#qslwubgfmn .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
@@ -2838,11 +2835,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   width: 100%;
 }
 
-#gyrswubwtv .gt_spanner_row {
+#qslwubgfmn .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#gyrswubwtv .gt_group_heading {
+#qslwubgfmn .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -2868,7 +2865,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   text-align: left;
 }
 
-#gyrswubwtv .gt_empty_group_heading {
+#qslwubgfmn .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -2883,15 +2880,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   vertical-align: middle;
 }
 
-#gyrswubwtv .gt_from_md > :first-child {
+#qslwubgfmn .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#gyrswubwtv .gt_from_md > :last-child {
+#qslwubgfmn .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#gyrswubwtv .gt_row {
+#qslwubgfmn .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -2910,7 +2907,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   overflow-x: hidden;
 }
 
-#gyrswubwtv .gt_stub {
+#qslwubgfmn .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -2923,7 +2920,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   padding-right: 5px;
 }
 
-#gyrswubwtv .gt_stub_row_group {
+#qslwubgfmn .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -2937,15 +2934,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   vertical-align: top;
 }
 
-#gyrswubwtv .gt_row_group_first td {
+#qslwubgfmn .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#gyrswubwtv .gt_row_group_first th {
+#qslwubgfmn .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#gyrswubwtv .gt_summary_row {
+#qslwubgfmn .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -2955,16 +2952,16 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   padding-right: 5px;
 }
 
-#gyrswubwtv .gt_first_summary_row {
+#qslwubgfmn .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#gyrswubwtv .gt_first_summary_row.thick {
+#qslwubgfmn .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#gyrswubwtv .gt_last_summary_row {
+#qslwubgfmn .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -2974,7 +2971,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-bottom-color: #D3D3D3;
 }
 
-#gyrswubwtv .gt_grand_summary_row {
+#qslwubgfmn .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -2984,7 +2981,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   padding-right: 5px;
 }
 
-#gyrswubwtv .gt_first_grand_summary_row {
+#qslwubgfmn .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -2994,7 +2991,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-top-color: #D3D3D3;
 }
 
-#gyrswubwtv .gt_last_grand_summary_row_top {
+#qslwubgfmn .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -3004,11 +3001,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-bottom-color: #D3D3D3;
 }
 
-#gyrswubwtv .gt_striped {
+#qslwubgfmn .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#gyrswubwtv .gt_table_body {
+#qslwubgfmn .gt_table_body {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -3017,7 +3014,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-bottom-color: #D3D3D3;
 }
 
-#gyrswubwtv .gt_footnotes {
+#qslwubgfmn .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -3031,7 +3028,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-right-color: #D3D3D3;
 }
 
-#gyrswubwtv .gt_footnote {
+#qslwubgfmn .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -3040,7 +3037,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   padding-right: 5px;
 }
 
-#gyrswubwtv .gt_sourcenotes {
+#qslwubgfmn .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -3054,7 +3051,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-right-color: #D3D3D3;
 }
 
-#gyrswubwtv .gt_sourcenote {
+#qslwubgfmn .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -3062,72 +3059,72 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   padding-right: 5px;
 }
 
-#gyrswubwtv .gt_left {
+#qslwubgfmn .gt_left {
   text-align: left;
 }
 
-#gyrswubwtv .gt_center {
+#qslwubgfmn .gt_center {
   text-align: center;
 }
 
-#gyrswubwtv .gt_right {
+#qslwubgfmn .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#gyrswubwtv .gt_font_normal {
+#qslwubgfmn .gt_font_normal {
   font-weight: normal;
 }
 
-#gyrswubwtv .gt_font_bold {
+#qslwubgfmn .gt_font_bold {
   font-weight: bold;
 }
 
-#gyrswubwtv .gt_font_italic {
+#qslwubgfmn .gt_font_italic {
   font-style: italic;
 }
 
-#gyrswubwtv .gt_super {
+#qslwubgfmn .gt_super {
   font-size: 65%;
 }
 
-#gyrswubwtv .gt_footnote_marks {
+#qslwubgfmn .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#gyrswubwtv .gt_asterisk {
+#qslwubgfmn .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#gyrswubwtv .gt_indent_1 {
+#qslwubgfmn .gt_indent_1 {
   text-indent: 5px;
 }
 
-#gyrswubwtv .gt_indent_2 {
+#qslwubgfmn .gt_indent_2 {
   text-indent: 10px;
 }
 
-#gyrswubwtv .gt_indent_3 {
+#qslwubgfmn .gt_indent_3 {
   text-indent: 15px;
 }
 
-#gyrswubwtv .gt_indent_4 {
+#qslwubgfmn .gt_indent_4 {
   text-indent: 20px;
 }
 
-#gyrswubwtv .gt_indent_5 {
+#qslwubgfmn .gt_indent_5 {
   text-indent: 25px;
 }
 
-#gyrswubwtv .katex-display {
+#qslwubgfmn .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#gyrswubwtv div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#qslwubgfmn div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 </style>
@@ -3240,10 +3237,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>killed_analysis_table is a table I created out of curiosity that just shows number of pedestrians and cyclists that were killed. I made this table specifically to include the number of pedestrians and cyclists killed because I thought the number of injured/killed were rather low, despite having the highest share of pct_killed.</p>
 <p>It seems that starting in traffic, changing lanes, merging, and starting from parking were high injury pre-crash actions. <em>However</em> these actions didn’t seem to be associated with that many killed pedestrians and cyclists. <em>Going Straight Ahead</em> is actually the top pre-crash action that is associated with the highest number of pedestrians/cyclists killed. Thinking about this a little more, it makes sense as it is much easier to speed while going straight, as opposed to turning. In fact, the only pre-crash actions that are associated with the highest number pedestrians/cyclists killed (10 or more), are going straight ahead, making left turn, backing, and making right turn.</p>
 <p>This finding confirmed my original personal hypothesis: that driving straight would be the highest pre-crash action, as I feel it’s easier to speed when driving straight, and because driving straight can be monotonous enough that a driver may start to drop their guard due to the lack of turns/curves in a road to break apart the monotony of going straight. But that hypothesis can’t be proven in this analysis.</p>
-<p>^ 270 words</p>
-</section>
-<section id="pre-crash-action-plot" class="level1">
-<h1>Pre-Crash Action Plot</h1>
+<section id="pre-crash-action-plot" class="level2">
+<h2 class="anchored" data-anchor-id="pre-crash-action-plot">Pre-Crash Action Plot</h2>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
@@ -3280,15 +3275,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb11-31"><a href="#cb11-31" aria-hidden="true" tabindex="-1"></a>                      <span class="fu">opts_hover_inv</span>(<span class="at">css =</span> <span class="st">"opacity:0.4;"</span>)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
-<div class="girafe html-widget html-fill-item" id="htmlwidget-0d0c2e549d4fb4d6e6b8" style="width:100%;height:464px;"></div>
-<script type="application/json" data-for="htmlwidget-0d0c2e549d4fb4d6e6b8">{"x":{"html":"<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' class='ggiraph-svg' role='graphics-document' id='svg_2e3022a7e9a560a9' viewBox='0 0 504 360'>\n <defs id='svg_2e3022a7e9a560a9_defs'>\n  <clipPath id='svg_2e3022a7e9a560a9_c1'>\n   <rect x='0' y='0' width='504' height='360'/>\n  <\/clipPath>\n  <clipPath id='svg_2e3022a7e9a560a9_c2'>\n   <rect x='94.1' y='22.77' width='404.42' height='306.35'/>\n  <\/clipPath>\n <\/defs>\n <g id='svg_2e3022a7e9a560a9_rootg' class='ggiraph-svg-rootg'>\n  <g clip-path='url(#svg_2e3022a7e9a560a9_c1)'>\n   <rect x='0' y='0' width='504' height='360' fill='#FFFFFF' fill-opacity='1' stroke='#FFFFFF' stroke-opacity='1' stroke-width='0.75' stroke-linejoin='round' stroke-linecap='round' class='ggiraph-svg-bg'/>\n   <rect x='0' y='0' width='504' height='360' fill='#FFFFFF' fill-opacity='1' stroke='none'/>\n  <\/g>\n  <g clip-path='url(#svg_2e3022a7e9a560a9_c2)'>\n   <polyline points='165.00,329.12 165.00,22.77' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='0.53' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='270.04,329.12 270.04,22.77' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='0.53' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='375.08,329.12 375.08,22.77' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='0.53' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='480.12,329.12 480.12,22.77' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='0.53' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='94.10,293.77 498.52,293.77' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='94.10,234.85 498.52,234.85' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='94.10,175.94 498.52,175.94' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='94.10,117.03 498.52,117.03' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='94.10,58.11 498.52,58.11' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='112.48,329.12 112.48,22.77' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='217.52,329.12 217.52,22.77' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='322.56,329.12 322.56,22.77' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='427.60,329.12 427.60,22.77' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <rect id='svg_2e3022a7e9a560a9_e1' x='112.48' y='149.43' width='148.35' height='53.02' fill='#228B22' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Backing&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;0.71% killed&amp;lt;br&amp;gt;3,257 people, 23 killed' data-id='Backing'/>\n   <rect id='svg_2e3022a7e9a560a9_e2' x='112.48' y='31.6' width='367.66' height='53.02' fill='#228B22' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Going Straight Ahead&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;1.75% killed&amp;lt;br&amp;gt;24,342 people, 426 killed' data-id='Going Straight Ahead'/>\n   <rect id='svg_2e3022a7e9a560a9_e3' x='112.48' y='90.52' width='186.25' height='53.02' fill='#228B22' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Making Left Turn&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;0.89% killed&amp;lt;br&amp;gt;17,258 people, 153 killed' data-id='Making Left Turn'/>\n   <rect id='svg_2e3022a7e9a560a9_e4' x='112.48' y='208.34' width='141.06' height='53.02' fill='#228B22' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Making Right Turn&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;0.67% killed&amp;lt;br&amp;gt;6,851 people, 46 killed' data-id='Making Right Turn'/>\n   <rect id='svg_2e3022a7e9a560a9_e5' x='112.48' y='267.26' width='99.57' height='53.02' fill='#228B22' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Parked&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;0.47% killed&amp;lt;br&amp;gt;633 people, 3 killed' data-id='Parked'/>\n  <\/g>\n  <g clip-path='url(#svg_2e3022a7e9a560a9_c1)'>\n   <text x='61.28' y='296.8' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Parked<\/text>\n   <text x='17.75' y='237.88' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Making Right Turn<\/text>\n   <text x='57.86' y='178.97' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Backing<\/text>\n   <text x='23.6' y='120.06' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Making Left Turn<\/text>\n   <text x='5.48' y='61.14' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Going Straight Ahead<\/text>\n   <text x='106.36' y='340.1' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>0.0<\/text>\n   <text x='211.4' y='340.1' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>0.5<\/text>\n   <text x='316.44' y='340.1' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>1.0<\/text>\n   <text x='421.48' y='340.1' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>1.5<\/text>\n   <text x='216.81' y='352.24' font-size='8.25pt' font-family='Liberation Sans'>% killed (among injured or killed)<\/text>\n   <text x='94.1' y='14.55' font-size='9.9pt' font-family='Liberation Sans'>Share killed by vehicle pre-crash action<\/text>\n  <\/g>\n <\/g>\n<\/svg>","js":null,"uid":"svg_2e3022a7e9a560a9","ratio":1.4,"settings":{"tooltip":{"css":".tooltip_SVGID_ { padding:5px;background:black;color:white;border-radius:2px;text-align:left; ; position:absolute;pointer-events:none;z-index:9999;}","placement":"doc","opacity":0.9,"offx":10,"offy":10,"use_cursor_pos":true,"use_fill":false,"use_stroke":false,"delay_over":200,"delay_out":500},"hover":{"css":".hover_data_SVGID_ { fill:orange; }","reactive":true,"nearest_distance":null,"linked":false},"hover_inv":{"css":".hover_inv_SVGID_ { opacity:0.4; }"},"hover_key":{"css":".hover_key_SVGID_ { fill:orange;stroke:black;cursor:pointer; }\ntext.hover_key_SVGID_ { stroke:none;fill:orange; }\ncircle.hover_key_SVGID_ { fill:orange;stroke:black; }\nline.hover_key_SVGID_, polyline.hover_key_SVGID_ { fill:none;stroke:orange; }\nrect.hover_key_SVGID_, polygon.hover_key_SVGID_, path.hover_key_SVGID_ { fill:orange;stroke:none; }\nimage.hover_key_SVGID_ { stroke:orange; }","reactive":true},"hover_theme":{"css":".hover_theme_SVGID_ { fill:orange;stroke:black;cursor:pointer; }\ntext.hover_theme_SVGID_ { stroke:none;fill:orange; }\ncircle.hover_theme_SVGID_ { fill:orange;stroke:black; }\nline.hover_theme_SVGID_, polyline.hover_theme_SVGID_ { fill:none;stroke:orange; }\nrect.hover_theme_SVGID_, polygon.hover_theme_SVGID_, path.hover_theme_SVGID_ { fill:orange;stroke:none; }\nimage.hover_theme_SVGID_ { stroke:orange; }","reactive":true},"select":{"css":".select_data_SVGID_ { fill:red;stroke:black;cursor:pointer; }\ntext.select_data_SVGID_ { stroke:none;fill:red; }\ncircle.select_data_SVGID_ { fill:red;stroke:black; }\nline.select_data_SVGID_, polyline.select_data_SVGID_ { fill:none;stroke:red; }\nrect.select_data_SVGID_, polygon.select_data_SVGID_, path.select_data_SVGID_ { fill:red;stroke:none; }\nimage.select_data_SVGID_ { stroke:red; }","type":"multiple","only_shiny":true,"selected":[],"linked":false},"select_inv":{"css":""},"select_key":{"css":".select_key_SVGID_ { fill:red;stroke:black;cursor:pointer; }\ntext.select_key_SVGID_ { stroke:none;fill:red; }\ncircle.select_key_SVGID_ { fill:red;stroke:black; }\nline.select_key_SVGID_, polyline.select_key_SVGID_ { fill:none;stroke:red; }\nrect.select_key_SVGID_, polygon.select_key_SVGID_, path.select_key_SVGID_ { fill:red;stroke:none; }\nimage.select_key_SVGID_ { stroke:red; }","type":"single","only_shiny":true,"selected":[]},"select_theme":{"css":".select_theme_SVGID_ { fill:red;stroke:black;cursor:pointer; }\ntext.select_theme_SVGID_ { stroke:none;fill:red; }\ncircle.select_theme_SVGID_ { fill:red;stroke:black; }\nline.select_theme_SVGID_, polyline.select_theme_SVGID_ { fill:none;stroke:red; }\nrect.select_theme_SVGID_, polygon.select_theme_SVGID_, path.select_theme_SVGID_ { fill:red;stroke:none; }\nimage.select_theme_SVGID_ { stroke:red; }","type":"single","only_shiny":true,"selected":[]},"zoom":{"min":1,"max":1,"duration":300,"default_on":false},"toolbar":{"position":"topright","pngname":"diagram","tooltips":null,"fixed":false,"hidden":[],"delay_over":200,"delay_out":500},"sizing":{"rescale":true,"width":1}}},"evals":[],"jsHooks":[]}</script>
+<div class="girafe html-widget html-fill-item" id="htmlwidget-25fec7c5de0068d8bacd" style="width:100%;height:464px;"></div>
+<script type="application/json" data-for="htmlwidget-25fec7c5de0068d8bacd">{"x":{"html":"<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' class='ggiraph-svg' role='graphics-document' id='svg_57d1fbac41f424e4' viewBox='0 0 504 360'>\n <defs id='svg_57d1fbac41f424e4_defs'>\n  <clipPath id='svg_57d1fbac41f424e4_c1'>\n   <rect x='0' y='0' width='504' height='360'/>\n  <\/clipPath>\n  <clipPath id='svg_57d1fbac41f424e4_c2'>\n   <rect x='94.1' y='22.77' width='404.42' height='306.35'/>\n  <\/clipPath>\n <\/defs>\n <g id='svg_57d1fbac41f424e4_rootg' class='ggiraph-svg-rootg'>\n  <g clip-path='url(#svg_57d1fbac41f424e4_c1)'>\n   <rect x='0' y='0' width='504' height='360' fill='#FFFFFF' fill-opacity='1' stroke='#FFFFFF' stroke-opacity='1' stroke-width='0.75' stroke-linejoin='round' stroke-linecap='round' class='ggiraph-svg-bg'/>\n   <rect x='0' y='0' width='504' height='360' fill='#FFFFFF' fill-opacity='1' stroke='none'/>\n  <\/g>\n  <g clip-path='url(#svg_57d1fbac41f424e4_c2)'>\n   <polyline points='165.00,329.12 165.00,22.77' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='0.53' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='270.04,329.12 270.04,22.77' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='0.53' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='375.08,329.12 375.08,22.77' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='0.53' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='480.12,329.12 480.12,22.77' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='0.53' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='94.10,293.77 498.52,293.77' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='94.10,234.85 498.52,234.85' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='94.10,175.94 498.52,175.94' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='94.10,117.03 498.52,117.03' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='94.10,58.11 498.52,58.11' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='112.48,329.12 112.48,22.77' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='217.52,329.12 217.52,22.77' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='322.56,329.12 322.56,22.77' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='427.60,329.12 427.60,22.77' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <rect id='svg_57d1fbac41f424e4_e1' x='112.48' y='149.43' width='148.35' height='53.02' fill='#228B22' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Backing&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;0.71% killed&amp;lt;br&amp;gt;3,257 people, 23 killed' data-id='Backing'/>\n   <rect id='svg_57d1fbac41f424e4_e2' x='112.48' y='31.6' width='367.66' height='53.02' fill='#228B22' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Going Straight Ahead&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;1.75% killed&amp;lt;br&amp;gt;24,342 people, 426 killed' data-id='Going Straight Ahead'/>\n   <rect id='svg_57d1fbac41f424e4_e3' x='112.48' y='90.52' width='186.25' height='53.02' fill='#228B22' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Making Left Turn&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;0.89% killed&amp;lt;br&amp;gt;17,258 people, 153 killed' data-id='Making Left Turn'/>\n   <rect id='svg_57d1fbac41f424e4_e4' x='112.48' y='208.34' width='141.06' height='53.02' fill='#228B22' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Making Right Turn&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;0.67% killed&amp;lt;br&amp;gt;6,851 people, 46 killed' data-id='Making Right Turn'/>\n   <rect id='svg_57d1fbac41f424e4_e5' x='112.48' y='267.26' width='99.57' height='53.02' fill='#228B22' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Parked&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;0.47% killed&amp;lt;br&amp;gt;633 people, 3 killed' data-id='Parked'/>\n  <\/g>\n  <g clip-path='url(#svg_57d1fbac41f424e4_c1)'>\n   <text x='61.28' y='296.8' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Parked<\/text>\n   <text x='17.75' y='237.88' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Making Right Turn<\/text>\n   <text x='57.86' y='178.97' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Backing<\/text>\n   <text x='23.6' y='120.06' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Making Left Turn<\/text>\n   <text x='5.48' y='61.14' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Going Straight Ahead<\/text>\n   <text x='106.36' y='340.1' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>0.0<\/text>\n   <text x='211.4' y='340.1' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>0.5<\/text>\n   <text x='316.44' y='340.1' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>1.0<\/text>\n   <text x='421.48' y='340.1' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>1.5<\/text>\n   <text x='216.81' y='352.24' font-size='8.25pt' font-family='Liberation Sans'>% killed (among injured or killed)<\/text>\n   <text x='94.1' y='14.55' font-size='9.9pt' font-family='Liberation Sans'>Share killed by vehicle pre-crash action<\/text>\n  <\/g>\n <\/g>\n<\/svg>","js":null,"uid":"svg_57d1fbac41f424e4","ratio":1.4,"settings":{"tooltip":{"css":".tooltip_SVGID_ { padding:5px;background:black;color:white;border-radius:2px;text-align:left; ; position:absolute;pointer-events:none;z-index:9999;}","placement":"doc","opacity":0.9,"offx":10,"offy":10,"use_cursor_pos":true,"use_fill":false,"use_stroke":false,"delay_over":200,"delay_out":500},"hover":{"css":".hover_data_SVGID_ { fill:orange; }","reactive":true,"nearest_distance":null,"linked":false},"hover_inv":{"css":".hover_inv_SVGID_ { opacity:0.4; }"},"hover_key":{"css":".hover_key_SVGID_ { fill:orange;stroke:black;cursor:pointer; }\ntext.hover_key_SVGID_ { stroke:none;fill:orange; }\ncircle.hover_key_SVGID_ { fill:orange;stroke:black; }\nline.hover_key_SVGID_, polyline.hover_key_SVGID_ { fill:none;stroke:orange; }\nrect.hover_key_SVGID_, polygon.hover_key_SVGID_, path.hover_key_SVGID_ { fill:orange;stroke:none; }\nimage.hover_key_SVGID_ { stroke:orange; }","reactive":true},"hover_theme":{"css":".hover_theme_SVGID_ { fill:orange;stroke:black;cursor:pointer; }\ntext.hover_theme_SVGID_ { stroke:none;fill:orange; }\ncircle.hover_theme_SVGID_ { fill:orange;stroke:black; }\nline.hover_theme_SVGID_, polyline.hover_theme_SVGID_ { fill:none;stroke:orange; }\nrect.hover_theme_SVGID_, polygon.hover_theme_SVGID_, path.hover_theme_SVGID_ { fill:orange;stroke:none; }\nimage.hover_theme_SVGID_ { stroke:orange; }","reactive":true},"select":{"css":".select_data_SVGID_ { fill:red;stroke:black;cursor:pointer; }\ntext.select_data_SVGID_ { stroke:none;fill:red; }\ncircle.select_data_SVGID_ { fill:red;stroke:black; }\nline.select_data_SVGID_, polyline.select_data_SVGID_ { fill:none;stroke:red; }\nrect.select_data_SVGID_, polygon.select_data_SVGID_, path.select_data_SVGID_ { fill:red;stroke:none; }\nimage.select_data_SVGID_ { stroke:red; }","type":"multiple","only_shiny":true,"selected":[],"linked":false},"select_inv":{"css":""},"select_key":{"css":".select_key_SVGID_ { fill:red;stroke:black;cursor:pointer; }\ntext.select_key_SVGID_ { stroke:none;fill:red; }\ncircle.select_key_SVGID_ { fill:red;stroke:black; }\nline.select_key_SVGID_, polyline.select_key_SVGID_ { fill:none;stroke:red; }\nrect.select_key_SVGID_, polygon.select_key_SVGID_, path.select_key_SVGID_ { fill:red;stroke:none; }\nimage.select_key_SVGID_ { stroke:red; }","type":"single","only_shiny":true,"selected":[]},"select_theme":{"css":".select_theme_SVGID_ { fill:red;stroke:black;cursor:pointer; }\ntext.select_theme_SVGID_ { stroke:none;fill:red; }\ncircle.select_theme_SVGID_ { fill:red;stroke:black; }\nline.select_theme_SVGID_, polyline.select_theme_SVGID_ { fill:none;stroke:red; }\nrect.select_theme_SVGID_, polygon.select_theme_SVGID_, path.select_theme_SVGID_ { fill:red;stroke:none; }\nimage.select_theme_SVGID_ { stroke:red; }","type":"single","only_shiny":true,"selected":[]},"zoom":{"min":1,"max":1,"duration":300,"default_on":false},"toolbar":{"position":"topright","pngname":"diagram","tooltips":null,"fixed":false,"hidden":[],"delay_over":200,"delay_out":500},"sizing":{"rescale":true,"width":1}}},"evals":[],"jsHooks":[]}</script>
 </div>
 </div>
 <p>This plot displays the share of pedestrians &amp; cyclists killed, by vehicle pre-crash action in New York City between January 1 2019 to January 1 2026. I originally did not have a filter to drop the pre-crash actions that were too uncommon and had smaller pct_killed values. Without the filter, the plot showed every possible pre-crash action, same as the pre-crash action table mentioned previously in the Preliminary Exploration section. Because some of these actions were too small, I decided to drop them from the plot by setting up a filter that filtered out the pre-crash actions that had an n value (number of injured or killed pedestrians and cyclists) of less than 30. I played around with the filter and settled on n=600 as that would leave us with the top five pre-crash actions that were associated with the most pedestrians and cyclists injured and killed.</p>
-<p>^ 140 words</p>
 </section>
-<section id="confidence-intervals---pre-crash-actions" class="level1">
-<h1>Confidence Intervals - Pre-Crash Actions</h1>
+<section id="confidence-intervals---pre-crash-actions" class="level2">
+<h2 class="anchored" data-anchor-id="confidence-intervals---pre-crash-actions">Confidence Intervals - Pre-Crash Actions</h2>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
@@ -3315,7 +3309,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 <p>Out of curiosity, I wanted to calculate the confidence intervals. For this plot, the normal approximation was used [estimate +- (1.96 * standard error)]. The dots represent the percent of injured and killed pedestrians and cyclists who died, and the lines are the range of shares of fatalities. The lines that extend from the points are the 95% confidence intervals. A plot point with a shorter line means that there is more data for that pre-crash action, so the estimate for that action is more precise. A longer line means there’s less certainty and possibly less data points. In other words, a shorter line is a more precise estimate, while a longer line is a confidence interval that is less precise (it has a larger range to capture more possible values).</p>
 <p>Because the normal approximation was used to calculate the confidence intervals, this is really only reliable and more precise for pre-crash actions that have more data (such as Going Straight Ahead, Right Turn, Left Turn, and backing), and less reliable and precise for smaller actions, as seen with the last few pre-crash actions at the bottom of the plot. I did not filter out the lesser injury-causing pre-crash actions in this plot to highlight just how big the differences are between the high injury/high death causing pre-crash actions and the lower pre-crash actions.</p>
-<p>^ 260 words</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
@@ -3346,9 +3339,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 <p>This is another confidence interval plot, using a different method but with pretty much the same results as the plot above. The dots are the pct_killed, or the percent of killed or injured pedestrians and cyclists who died, for each pre-crash action. The line, again, represents the 95% confidence interval, A longer line means that that pre-crash action has less data (fewer deaths), and shorter lines have more data. If I used the a filter of 666 to filter only for the pre-crash actions with the most deaths, Going Straight Ahead is, as expected, the top pre-crash action and its line is much shorter compared to the other pre-crash actions, except for Making a Left Turn. However, if I use 300 as the filter value, Going Straight Ahead drops down to the second highest pre-crash action, at a very close second. But even if there was no filter and just by looking at the tails on the graph, one can kind of see that any other pre-crash actions that are placed higher than Going Straight Ahead has much longer tails, just like the CI plot above this one. These actions with fewer deaths have larger confidence intervals that can capture more possible values.</p>
-<p>^ 185 words</p>
-<section id="point-of-impact-analyses" class="level2">
-<h2 class="anchored" data-anchor-id="point-of-impact-analyses">Point of Impact Analyses</h2>
+</section>
+</section>
+<section id="point-of-impact-analyses" class="level1">
+<h1>Point of Impact Analyses</h1>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
@@ -3403,23 +3397,23 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb14-49"><a href="#cb14-49" aria-hidden="true" tabindex="-1"></a>impact_table</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
-<div id="nmoupuwgyk" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#nmoupuwgyk table {
+<div id="fhfaiynrcf" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#fhfaiynrcf table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#nmoupuwgyk thead, #nmoupuwgyk tbody, #nmoupuwgyk tfoot, #nmoupuwgyk tr, #nmoupuwgyk td, #nmoupuwgyk th {
+#fhfaiynrcf thead, #fhfaiynrcf tbody, #fhfaiynrcf tfoot, #fhfaiynrcf tr, #fhfaiynrcf td, #fhfaiynrcf th {
   border-style: none;
 }
 
-#nmoupuwgyk p {
+#fhfaiynrcf p {
   margin: 0;
   padding: 0;
 }
 
-#nmoupuwgyk .gt_table {
+#fhfaiynrcf .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -3445,12 +3439,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-left-color: #D3D3D3;
 }
 
-#nmoupuwgyk .gt_caption {
+#fhfaiynrcf .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#nmoupuwgyk .gt_title {
+#fhfaiynrcf .gt_title {
   color: #333333;
   font-size: 18px;
   font-weight: initial;
@@ -3462,7 +3456,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-bottom-width: 0;
 }
 
-#nmoupuwgyk .gt_subtitle {
+#fhfaiynrcf .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -3474,7 +3468,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-top-width: 0;
 }
 
-#nmoupuwgyk .gt_heading {
+#fhfaiynrcf .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -3486,13 +3480,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-right-color: #D3D3D3;
 }
 
-#nmoupuwgyk .gt_bottom_border {
+#fhfaiynrcf .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#nmoupuwgyk .gt_col_headings {
+#fhfaiynrcf .gt_col_headings {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -3507,7 +3501,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-right-color: #D3D3D3;
 }
 
-#nmoupuwgyk .gt_col_heading {
+#fhfaiynrcf .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -3527,7 +3521,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   overflow-x: hidden;
 }
 
-#nmoupuwgyk .gt_column_spanner_outer {
+#fhfaiynrcf .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -3539,15 +3533,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   padding-right: 4px;
 }
 
-#nmoupuwgyk .gt_column_spanner_outer:first-child {
+#fhfaiynrcf .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#nmoupuwgyk .gt_column_spanner_outer:last-child {
+#fhfaiynrcf .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#nmoupuwgyk .gt_column_spanner {
+#fhfaiynrcf .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
@@ -3559,11 +3553,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   width: 100%;
 }
 
-#nmoupuwgyk .gt_spanner_row {
+#fhfaiynrcf .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#nmoupuwgyk .gt_group_heading {
+#fhfaiynrcf .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -3589,7 +3583,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   text-align: left;
 }
 
-#nmoupuwgyk .gt_empty_group_heading {
+#fhfaiynrcf .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -3604,15 +3598,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   vertical-align: middle;
 }
 
-#nmoupuwgyk .gt_from_md > :first-child {
+#fhfaiynrcf .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#nmoupuwgyk .gt_from_md > :last-child {
+#fhfaiynrcf .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#nmoupuwgyk .gt_row {
+#fhfaiynrcf .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -3631,7 +3625,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   overflow-x: hidden;
 }
 
-#nmoupuwgyk .gt_stub {
+#fhfaiynrcf .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -3644,7 +3638,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   padding-right: 5px;
 }
 
-#nmoupuwgyk .gt_stub_row_group {
+#fhfaiynrcf .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -3658,15 +3652,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   vertical-align: top;
 }
 
-#nmoupuwgyk .gt_row_group_first td {
+#fhfaiynrcf .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#nmoupuwgyk .gt_row_group_first th {
+#fhfaiynrcf .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#nmoupuwgyk .gt_summary_row {
+#fhfaiynrcf .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -3676,16 +3670,16 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   padding-right: 5px;
 }
 
-#nmoupuwgyk .gt_first_summary_row {
+#fhfaiynrcf .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#nmoupuwgyk .gt_first_summary_row.thick {
+#fhfaiynrcf .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#nmoupuwgyk .gt_last_summary_row {
+#fhfaiynrcf .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -3695,7 +3689,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-bottom-color: #D3D3D3;
 }
 
-#nmoupuwgyk .gt_grand_summary_row {
+#fhfaiynrcf .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -3705,7 +3699,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   padding-right: 5px;
 }
 
-#nmoupuwgyk .gt_first_grand_summary_row {
+#fhfaiynrcf .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -3715,7 +3709,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-top-color: #D3D3D3;
 }
 
-#nmoupuwgyk .gt_last_grand_summary_row_top {
+#fhfaiynrcf .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -3725,11 +3719,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-bottom-color: #D3D3D3;
 }
 
-#nmoupuwgyk .gt_striped {
+#fhfaiynrcf .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#nmoupuwgyk .gt_table_body {
+#fhfaiynrcf .gt_table_body {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -3738,7 +3732,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-bottom-color: #D3D3D3;
 }
 
-#nmoupuwgyk .gt_footnotes {
+#fhfaiynrcf .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -3752,7 +3746,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-right-color: #D3D3D3;
 }
 
-#nmoupuwgyk .gt_footnote {
+#fhfaiynrcf .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -3761,7 +3755,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   padding-right: 5px;
 }
 
-#nmoupuwgyk .gt_sourcenotes {
+#fhfaiynrcf .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -3775,7 +3769,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   border-right-color: #D3D3D3;
 }
 
-#nmoupuwgyk .gt_sourcenote {
+#fhfaiynrcf .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -3783,72 +3777,72 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   padding-right: 5px;
 }
 
-#nmoupuwgyk .gt_left {
+#fhfaiynrcf .gt_left {
   text-align: left;
 }
 
-#nmoupuwgyk .gt_center {
+#fhfaiynrcf .gt_center {
   text-align: center;
 }
 
-#nmoupuwgyk .gt_right {
+#fhfaiynrcf .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#nmoupuwgyk .gt_font_normal {
+#fhfaiynrcf .gt_font_normal {
   font-weight: normal;
 }
 
-#nmoupuwgyk .gt_font_bold {
+#fhfaiynrcf .gt_font_bold {
   font-weight: bold;
 }
 
-#nmoupuwgyk .gt_font_italic {
+#fhfaiynrcf .gt_font_italic {
   font-style: italic;
 }
 
-#nmoupuwgyk .gt_super {
+#fhfaiynrcf .gt_super {
   font-size: 65%;
 }
 
-#nmoupuwgyk .gt_footnote_marks {
+#fhfaiynrcf .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#nmoupuwgyk .gt_asterisk {
+#fhfaiynrcf .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#nmoupuwgyk .gt_indent_1 {
+#fhfaiynrcf .gt_indent_1 {
   text-indent: 5px;
 }
 
-#nmoupuwgyk .gt_indent_2 {
+#fhfaiynrcf .gt_indent_2 {
   text-indent: 10px;
 }
 
-#nmoupuwgyk .gt_indent_3 {
+#fhfaiynrcf .gt_indent_3 {
   text-indent: 15px;
 }
 
-#nmoupuwgyk .gt_indent_4 {
+#fhfaiynrcf .gt_indent_4 {
   text-indent: 20px;
 }
 
-#nmoupuwgyk .gt_indent_5 {
+#fhfaiynrcf .gt_indent_5 {
   text-indent: 25px;
 }
 
-#nmoupuwgyk .katex-display {
+#fhfaiynrcf .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#nmoupuwgyk div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#fhfaiynrcf div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 </style>
@@ -4006,8 +4000,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb15-18"><a href="#cb15-18" aria-hidden="true" tabindex="-1"></a>                      <span class="fu">opts_hover_inv</span>(<span class="at">css =</span> <span class="st">"opacity:0.4;"</span>)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
-<div class="girafe html-widget html-fill-item" id="htmlwidget-4a51cabe90e51ce46329" style="width:100%;height:464px;"></div>
-<script type="application/json" data-for="htmlwidget-4a51cabe90e51ce46329">{"x":{"html":"<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' class='ggiraph-svg' role='graphics-document' id='svg_51cabe90e51ce463' viewBox='0 0 504 360'>\n <defs id='svg_51cabe90e51ce463_defs'>\n  <clipPath id='svg_51cabe90e51ce463_c1'>\n   <rect x='0' y='0' width='504' height='360'/>\n  <\/clipPath>\n  <clipPath id='svg_51cabe90e51ce463_c2'>\n   <rect x='111.19' y='38.1' width='387.33' height='291.02'/>\n  <\/clipPath>\n <\/defs>\n <g id='svg_51cabe90e51ce463_rootg' class='ggiraph-svg-rootg'>\n  <g clip-path='url(#svg_51cabe90e51ce463_c1)'>\n   <rect x='0' y='0' width='504' height='360' fill='#FFFFFF' fill-opacity='1' stroke='#FFFFFF' stroke-opacity='1' stroke-width='0.75' stroke-linejoin='round' stroke-linecap='round' class='ggiraph-svg-bg'/>\n   <rect x='0' y='0' width='504' height='360' fill='#FFFFFF' fill-opacity='1' stroke='none'/>\n  <\/g>\n  <g clip-path='url(#svg_51cabe90e51ce463_c2)'>\n   <polyline points='184.25,329.12 184.25,38.10' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='0.53' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='295.17,329.12 295.17,38.10' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='0.53' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='406.09,329.12 406.09,38.10' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='0.53' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='111.19,307.82 498.52,307.82' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='111.19,272.33 498.52,272.33' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='111.19,236.84 498.52,236.84' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='111.19,201.35 498.52,201.35' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='111.19,165.86 498.52,165.86' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='111.19,130.37 498.52,130.37' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='111.19,94.88 498.52,94.88' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='111.19,59.39 498.52,59.39' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='128.80,329.12 128.80,38.10' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='239.71,329.12 239.71,38.10' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='350.63,329.12 350.63,38.10' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='461.55,329.12 461.55,38.10' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <rect id='svg_51cabe90e51ce463_e1' x='128.8' y='256.36' width='121.7' height='31.94' fill='#FF8C00' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Center Back End&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;0.55% killed&amp;lt;br&amp;gt;2,552 people, 14 killed' data-id='Center Back End'/>\n   <rect id='svg_51cabe90e51ce463_e2' x='128.8' y='43.42' width='352.12' height='31.94' fill='#FF8C00' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Center Front End&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;1.59% killed&amp;lt;br&amp;gt;20,790 people, 330 killed' data-id='Center Front End'/>\n   <rect id='svg_51cabe90e51ce463_e3' x='128.8' y='114.4' width='274.45' height='31.94' fill='#FF8C00' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Left Front Bumper&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;1.24% killed&amp;lt;br&amp;gt;9,942 people, 123 killed' data-id='Left Front Bumper'/>\n   <rect id='svg_51cabe90e51ce463_e4' x='128.8' y='185.38' width='132.57' height='31.94' fill='#FF8C00' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Left Front Quarter Panel&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;0.6% killed&amp;lt;br&amp;gt;2,008 people, 12 killed' data-id='Left Front Quarter Panel'/>\n   <rect id='svg_51cabe90e51ce463_e5' x='128.8' y='220.87' width='129.73' height='31.94' fill='#FF8C00' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Left Side Doors&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;0.58% killed&amp;lt;br&amp;gt;684 people, 4 killed' data-id='Left Side Doors'/>\n   <rect id='svg_51cabe90e51ce463_e6' x='128.8' y='78.91' width='343.36' height='31.94' fill='#FF8C00' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Right Front Bumper&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;1.55% killed&amp;lt;br&amp;gt;7,882 people, 122 killed' data-id='Right Front Bumper'/>\n   <rect id='svg_51cabe90e51ce463_e7' x='128.8' y='291.85' width='110.66' height='31.94' fill='#FF8C00' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Right Front Quarter Panel&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;0.5% killed&amp;lt;br&amp;gt;2,606 people, 13 killed' data-id='Right Front Quarter Panel'/>\n   <rect id='svg_51cabe90e51ce463_e8' x='128.8' y='149.89' width='178.69' height='31.94' fill='#FF8C00' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Right Side Doors&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;0.81% killed&amp;lt;br&amp;gt;869 people, 7 killed' data-id='Right Side Doors'/>\n  <\/g>\n  <g clip-path='url(#svg_51cabe90e51ce463_c1)'>\n   <text x='5.48' y='310.85' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Right Front Quarter Panel<\/text>\n   <text x='39.72' y='275.36' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Center Back End<\/text>\n   <text x='45.59' y='239.87' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Left Side Doors<\/text>\n   <text x='11.33' y='204.38' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Left Front Quarter Panel<\/text>\n   <text x='39.74' y='168.89' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Right Side Doors<\/text>\n   <text x='35.32' y='133.4' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Left Front Bumper<\/text>\n   <text x='29.46' y='97.91' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Right Front Bumper<\/text>\n   <text x='38.74' y='62.42' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Center Front End<\/text>\n   <text x='122.68' y='340.1' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>0.0<\/text>\n   <text x='233.59' y='340.1' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>0.5<\/text>\n   <text x='344.51' y='340.1' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>1.0<\/text>\n   <text x='455.43' y='340.1' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>1.5<\/text>\n   <text x='225.36' y='352.24' font-size='8.25pt' font-family='Liberation Sans'>% killed (among injured or killed)<\/text>\n   <text x='111.19' y='30.33' font-size='8.25pt' font-family='Liberation Sans'>Hover over a bar for details<\/text>\n   <text x='111.19' y='14.55' font-size='9.9pt' font-family='Liberation Sans'>Share killed by point of impact<\/text>\n  <\/g>\n <\/g>\n<\/svg>","js":null,"uid":"svg_51cabe90e51ce463","ratio":1.4,"settings":{"tooltip":{"css":".tooltip_SVGID_ { padding:5px;background:black;color:white;border-radius:2px;text-align:left; ; position:absolute;pointer-events:none;z-index:9999;}","placement":"doc","opacity":0.9,"offx":10,"offy":10,"use_cursor_pos":true,"use_fill":false,"use_stroke":false,"delay_over":200,"delay_out":500},"hover":{"css":".hover_data_SVGID_ { fill:steelblue; }","reactive":true,"nearest_distance":null,"linked":false},"hover_inv":{"css":".hover_inv_SVGID_ { opacity:0.4; }"},"hover_key":{"css":".hover_key_SVGID_ { fill:orange;stroke:black;cursor:pointer; }\ntext.hover_key_SVGID_ { stroke:none;fill:orange; }\ncircle.hover_key_SVGID_ { fill:orange;stroke:black; }\nline.hover_key_SVGID_, polyline.hover_key_SVGID_ { fill:none;stroke:orange; }\nrect.hover_key_SVGID_, polygon.hover_key_SVGID_, path.hover_key_SVGID_ { fill:orange;stroke:none; }\nimage.hover_key_SVGID_ { stroke:orange; }","reactive":true},"hover_theme":{"css":".hover_theme_SVGID_ { fill:orange;stroke:black;cursor:pointer; }\ntext.hover_theme_SVGID_ { stroke:none;fill:orange; }\ncircle.hover_theme_SVGID_ { fill:orange;stroke:black; }\nline.hover_theme_SVGID_, polyline.hover_theme_SVGID_ { fill:none;stroke:orange; }\nrect.hover_theme_SVGID_, polygon.hover_theme_SVGID_, path.hover_theme_SVGID_ { fill:orange;stroke:none; }\nimage.hover_theme_SVGID_ { stroke:orange; }","reactive":true},"select":{"css":".select_data_SVGID_ { fill:red;stroke:black;cursor:pointer; }\ntext.select_data_SVGID_ { stroke:none;fill:red; }\ncircle.select_data_SVGID_ { fill:red;stroke:black; }\nline.select_data_SVGID_, polyline.select_data_SVGID_ { fill:none;stroke:red; }\nrect.select_data_SVGID_, polygon.select_data_SVGID_, path.select_data_SVGID_ { fill:red;stroke:none; }\nimage.select_data_SVGID_ { stroke:red; }","type":"multiple","only_shiny":true,"selected":[],"linked":false},"select_inv":{"css":""},"select_key":{"css":".select_key_SVGID_ { fill:red;stroke:black;cursor:pointer; }\ntext.select_key_SVGID_ { stroke:none;fill:red; }\ncircle.select_key_SVGID_ { fill:red;stroke:black; }\nline.select_key_SVGID_, polyline.select_key_SVGID_ { fill:none;stroke:red; }\nrect.select_key_SVGID_, polygon.select_key_SVGID_, path.select_key_SVGID_ { fill:red;stroke:none; }\nimage.select_key_SVGID_ { stroke:red; }","type":"single","only_shiny":true,"selected":[]},"select_theme":{"css":".select_theme_SVGID_ { fill:red;stroke:black;cursor:pointer; }\ntext.select_theme_SVGID_ { stroke:none;fill:red; }\ncircle.select_theme_SVGID_ { fill:red;stroke:black; }\nline.select_theme_SVGID_, polyline.select_theme_SVGID_ { fill:none;stroke:red; }\nrect.select_theme_SVGID_, polygon.select_theme_SVGID_, path.select_theme_SVGID_ { fill:red;stroke:none; }\nimage.select_theme_SVGID_ { stroke:red; }","type":"single","only_shiny":true,"selected":[]},"zoom":{"min":1,"max":1,"duration":300,"default_on":false},"toolbar":{"position":"topright","pngname":"diagram","tooltips":null,"fixed":false,"hidden":[],"delay_over":200,"delay_out":500},"sizing":{"rescale":true,"width":1}}},"evals":[],"jsHooks":[]}</script>
+<div class="girafe html-widget html-fill-item" id="htmlwidget-11c20591508709833b12" style="width:100%;height:464px;"></div>
+<script type="application/json" data-for="htmlwidget-11c20591508709833b12">{"x":{"html":"<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' class='ggiraph-svg' role='graphics-document' id='svg_91508709833b12d0' viewBox='0 0 504 360'>\n <defs id='svg_91508709833b12d0_defs'>\n  <clipPath id='svg_91508709833b12d0_c1'>\n   <rect x='0' y='0' width='504' height='360'/>\n  <\/clipPath>\n  <clipPath id='svg_91508709833b12d0_c2'>\n   <rect x='111.19' y='38.1' width='387.33' height='291.02'/>\n  <\/clipPath>\n <\/defs>\n <g id='svg_91508709833b12d0_rootg' class='ggiraph-svg-rootg'>\n  <g clip-path='url(#svg_91508709833b12d0_c1)'>\n   <rect x='0' y='0' width='504' height='360' fill='#FFFFFF' fill-opacity='1' stroke='#FFFFFF' stroke-opacity='1' stroke-width='0.75' stroke-linejoin='round' stroke-linecap='round' class='ggiraph-svg-bg'/>\n   <rect x='0' y='0' width='504' height='360' fill='#FFFFFF' fill-opacity='1' stroke='none'/>\n  <\/g>\n  <g clip-path='url(#svg_91508709833b12d0_c2)'>\n   <polyline points='184.25,329.12 184.25,38.10' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='0.53' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='295.17,329.12 295.17,38.10' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='0.53' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='406.09,329.12 406.09,38.10' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='0.53' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='111.19,307.82 498.52,307.82' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='111.19,272.33 498.52,272.33' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='111.19,236.84 498.52,236.84' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='111.19,201.35 498.52,201.35' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='111.19,165.86 498.52,165.86' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='111.19,130.37 498.52,130.37' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='111.19,94.88 498.52,94.88' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='111.19,59.39 498.52,59.39' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='128.80,329.12 128.80,38.10' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='239.71,329.12 239.71,38.10' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='350.63,329.12 350.63,38.10' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <polyline points='461.55,329.12 461.55,38.10' fill='none' stroke='#EBEBEB' stroke-opacity='1' stroke-width='1.07' stroke-linejoin='round' stroke-linecap='butt'/>\n   <rect id='svg_91508709833b12d0_e1' x='128.8' y='256.36' width='121.7' height='31.94' fill='#FF8C00' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Center Back End&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;0.55% killed&amp;lt;br&amp;gt;2,552 people, 14 killed' data-id='Center Back End'/>\n   <rect id='svg_91508709833b12d0_e2' x='128.8' y='43.42' width='352.12' height='31.94' fill='#FF8C00' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Center Front End&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;1.59% killed&amp;lt;br&amp;gt;20,790 people, 330 killed' data-id='Center Front End'/>\n   <rect id='svg_91508709833b12d0_e3' x='128.8' y='114.4' width='274.45' height='31.94' fill='#FF8C00' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Left Front Bumper&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;1.24% killed&amp;lt;br&amp;gt;9,942 people, 123 killed' data-id='Left Front Bumper'/>\n   <rect id='svg_91508709833b12d0_e4' x='128.8' y='185.38' width='132.57' height='31.94' fill='#FF8C00' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Left Front Quarter Panel&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;0.6% killed&amp;lt;br&amp;gt;2,008 people, 12 killed' data-id='Left Front Quarter Panel'/>\n   <rect id='svg_91508709833b12d0_e5' x='128.8' y='220.87' width='129.73' height='31.94' fill='#FF8C00' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Left Side Doors&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;0.58% killed&amp;lt;br&amp;gt;684 people, 4 killed' data-id='Left Side Doors'/>\n   <rect id='svg_91508709833b12d0_e6' x='128.8' y='78.91' width='343.36' height='31.94' fill='#FF8C00' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Right Front Bumper&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;1.55% killed&amp;lt;br&amp;gt;7,882 people, 122 killed' data-id='Right Front Bumper'/>\n   <rect id='svg_91508709833b12d0_e7' x='128.8' y='291.85' width='110.66' height='31.94' fill='#FF8C00' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Right Front Quarter Panel&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;0.5% killed&amp;lt;br&amp;gt;2,606 people, 13 killed' data-id='Right Front Quarter Panel'/>\n   <rect id='svg_91508709833b12d0_e8' x='128.8' y='149.89' width='178.69' height='31.94' fill='#FF8C00' fill-opacity='1' stroke='none' title='&amp;lt;b&amp;gt;Right Side Doors&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;0.81% killed&amp;lt;br&amp;gt;869 people, 7 killed' data-id='Right Side Doors'/>\n  <\/g>\n  <g clip-path='url(#svg_91508709833b12d0_c1)'>\n   <text x='5.48' y='310.85' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Right Front Quarter Panel<\/text>\n   <text x='39.72' y='275.36' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Center Back End<\/text>\n   <text x='45.59' y='239.87' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Left Side Doors<\/text>\n   <text x='11.33' y='204.38' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Left Front Quarter Panel<\/text>\n   <text x='39.74' y='168.89' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Right Side Doors<\/text>\n   <text x='35.32' y='133.4' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Left Front Bumper<\/text>\n   <text x='29.46' y='97.91' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Right Front Bumper<\/text>\n   <text x='38.74' y='62.42' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>Center Front End<\/text>\n   <text x='122.68' y='340.1' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>0.0<\/text>\n   <text x='233.59' y='340.1' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>0.5<\/text>\n   <text x='344.51' y='340.1' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>1.0<\/text>\n   <text x='455.43' y='340.1' font-size='6.6pt' font-family='Liberation Sans' fill='#4D4D4D' fill-opacity='1'>1.5<\/text>\n   <text x='225.36' y='352.24' font-size='8.25pt' font-family='Liberation Sans'>% killed (among injured or killed)<\/text>\n   <text x='111.19' y='30.33' font-size='8.25pt' font-family='Liberation Sans'>Hover over a bar for details<\/text>\n   <text x='111.19' y='14.55' font-size='9.9pt' font-family='Liberation Sans'>Share killed by point of impact<\/text>\n  <\/g>\n <\/g>\n<\/svg>","js":null,"uid":"svg_91508709833b12d0","ratio":1.4,"settings":{"tooltip":{"css":".tooltip_SVGID_ { padding:5px;background:black;color:white;border-radius:2px;text-align:left; ; position:absolute;pointer-events:none;z-index:9999;}","placement":"doc","opacity":0.9,"offx":10,"offy":10,"use_cursor_pos":true,"use_fill":false,"use_stroke":false,"delay_over":200,"delay_out":500},"hover":{"css":".hover_data_SVGID_ { fill:steelblue; }","reactive":true,"nearest_distance":null,"linked":false},"hover_inv":{"css":".hover_inv_SVGID_ { opacity:0.4; }"},"hover_key":{"css":".hover_key_SVGID_ { fill:orange;stroke:black;cursor:pointer; }\ntext.hover_key_SVGID_ { stroke:none;fill:orange; }\ncircle.hover_key_SVGID_ { fill:orange;stroke:black; }\nline.hover_key_SVGID_, polyline.hover_key_SVGID_ { fill:none;stroke:orange; }\nrect.hover_key_SVGID_, polygon.hover_key_SVGID_, path.hover_key_SVGID_ { fill:orange;stroke:none; }\nimage.hover_key_SVGID_ { stroke:orange; }","reactive":true},"hover_theme":{"css":".hover_theme_SVGID_ { fill:orange;stroke:black;cursor:pointer; }\ntext.hover_theme_SVGID_ { stroke:none;fill:orange; }\ncircle.hover_theme_SVGID_ { fill:orange;stroke:black; }\nline.hover_theme_SVGID_, polyline.hover_theme_SVGID_ { fill:none;stroke:orange; }\nrect.hover_theme_SVGID_, polygon.hover_theme_SVGID_, path.hover_theme_SVGID_ { fill:orange;stroke:none; }\nimage.hover_theme_SVGID_ { stroke:orange; }","reactive":true},"select":{"css":".select_data_SVGID_ { fill:red;stroke:black;cursor:pointer; }\ntext.select_data_SVGID_ { stroke:none;fill:red; }\ncircle.select_data_SVGID_ { fill:red;stroke:black; }\nline.select_data_SVGID_, polyline.select_data_SVGID_ { fill:none;stroke:red; }\nrect.select_data_SVGID_, polygon.select_data_SVGID_, path.select_data_SVGID_ { fill:red;stroke:none; }\nimage.select_data_SVGID_ { stroke:red; }","type":"multiple","only_shiny":true,"selected":[],"linked":false},"select_inv":{"css":""},"select_key":{"css":".select_key_SVGID_ { fill:red;stroke:black;cursor:pointer; }\ntext.select_key_SVGID_ { stroke:none;fill:red; }\ncircle.select_key_SVGID_ { fill:red;stroke:black; }\nline.select_key_SVGID_, polyline.select_key_SVGID_ { fill:none;stroke:red; }\nrect.select_key_SVGID_, polygon.select_key_SVGID_, path.select_key_SVGID_ { fill:red;stroke:none; }\nimage.select_key_SVGID_ { stroke:red; }","type":"single","only_shiny":true,"selected":[]},"select_theme":{"css":".select_theme_SVGID_ { fill:red;stroke:black;cursor:pointer; }\ntext.select_theme_SVGID_ { stroke:none;fill:red; }\ncircle.select_theme_SVGID_ { fill:red;stroke:black; }\nline.select_theme_SVGID_, polyline.select_theme_SVGID_ { fill:none;stroke:red; }\nrect.select_theme_SVGID_, polygon.select_theme_SVGID_, path.select_theme_SVGID_ { fill:red;stroke:none; }\nimage.select_theme_SVGID_ { stroke:red; }","type":"single","only_shiny":true,"selected":[]},"zoom":{"min":1,"max":1,"duration":300,"default_on":false},"toolbar":{"position":"topright","pngname":"diagram","tooltips":null,"fixed":false,"hidden":[],"delay_over":200,"delay_out":500},"sizing":{"rescale":true,"width":1}}},"evals":[],"jsHooks":[]}</script>
 </div>
 <details class="code-fold">
 <summary>Code</summary>
@@ -4020,7 +4014,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 <p>For this table, I wanted to analyze which impact points were associated with higher severity (e.g., front vs.&nbsp;side vs.&nbsp;rear of a vehicle). I made sure to filter out vehicles that had no damage reported and the ones whose point of impact is reported as “other”. The point of impact associated with the most pedestrian and cyclist injury or death is Center Front End, with 20,790 pedestrians and cyclist injured or killed and a share of 1.5873016. 330 people of the 20,790 injured or killed were killed. Front impact points were associated with higher severity. In fact, all impact points that were associated with the highest number of injured or killed pedestrians and cyclists (over 1000) were all the fronts, and one back. This makes sense because as previously mentioned, the pre-crash actions that’s associated with the most pedestrian and cyclist injury or death was from going straight.</p>
 <p>I have also made another interactive plot similar to the one above, but made for point of impact.</p>
-<p>^ 160 words</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
@@ -4054,7 +4047,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>This is another dot and whisker plot for measuring the confidence intervals of the points of impact. For this plot, comparing the lines is as important as comparing the dots. The dots represent the percent of pedestrians or cyclists killed for each point of impact. The lines represent a 95% confidence interval. The longer the line, the fewer deaths that point of impact was associated with, and lines that overlap have no difference in deaths.</p>
 <p>The front points of impact are among the highest, meaning that front impacts have a higher share of fatalities than impacts from other sides.</p>
 <p>One interesting thing that stood out to me was that Right Front Quarter Panel was the lowest of all <em>front</em> impact points, even lower than center back end. It took me a while to think of a reason for the right front panel to be so low, then I guessed that maybe it’s because turning right at a red light is illegal in New York City. I had to do a quick search to confirm that hypothesis and I was correct: “You are not allowed to turn on a red light in New York City unless a sign that permits it is posted (dmv.ny.gov)”. I’m from California, so right turns at a red light feels natural to me and I have also never driven outside of the Bay Area before, so this was a new discovery for me: “You can turn right at a red light, if: … You stop at the stop or limit line, yield for pedestrians, and turn when it is safe. (dmv.ca.gov)”</p>
-<p>^ 220 words</p>
 <p>A heatmap to test pre-crash action with point of impact:</p>
 <div class="cell">
 <details class="code-fold">
@@ -4099,8 +4091,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>Each square is a pre-crash action and a point of impact. The colors represent the percent of killed or injured pedestrians and cyclists who died. The top numbers represent how many people are in that square, and the numbers in the parentheses are how many people in the square died. The yellow squares represent a combination with a higher share of fatality and a dark blue / navy square has a low share of fatalities.</p>
 <p>I filtered the value of n (number of injured and killed pedestrians and cyclists) to 100 as any number lower than that would make smaller pre-crash action-point of impact combinations appear as if it has a higher share in fatality, even if it doesn’t. Because of the filter, there are several more squares that are not plotted on this heatmap. The intersections on the heatmap that do not have a square are the combinations that either have less than 100 people (these have already been filtered out), or have no people at all (ex. If going straight ahead, the point of impact would less likely be the left rear bumper. See the uppermost right corner of the heatmap.)</p>
 <p>Looking at the heatmap, it is no surprise that the brightest boxes are the ones with the pre-crash action Going Straight Ahead, with front end or front bumper as points of impacts.</p>
-<p>^ 250 words</p>
-</section>
 <section id="odds-ratios" class="level2">
 <h2 class="anchored" data-anchor-id="odds-ratios">Odds Ratios</h2>
 <div class="cell">
