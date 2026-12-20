@@ -350,6 +350,7 @@ For SQ1, We used a binary logistic regression to predict a fatal outcome (vs. no
 ***2. Does the effect differ for pedestrians and cyclists?**
 No significant difference was found. None of the interaction terms were significant (impairment p = 0.297, speeding p = 0.533, inattention p = 0.868). Pedestrians were more likely to die than cyclists overall (OR = 3.21), but the added danger of impairment and speeding was similar for both groups.
 
+[SQ1 analysis continued here](https://nuzat1001.github.io/STA9750-2026-FALL/individual_report.html)
 
 ## SQ2 - Do the striking vehicle’s pre-crash action and point of impact predict severity?
 ```{r}
@@ -681,6 +682,8 @@ For question five: does where a crash happens change how badly someone is hurt? 
 The neighborhood part surprised me: income and density made basically no difference, with an odds ratio of 1.00. The road mattered a lot. About 28% of people hit on highways or ramps were seriously hurt versus 10% on regular streets, and nearly 14% were killed versus under 1%. After controlling for other factors, that's about three times the odds of serious injury and eleven times the odds of death. Higher speed limits and wider roads also raised the odds of death.
 
 Caveats: income describes the area, not the person. Only 634 people were hit on highways, so 'eleven times' could be anywhere from about 7 to 17. And we have no counts of how many people walk or bike in each area.
+
+[SQ5 analysis continued here](https://akshan-rai.github.io/STA9750-2026-FALL/individual_report.html)
 
 ## SQ6 - Do time of day, day of week, season, and weather predict severity, and is there a time × place interaction?
 ```{r}
